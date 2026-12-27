@@ -2,7 +2,7 @@
 
 [Português (pt-BR)](../../pt-BR/stories/OPS-28/story.md)
 
-**Status:** Draft (drafted by `@sm` on 2026-11-04; not yet validated by `@po`). **Issue:** [#107](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/issues/107) (created by `@devops` before 2026-11-05 from [improvement-issue-bodies-2026-11-04.md](../../process/improvement-issue-bodies-2026-11-04.md); no issue comments).
+**Status:** Ready (`@po` GO 2026-12-24, 9/10); `@architect` gate done 2026-12-26; `@qa` gate pending before `@dev`. Drafted by `@sm` on 2026-11-04. **Issue:** [#107](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/issues/107) (created by `@devops` before 2026-11-05 from [improvement-issue-bodies-2026-11-04.md](../../process/improvement-issue-bodies-2026-11-04.md); no issue comments).
 
 > **Checked on 2026-12-23:** card RAI-55 is in Backlog; `.opengrep/rules.yml` has three rules.
 
@@ -92,7 +92,7 @@ Current score (Orion's estimate): **4.0**. Target: **9.5**. The `@qa` attests th
 
 - [ ] `@po` validation (10 points) and GO.
 - [ ] `@devops` creates the GitHub issue.
-- [ ] `@architect`: rule-test mechanism, rule list against the constructs the product really uses, tool ownership for secrets (with OPS-27), order against OPS-24 FT-30 on `.opengrep/rules.yml`.
+- [x] `@architect`: rule-test mechanism, rule list against the constructs the product really uses, tool ownership for secrets (with OPS-27), order against OPS-24 FT-30 on `.opengrep/rules.yml`.
 - [ ] `@qa` test plan (fixtures, evasion variants, hand mutations, baseline handling).
 - [ ] `@analyst` note only if a GAP exists; [research-index.md](../../research-index.md) checked first.
 - [ ] UX gate: not applicable; `@po` confirms at validation.
@@ -112,6 +112,70 @@ Current score (Orion's estimate): **4.0**. Target: **9.5**. The `@qa` attests th
 6. Static analysis: `npm run review:static` is the subject and a gate. PASS.
 - Result: ready for `@po`. No rule text was invented; rule patterns are for `@dev` to write test-first.
 
+## PO validation (2026-12-24, RAI-56 and RAI-57)
+
+**GO 9/10.** Points 1-4 and 6-9 met. Half a point off on dependencies (owner of the secret family list not named) and on alignment (the Problem section counts two rules; there are three, including `financial-intent-single-writer`, which gets no new fixtures from this story).
+
+- Order: FT-47 (RAI-56) before FT-48 (RAI-57). The OPS-27 core (`apps/infra/src/leak-check.mjs`) is on `main`.
+- Current tree: `apps/api` and `apps/worker` use raw Prisma queries in many places, so the raw SQL rule must accept the parameterized tagged template (negative fixture, AC 1). No product JSX uses `dangerouslySetInnerHTML`.
+- UX and `@data-engineer`: not applicable (confirmed). The card exists, so the "`@devops` creates the issue" gate is met.
+- **Missing before `@dev`:** `@architect` (rule-test mechanism, rule list against real constructs, owner of the secret families, shared with OPS-27); `@qa` test plan.
+- No owner decision is pending.
+
+## Architect opinion (2026-12-26, RAI-56 and RAI-57)
+
+`@architect` (Aria). The rule shapes below were prototyped outside the repository with OpenGrep 1.30.0 (the version pinned in CI) against small fixtures and the current `apps` tree. That proves feasibility only: it is not Red-first evidence, and `@dev` still writes each rule test-first.
+
+### 1. Rule-test mechanism
+
+**Decision: a Vitest test that runs the real scanner**, `tests/unit/opengrep-rules.test.js`. The scanner's own `test` mode was not chosen because AC 1 is about the exit code of the project scan.
+
+- **Fixtures:** `.opengrep/fixtures/<rule-id>/{unsafe,safe}.<ext>`, in `.mjs` and `.ts` (`.jsx` and `.tsx` for the JSX rule). `review:static` scans only `apps`, so they are never project findings, and ESLint does not read that folder.
+- **Never under `tests/`:** run from the root, OpenGrep ignores any `tests` folder by default, even with `--no-git-ignore`, and exits zero with 0 files scanned. That would be a false green. The same applies to a future `apps/**/tests` (none exists today): the test fails if one appears.
+- **Annotation:** `// ruleid: <id>` on the line before each expected finding.
+- **One scan** with the project's config and `--no-git-ignore --error --json`. It asserts: non-zero exit; an empty `errors`; **every** fixture in `paths.scanned`; and the set of (file, line, rule) equal to the annotations, so a missing and an extra finding both fail. A second scan, of the `safe` files only, exits zero. Compare the last segment of `check_id` (the scanner adds a path prefix).
+- **Coverage guard:** a rule in `rules.yml` without fixtures fails, except `no-credential-logging` and `financial-intent-single-writer`, listed by name.
+- **Scanner missing:** with `CI` set, the test **fails**; on a personal machine it is skipped with the reason shown.
+
+**CI (changes the story's expectation of no workflow change).** The `tests` job runs `npm test` without OpenGrep; only `static-analysis` installs it. To meet AC 7, move the Cosign and OpenGrep steps, with the same pins and signature check, to a composite action `.github/actions/setup-opengrep`, used by both jobs. `ci-workflow-contract.test.js` changes with it. `@devops` reviews; serialize with the other cards that edit workflows (RAI-53, RAI-54).
+
+### 2. Rule list
+
+| Slice | Rule | Catches | Must accept |
+| --- | --- | --- | --- |
+| FT-47 | `no-unsafe-raw-sql` | `$queryRawUnsafe`, `$executeRawUnsafe` (also by `['...']` and destructured), `Prisma.raw`, `.query()` with concatenation or an interpolated template, directly or through a variable | `$queryRaw` and `$executeRaw` as tagged templates (33 uses today), `.query('... $1', [x])` |
+| FT-47 | `no-dynamic-code` | `eval`, `new Function`, `Function()`, an alias of either, text passed to `setTimeout` or `setInterval` | Timers with a function |
+| FT-47 | `no-request-controlled-url` (taint) | `body`, `query`, `params` or `headers` of the request reaching the URL of `fetch`, `fetchImpl`, `http(s).request` or `.get`, also destructured | Fixed URL with request data in the body |
+| FT-48 | `no-dangerous-jsx-html` | JSX attribute, object property and spread | Comments and plain text |
+| FT-48 | `no-credential-literal` | Non-empty literal in a property with a credential name, or as the `??` or `\|\|` fallback of such a `process.env` variable | `process.env.X`, empty text, paths such as `TLS_KEY_FILE` |
+| FT-48 | `session-cookie-flags` | `set-cookie` without `HttpOnly`, `SameSite=Lax` or `Strict`, or `Secure`; also a value the rule cannot read | The current cookie in `local-session.mjs` |
+
+- **Baseline:** no rule reports anything in the 186 files of the tree, so no product fix is expected.
+- **No CORS rule:** the API sets no `Access-Control-*` header, and the scope covers only constructs that exist. Add it together with the first CORS header.
+- **`no-unsafe-html-sink`:** FT-48 removes its plain-text match and gives it fixtures (it has none today). The other two existing rules do not change.
+- **Cookie rule: use `metavariable-regex` on the value.** The version with `pattern-not-regex` missed the unsafe cookie and went over 60 s on the tree; the chosen one took 10 s.
+- **Correction:** there is no `apps/worker`; the raw queries are all in `apps/api`.
+
+**Known limits (for the documentation page):** taint does not cross functions; `Secure` is recognized by the word, so the unit test of the session cookie stays the real proof; defaults in `const { DB_PASSWORD = 'x' } = process.env` are not caught.
+
+### 3. Owner of the secret families
+
+This confirms the boundary already fixed in OPS-27 (FT-45): **no family list is copied**.
+
+| Layer | Owns | Does not do |
+| --- | --- | --- |
+| `apps/infra/src/leak-check.mjs` (OPS-27) | **Only owner** of the 13 literal families (tokens, keys, connection strings, session links, `assigned-secret`), in files, commits and bodies | Does not analyze code |
+| OpenGrep (OPS-28) | Code constructs: where the value sits (`no-credential-literal`) and where it goes (`no-credential-logging`) | No rule by token prefix or shape; the message never quotes the value |
+| `permissions.deny` in `.claude/settings.json` | Stopping the agent from opening local secret files, by the `Read` tool and, since RAI-165, by common terminal commands (`.env`, `runtime-secrets/`, `*.pem`, `*.key`; list and gaps in `.claude/hooks/README.md`) | Matches command text, is not a security boundary, does not look for secrets and does not run in CI: never evidence for an AC |
+
+- **Accepted overlap:** `clientSecret: '<long literal>'` can fail in both tools. They look at different things (name and position; shape), and neither replaces the other.
+- **"Token-shaped literals" in the scope of FT-48** are met by the leak check, not by a new rule. It has only its core today, with no command, hook or CI job (FT-46, RAI-47): until then the documentation must not say token shapes are blocked. FT-48 does not wait for it.
+- **Fixtures:** short fake values without digits (`'hunter'`), so they need no leak-check allowlist entry; no name covered by the deny rules or `.gitignore` (`.env*`, `*.key`, `*.pem`, `data/`).
+
+### 4. Order and size
+
+FT-47 (with the mechanism and the CI) → FT-48, one at a time on `.opengrep/rules.yml`. FT-30 of OPS-24 comes in any other window and changes only `languages` of the existing rules; the new ones already declare both languages. Complexity confirmed at 11 (STANDARD); FT-47 is the larger slice because of the CI. No AC changed. Missing before `@dev`: the `@qa` test plan.
+
 ## File List
 
 - `docs/stories/OPS-28/story.md` (new)
@@ -124,3 +188,5 @@ Implementation files will be listed here by `@dev` after the gates.
 ## Change Log
 
 - 2026-11-04 — `@sm` (River): story drafted from idea #4 of the improvement survey. Status Draft. Slices FT-47 and FT-48 registered.
+- 2026-12-24 — `@po` (Pax): validated, GO 9/10. Status Draft → Ready.
+- 2026-12-26 — `@architect` (Aria): gate done: rule-test mechanism, rule list and owner of the secret families (see "Architect opinion"). A CI change is needed. No AC or status change.

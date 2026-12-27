@@ -10,6 +10,26 @@
 
 - **2026-12-24 — governança (proprietário):** o `AGENTS.md` passa a ser a fonte única e curta (cerca de 10 KB), o `CLAUDE.md` o importa e o detalhe foi para `docs/process/` (en/pt-BR), com o histórico das decisões no `HD-04`. Saíram: Haiku e os três agentes de leitura, o guarda de leitura, faixas, advisor, relatório de 11 itens e quatro arquivos de regra; as demais regras foram encurtadas. Novo: o `@qa` sempre dá nota 0-10 e o merge exige 8,0 ou mais; o Codex revisa de novo após correção (sem cota, um worker Claude o substitui e declara); sem contas pessoais nem lives nesta máquina. `permissions.deny` inalterado.
 
+## Opção de devolução manual: decisões do dono (OPS-31) — 2026-12-24
+
+- **2026-12-24 — documentação:** ACs 42-50 (três opções de devolução por fila) registradas em Draft na story OPS-31; decisões do dono P-1..P-7 escritas com quatro opções cada em `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). Nenhum código de produto mudou.
+
+## Gates do `@architect`: fontes do `status` no chat e regras do OpenGrep (C3) — 2026-12-26
+
+- **2026-12-26 — documentação:** OPS-26 fatia B: fonte de cada campo do `!fila status` fixada, sem consulta nova. OPS-28: mecanismo de teste das regras (Vitest rodando o scanner real, o que exige o OpenGrep no job `tests` do CI), seis regras novas e o leak check como único dono das famílias literais de segredo. Documentação conferida: as duas stories e os dois changelogs (en/pt-BR) atualizados; índice de stories conferido, sem mudança; README, manual, guias e `.env.example`: nada a atualizar, sem mudança no produto. [RAI-126, RAI-56, RAI-57]
+
+## Validação do `@po`: `status` no chat, códigos de erro e regras do OpenGrep (C3) — 2026-12-24
+
+- **2026-12-24 — documentação:** GO do `@po` registrado para a fatia B da OPS-26 (`!fila status`), fatias 1-2 da OPS-21 (reconferência) e OPS-28, com o que cada uma ainda precisa de outros papéis; índice de stories atualizado. Documentação conferida: as três stories, o índice e os dois changelogs (en/pt-BR) atualizados; README, manual, guias e `.env.example`: nada a atualizar, sem mudança no produto. [RAI-126, RAI-34, RAI-56, RAI-57]
+
+## Leitura de segredos pelo terminal bloqueada (RAI-165) — 2026-12-24
+
+- **2026-12-24 — governança (proprietário, opção A):** o `permissions.deny` agora também barra leituras comuns pelo Bash (`cat`, `less`, `more`, `head`, `tail`, `xxd`, `strings`, `base64`, `grep`, `rg`, `sed`, `awk`, origem do `cp`, `git show`, `git diff`) de `.env`, `.env.local`, `.env.product.local`, `runtime-secrets/`, `*.pem` e `*.key`; os arquivos `.env` de exemplo continuam liberados. Não é fronteira de segurança: outros programas (`python`, `node`, `jq`, `source`, `git cat-file`...), outras formas de chamar (`/bin/cat`, `sh -c`, `git -C`), caminho entre aspas, com glob ou por link, busca recursiva e outros nomes de arquivo não são cobertos; detalhes em `.claude/hooks/README.md`. Sem mudança no produto. [RAI-165]
+
+## Frase padrão da chamada: logger protegido e teste da ligação (OPS-14, RAI-163) — 2026-12-24
+
+- **2026-12-24 — correção:** Uma falha do logger não impede mais a frase padrão da chamada. A ligação do catálogo em `server.mjs` agora é testada executando o módulo com as bordas simuladas, em vez de comparar o código-fonte. Sem mudança visível. [RAI-163]
+
 ## Plano de entrega e ações no quadro do Linear — 2026-12-24
 
 - **2026-12-24 — documentação:** Incluídos o plano de entrega e as ações no quadro do Linear (en/pt-BR), indexados no README de processo. O roadmap agora mostra a OPS-20 como substituída pela OPS-31. Sem mudança no produto.
