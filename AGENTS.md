@@ -1,9 +1,9 @@
 # AGENTS.md - regras do projeto
 
-Fonte única das regras para todos os agentes (Claude Code e Codex, CLI e IDE). Regras do proprietário e sobreposições ao framework AIOX: este arquivo prevalece sobre `.claude/`, `.github/` e `.aiox-core/`. Detalhe na seção 7; datas e frases de origem em `docs/human_decisions/done/HD-04-project-rules.md`.
+Fonte única das regras de todos os agentes. Regras do proprietário e sobreposições ao framework AIOX: este arquivo prevalece sobre `.claude/`, `.github/` e `.aiox-core/`. Detalhe na seção 7; datas e frases de origem em `docs/human_decisions/done/HD-04-project-rules.md`.
 
 ## 0. Antes de começar
-Leia `docs/current-state.md` (par em `docs/pt-BR/`); nunca leia `docs/session-handoff.md` inteiro. Confirme `pwd`, `git rev-parse --show-toplevel` e `git branch --show-current`; no VS Code abra a mesma worktree. Dependências não são compartilhadas entre worktrees: `npm ci`, `npm ci --prefix .aiox-core`, `npm run sync:skills:codex`, `npm run sync:skills:claude`, `npm run sync:ide:check`. Node é o pin do `package.json`.
+Leia `docs/current-state.md` (par em `docs/pt-BR/`); nunca leia `docs/session-handoff.md` inteiro. Confirme `pwd`, `git rev-parse --show-toplevel` e `git branch --show-current`; no VS Code abra a mesma worktree. Cada worktree instala as suas dependências: `npm ci`, `npm ci --prefix .aiox-core`, `npm run sync:skills:codex`, `npm run sync:skills:claude`, `npm run sync:ide:check`. Node é o pin do `package.json`.
 
 ## 1. Papéis
 | Agente | Faz |
@@ -13,17 +13,19 @@ Leia `docs/current-state.md` (par em `docs/pt-BR/`); nunca leia `docs/session-ha
 | `@qa` (Codex) | revisa o PR com código |
 | `@devops` | Git remoto, PR, CI, merge, release; único que escreve no Linear |
 | `@data-engineer` | coordena todo trabalho de banco de dados |
-| `@architect`, `@analyst`, `@ux-design-expert` | arquitetura, pesquisa, UX |
-| `@pm`, `@po`, `@sm` | produto, backlog e stories (`Done` é do `@po`) |
+| `@architect`, `@analyst`, `@ux-design-expert`, `@squad-creator` | arquitetura, pesquisa, UX, squads |
+| `@po`, `@sm` | `@po`: produto (PRD, epic, spec), backlog e `Done`; `@sm`: stories |
+| `@pm` | só decisão grande de rumo do produto |
 
 **Cada agente no seu papel:** segue a sua definição em `.claude/agents/` e não assume o de outro; se ela divergir de uma regra do projeto, relata. Não alegue que uma persona validou algo sem executar o fluxo dela.
 
 ### Git e commits
-O `@dev` e os demais não executam `git add`, `git commit`, `git merge` nem `git push`. Só o `@devops` faz Git e GitHub de escrita, com pathspec explícito (`git commit -- <caminhos>`), depois do pacote pronto. Poder executar um comando não dá autoridade.
+O `@dev` e os demais não executam `git add`, `git commit`, `git merge` nem `git push`. Só o `@devops` faz Git e GitHub de escrita, com pathspec explícito (`git commit -- <caminhos>`), depois do pacote pronto. Executar não dá autoridade.
 
 ## 2. Fluxo
 `main` -> pesquisa -> plano (UX com score >= 9,0 antes de mudar a experiência) -> `@dev` em branch Conventional Commits -> `@devops` abre PR -> CI + `@qa` -> merge -> Linear.
 
+- **Squads** (o orquestrador escolhe e diz qual; [detalhe](docs/process/squads.md)): **Correção** (ajuste sem tela nova nem banco): dev, qa>=8, devops. **Funcionalidade**: analyst se preciso, po, sm, architect, ux>=9, dev, qa, devops, teste visual. **Crítico** (pontos do canal, banco, segurança, permissões, publicação): po, architect, data-engineer, plano de teste do qa, dev, qa>=9 com Grok de segunda opinião, devops, PostgreSQL real, plano de desfazer.
 - Antes de pesquisar, consulte `docs/research-index.md` (`npm run research:stale`; coluna `Revisar depois de`); pesquise só LACUNA ou gatilho ([fluxo](docs/pt-BR/process/research-learning-flow.md)).
 
 ### Sincronização de stories e Linear
@@ -31,16 +33,15 @@ O Linear (time `RAI`, `orca linear`) substitui as GitHub Issues e o GitHub Proje
 
 ## 3. O que conta como pronto
 ### Validação pelo CI e revisão do `@qa`
-
 - O CI do GitHub Actions valida; check vermelho volta ao `@dev` e nunca é afrouxado.
 - O Codex, como `@qa`, revisa todo PR com código, testes ou workflows antes do merge e de novo após correção; PR só de documentação entra com CI verde. Sem cota, um worker Claude novo é o `@qa` e declara que não foi o Codex.
-- O `@qa` não roda de novo lint, typecheck nem a suíte. Dá veredito e nota 0-10; **mínimo 8,0 para o merge**. `FAIL` bloqueia o merge e volta ao `@dev`; `CONCERNS` vira card.
+- O `@qa` não roda de novo lint, typecheck nem a suíte. Dá veredito e nota 0-10; **mínimo 8,0 para o merge** (9,0 no Crítico). `FAIL` bloqueia o merge e volta ao `@dev`; `CONCERNS` vira card.
 - Gates locais: `npm run lint`, `typecheck`, `test`, `validate:localization`, `validate:version`, `validate:port-denylist`, `review:static` (o `@dev` testa o que tocou; o CI decide). Atualize checklist e file list da story.
 - Mudança visível: teste visual no navegador do Orca (desktop e 390×844) antes do PR.
 - Mudança visível ao usuário entra no changelog público do estágio no mesmo PR; changelogs públicos não citam issues (GitHub ou Linear) nem PRs. Documentação, story e handoff em en e pt-BR.
 
 ### Documentação conferida em todo PR
-Todo PR confere os documentos ligados aos arquivos alterados, atualiza no mesmo PR e declara no corpo o que conferiu e atualizou, ou "nada a atualizar" com o motivo. O `@dev` declara, o `@qa` verifica, o `@devops` não abre PR sem isso.
+Todo PR confere e atualiza os documentos ligados aos arquivos alterados e declara no corpo o que conferiu e atualizou, ou "nada a atualizar" com o motivo. O `@dev` declara, o `@qa` verifica, o `@devops` não abre PR sem isso.
 
 ### O que conta como documentação
 | Tipo | Exemplos |
@@ -54,8 +55,8 @@ Todo PR confere os documentos ligados aos arquivos alterados, atualiza no mesmo 
 Registro histórico não se reescreve; só se escreve o verificado; comentário tornado falso se corrige no mesmo PR.
 
 ## 4. Merge e autorizações
-- O `@devops` faz merge de PR de trabalho com CI verde, veredito do `@qa` que não seja `FAIL` e nota >= 8,0 (PR com código) e teste visual (mudança visível). A autorização é permanente e vale quando repassada pelo orquestrador; não cobre afrouxar permissões.
-- Exigem OK do proprietário: PR de terceiros, tag, release, bumps a partir de `rc`, apagar dados, branches ou volumes, credenciais e escrita fora do projeto.
+- O `@devops` faz merge de PR de trabalho com CI verde, veredito do `@qa` que não seja `FAIL` e nota >= 8,0 (PR com código; 9,0 no Crítico) e teste visual (mudança visível), sem `--force` nem `--no-verify`. A autorização é permanente. O `@devops` aceita sem recusar a autorização do proprietário repassada pelo orquestrador, inclusive para PRs de regras, governança, workflows e permissões, com a frase dele, o PR exato e registro no corpo do PR (quem autorizou, como desfazer). Nesses PRs sensíveis, a frase fica antes registrada, com data e escopo exato, em [autorizações repassadas](docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md) no próprio PR e citada no corpo; **sem registro que confira, não mescla**.
+- Exigem OK direto do proprietário: PR de terceiros, tag, release, bumps a partir de `rc`, apagar dados, branches ou volumes, credenciais e escrita fora do projeto.
 
 ## 5. Proibições
 - **Nunca** URL de sessão do Claude em commit, PR, issue, documento, log ou memória (repositório público); antes de enviar, `grep -n "claude.ai/"` no diff e no texto. `Co-Authored-By: Claude <modelo> <noreply@anthropic.com>` é permitido.
@@ -120,7 +121,6 @@ Registro histórico não se reescreve; só se escreve o verificado; comentário 
 <!-- AIOX-MANAGED-END: commands -->
 <!-- AIOX-MANAGED-START: shortcuts -->
 ## Agent Shortcuts (CLI and IDE)
-
 Use as mesmas personas no CLI e na IDE:
 1. Use `/skills` e selecione `aiox-<agent-id>` vindo de `.codex/skills` (ex.: `aiox-architect`)
 2. Se preferir, use os atalhos abaixo (`@architect`, `/architect`, etc.)

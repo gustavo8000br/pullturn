@@ -20,6 +20,7 @@ Marked on 2026-12-24. "History" documents describe their own date and are not in
 | [ts-07-shared-postgres](ts-07-shared-postgres.md) | current (decision record) |
 | [rules-rewrite-plan](rules-rewrite-plan.md) | executed (history) |
 | [review-and-merge](review-and-merge.md) | current |
+| [squads](squads.md) | current |
 | [releases-and-changelogs](releases-and-changelogs.md) | current |
 | [agent-operations](agent-operations.md) | current |
 | [engineering](engineering.md) | current |

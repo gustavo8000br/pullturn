@@ -12,6 +12,7 @@
 #              Se a reserva também não tiver cota, parar e avisar.
 #   complexo   opcional: usado no lugar do modelo quando a tarefa é complexa
 #   segunda_pesquisa  opcional: segunda opinião de pesquisa em tema difícil
+#   segunda_opiniao   opcional: segunda opinião de revisão no squad Crítico (docs/process/squads.md)
 #
 # Complexo = arquitetura que atravessa vários módulos, desenho de segurança do estado financeiro, refatoração grande e arriscada, análise de segurança crítica ou depuração que já falhou duas vezes; o orquestrador decide e registra o motivo.
 #
@@ -50,8 +51,22 @@ etapas:
       plataforma: grok
       modelo: default
       effort: null
-  # Quando há produto, epic ou PRD a definir.
+  # Quando há produto, epic, PRD ou spec a definir.
   - etapa: produto
+    papel: po
+    plataforma: claude
+    modelo: sonnet
+    effort: null
+    reserva:
+      plataforma: claude
+      modelo: sonnet
+      effort: null
+    complexo:
+      plataforma: claude
+      modelo: opus
+      effort: null
+  # Só em decisão grande de rumo do produto.
+  - etapa: rumo-produto
     papel: pm
     plataforma: claude
     modelo: sonnet
@@ -153,6 +168,10 @@ etapas:
       plataforma: claude
       modelo: sonnet
       effort: null
+    segunda_opiniao:
+      plataforma: grok
+      modelo: default
+      effort: null
   # Merge e Linear.
   - etapa: merge
     papel: devops
@@ -163,4 +182,14 @@ etapas:
     reserva:
       plataforma: codex
       modelo: gpt-6-luna
+      effort: null
+  # Quando um squad do AIOX é criado ou validado.
+  - etapa: squads
+    papel: squad-creator
+    plataforma: claude
+    modelo: sonnet
+    effort: null
+    reserva:
+      plataforma: claude
+      modelo: sonnet
       effort: null

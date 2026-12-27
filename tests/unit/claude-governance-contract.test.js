@@ -9,10 +9,10 @@ const frontmatter = (text) => text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
 const field = (block, key) => block.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]?.trim() ?? '';
 
 describe('.claude agents contract', () => {
-  it('has only the ten AIOX agents', () => {
+  it('has only the eleven AIOX agents', () => {
     expect(agentFiles.sort()).toEqual([
       'aiox-analyst.md', 'aiox-architect.md', 'aiox-data-engineer.md', 'aiox-dev.md', 'aiox-devops.md',
-      'aiox-pm.md', 'aiox-po.md', 'aiox-qa.md', 'aiox-sm.md', 'aiox-ux.md',
+      'aiox-pm.md', 'aiox-po.md', 'aiox-qa.md', 'aiox-sm.md', 'aiox-squad-creator.md', 'aiox-ux.md',
     ]);
   });
 
@@ -185,14 +185,14 @@ describe('project rules contract', () => {
       expect(existsSync(new URL(`.aiox-core/development/agents/${stage.papel}.md`, root)), stage.etapa).toBe(true);
       checkTarget(stage, stage.etapa);
       expect(stage, stage.etapa).toHaveProperty('reserva');
-      for (const key of ['reserva', 'complexo', 'segunda_pesquisa']) {
+      for (const key of ['reserva', 'complexo', 'segunda_pesquisa', 'segunda_opiniao']) {
         if (stage[key]) checkTarget(stage[key], `${stage.etapa}.${key}`);
       }
     }
     expect(new Set(etapas.map((stage) => stage.etapa)).size).toBe(etapas.length);
     expect([...new Set(etapas.map((stage) => stage.papel))].sort()).toEqual([
       'aiox-master', 'analyst', 'architect', 'data-engineer', 'dev', 'devops',
-      'pm', 'po', 'qa', 'sm', 'ux-design-expert',
+      'pm', 'po', 'qa', 'sm', 'squad-creator', 'ux-design-expert',
     ]);
   });
 
@@ -209,7 +209,7 @@ describe('project rules contract', () => {
 
   it('links every process document in both languages', () => {
     const agents = read('AGENTS.md');
-    for (const name of ['review-and-merge', 'releases-and-changelogs', 'agent-operations', 'engineering', 'linear-tracking']) {
+    for (const name of ['review-and-merge', 'releases-and-changelogs', 'agent-operations', 'engineering', 'linear-tracking', 'squads']) {
       expect(agents).toContain(`(docs/process/${name}.md)`);
       expect(read(`docs/process/${name}.md`)).toContain(`(../pt-BR/process/${name}.md)`);
       expect(read(`docs/pt-BR/process/${name}.md`)).toContain(`(../../process/${name}.md)`);
@@ -230,7 +230,7 @@ describe('project rules contract', () => {
       'AGENTS.md', 'CLAUDE.md', '.claude/CLAUDE.md', '.claude/hooks/README.md', '.claude/skills/tech-search/SKILL.md',
       ...agentFiles.map((name) => `.claude/agents/${name}`),
       ...readdirSync(new URL('.claude/rules/', root)).map((name) => `.claude/rules/${name}`),
-      ...['review-and-merge', 'releases-and-changelogs', 'agent-operations', 'engineering'].flatMap((name) => [`docs/process/${name}.md`, `docs/pt-BR/process/${name}.md`]),
+      ...['review-and-merge', 'releases-and-changelogs', 'agent-operations', 'engineering', 'squads'].flatMap((name) => [`docs/process/${name}.md`, `docs/pt-BR/process/${name}.md`]),
     ];
     for (const file of files) {
       expect(read(file), file).not.toMatch(/\badvisor\b|haiku|aiox-(search|grep|audit)|read-only-bash|execução por faixas|agentes? de leitura/i);
@@ -242,6 +242,56 @@ describe('project rules contract', () => {
       'agent-authority.md', 'agent-memory-imports.md', 'ids-principles.md', 'mcp-usage.md',
       'opengrep-static-analysis.md', 'story-lifecycle.md', 'workflow-execution.md',
     ]);
+  });
+
+  it('keeps the owner rules of 2026-12-26', () => {
+    const agents = read('AGENTS.md');
+    for (const phrase of ['autorização do proprietário repassada pelo orquestrador', 'regras, governança, workflows e permissões', 'quem autorizou, como desfazer', 'o orquestrador escolhe e diz qual', '**Correção**', '**Funcionalidade**', '**Crítico**', 'qa>=9 com Grok de segunda opinião', 'só decisão grande de rumo do produto', '`@squad-creator`']) {
+      expect(agents).toContain(phrase);
+    }
+    const devops = read('.claude/agents/aiox-devops.md');
+    for (const phrase of ['accept it, do not refuse', 'governance, workflows and permissions', 'how to undo', 'never `--force` or `--no-verify`', "Deleting data or branches needs the owner's direct OK"]) {
+      expect(devops).toContain(phrase);
+    }
+    expect(read('.claude/rules/agent-authority.md')).toMatch(/epics, PRD, spec \| `@po`/);
+    const review = load(read('docs/process/agent-models.yaml')).etapas.find((stage) => stage.etapa === 'revisao');
+    expect(review.segunda_opiniao?.plataforma).toBe('grok');
+  });
+
+  it('requires a verifiable record before a relayed authorization on a sensitive PR', () => {
+    expect(read('AGENTS.md')).toContain('**sem registro que confira, não mescla**');
+    const devops = read('.claude/agents/aiox-devops.md');
+    for (const phrase of ['docs/human_decisions/done/relayed-authorizations.md', 'identical to the one the orchestrator relayed', 'the PR body quotes that entry', 'inside the scope', 'No record, no merge']) {
+      expect(devops).toContain(phrase);
+    }
+    expect(read('docs/process/review-and-merge.md')).toContain('does not authenticate who typed it');
+    expect(read('docs/pt-BR/process/review-and-merge.md')).toContain('não autentica quem a digitou');
+    expect(read('docs/human_decisions/done/relayed-authorizations.md')).toContain("| Date | PR | Owner's sentence (verbatim) | Exact scope |");
+    expect(read('docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md')).toContain('| Data | PR | Frase do proprietário (literal) | Escopo exato |');
+  });
+
+  it('exempts only the bookkeeping files from the scope check', () => {
+    const exempt = [
+      'docs/human_decisions/done/relayed-authorizations.md', 'docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md',
+      'CHANGELOG*.md', 'docs/pt-BR/CHANGELOG*.md', 'docs/qa/gates/**',
+    ];
+    const list = exempt.map((path) => `\`${path}\``).join(', ');
+    for (const file of ['.claude/agents/aiox-devops.md', 'docs/process/review-and-merge.md', 'docs/pt-BR/process/review-and-merge.md']) {
+      expect(read(file), file).toContain(list);
+    }
+    expect(read('.claude/agents/aiox-devops.md')).toContain('no other file is exempt');
+    expect(read('docs/process/review-and-merge.md')).toContain('No other file is exempt.');
+    expect(read('docs/pt-BR/process/review-and-merge.md')).toContain('Nenhum outro arquivo é isento.');
+  });
+
+  it('routes @po only to existing tasks and tells every new agent to use simple Bash', () => {
+    const rows = read('.claude/agents/aiox-po.md').match(/^\| `[^|]+\| `[\w-]+\.md` \|/gm) ?? [];
+    expect(rows.length).toBeGreaterThan(10);
+    for (const row of rows) {
+      const task = row.match(/`([\w-]+\.md)` \|$/)[1];
+      expect(existsSync(new URL(`.aiox-core/development/tasks/${task}`, root)), task).toBe(true);
+    }
+    expect(read('.claude/agents/aiox-squad-creator.md')).toContain('## Comandos de Bash');
   });
 
   it('keeps the issue comment rule', () => {
@@ -319,7 +369,7 @@ describe('governance hardening contract (audit F7-F15)', () => {
     expect(read('AGENTS.md')).toContain('repositório privado de memória');
   });
 
-  it('keeps bypassPermissions on the ten agents with a written justification and the pending V-HOOK', () => {
+  it('keeps bypassPermissions on the eleven agents with a written justification and the pending V-HOOK', () => {
     for (const name of agentFiles) {
       const mode = field(frontmatter(read(`.claude/agents/${name}`)), 'permissionMode');
       expect(mode, name).toBe('bypassPermissions');

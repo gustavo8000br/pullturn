@@ -13,8 +13,9 @@ paths:
 |---|---|
 | `git add`, `commit`, `merge`, `push`; PR create/merge; tag, release, CI/CD; Linear writes; MCP add/remove | `@devops` |
 | Story creation | `@sm` |
-| Story validation, backlog, `Done` | `@po` |
-| Epics, PRD, spec | `@pm` |
+| Story validation, backlog, `Done`, epics, PRD, spec | `@po` |
+| Big product direction decisions | `@pm` |
+| Squad creation and validation | `@squad-creator` |
 | Database schema, migrations, persistence | `@data-engineer` |
 | Architecture decisions | `@architect` |
 | Implementation | `@dev` |

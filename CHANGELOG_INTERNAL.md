@@ -2,6 +2,11 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## Squads, relayed authorization and product role — 2026-12-26
+
+- **2026-12-26 — governance (owner):** `@devops` now accepts the owner's authorization relayed by the orchestrator, also for PRs of rules, governance, workflows and permissions (owner's sentence, exact PR, record in the PR body; green CI, `@qa` verdict, no force or `--no-verify`, direct OK to delete data or branches). `@po` takes over the work of `@pm`, which stays for big product direction decisions. `@squad-creator` installed as a Claude agent. Three squads are a rule ([squads](docs/process/squads.md)): Correção, Funcionalidade and Crítico (`@qa` 9.0 or more with a Grok second opinion). `permissions.deny` unchanged. (HD-04.10 to HD-04.13)
+- **2026-12-26 — origin check:** on PRs of rules, governance, workflows and permissions, `@devops` only uses a relayed authorization recorded in the PR itself ([relayed authorizations](docs/human_decisions/done/relayed-authorizations.md)) with date and exact scope, matching the relayed sentence, the PR body and the diff; no record, no merge. Follows the `@qa` concern.
+
 ## PullTurn product rename — 2026-12-24
 
 - **2026-12-24 — product/docs:** Rebranded the README, user/install guides, development container, and installer headers to PullTurn; aligned the npm package and lockfile names. Added the bilingual rename record and process index entry, updated both current-state files, and checked related active docs in en/pt-BR. Installer filenames, install/data paths, Compose project identity, GHCR image path and persisted keys also moved to PullTurn identifiers (PR #238); a clean reinstall is required and the Twitch `/callback` is unchanged. GitHub repository rename remains a separate owner operation. UX review scope: static review of product naming and installation continuity, score 9.2/10; no browser, assistive-technology, or user research validation was performed.

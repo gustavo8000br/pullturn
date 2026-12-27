@@ -56,7 +56,7 @@ Detalhe do [`AGENTS.md`](../../../AGENTS.md), seção 6. Leia antes de disparar 
 
 - O guarda-corpo de Git versionado está desligado (não ligado em `.claude/settings.json` nem em agente). Commit e push são tecnicamente possíveis a qualquer agente; a divisão de papéis é regra escrita. Restam `permissions.deny`, `main` protegida, CI e a revisão do `@qa`. Não mude hooks, `.claude/settings.json` nem agentes sem o proprietário. Estado e limites: [`.claude/hooks/README.md`](../../../.claude/hooks/README.md).
 - Limite dos hooks: eles leem só o texto do comando; processos filhos (`npm run`, `npx`, `node`, interpretadores, ferramentas de build) executam código que não enxergam. A barreira real são credenciais, proteção de branch e CI.
-- `permissionMode: bypassPermissions` é mantido nos dez agentes AIOX (agente em segundo plano não tem quem responda a um pedido). Pendência V-HOOK: a prova de que um hook roda e bloqueia sob `bypassPermissions` em sessão real não foi obtida; sem crédito de aceite até lá.
+- `permissionMode: bypassPermissions` é mantido nos onze agentes AIOX (agente em segundo plano não tem quem responda a um pedido). Pendência V-HOOK: a prova de que um hook roda e bloqueia sob `bypassPermissions` em sessão real não foi obtida; sem crédito de aceite até lá.
 
 ## 8. Atualizar o framework AIOX
 
