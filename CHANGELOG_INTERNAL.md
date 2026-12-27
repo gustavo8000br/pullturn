@@ -2,6 +2,11 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## Squads, relayed authorization and product role — 2026-12-26
+
+- **2026-12-26 — governance (owner):** `@devops` now accepts the owner's authorization relayed by the orchestrator, also for PRs of rules, governance, workflows and permissions (owner's sentence, exact PR, record in the PR body; green CI, `@qa` verdict, no force or `--no-verify`, direct OK to delete data or branches). `@po` takes over the work of `@pm`, which stays for big product direction decisions. `@squad-creator` installed as a Claude agent. Three squads are a rule ([squads](docs/process/squads.md)): Correção, Funcionalidade and Crítico (`@qa` 9.0 or more with a Grok second opinion). `permissions.deny` unchanged. (HD-04.10 to HD-04.13)
+- **2026-12-26 — origin check:** on PRs of rules, governance, workflows and permissions, `@devops` only uses a relayed authorization recorded in the PR itself ([relayed authorizations](docs/human_decisions/done/relayed-authorizations.md)) with date and exact scope, matching the relayed sentence, the PR body and the diff; no record, no merge. Follows the `@qa` concern.
+
 ## Models per AIOX step — 2026-12-24
 
 - **2026-12-24 — governance (owner):** platform, model, effort and fallback for each role now come from [`agent-models.yaml`](docs/process/agent-models.yaml), edited only by the owner; the orchestrator no longer picks them. Dev, PO, SM, PM, data engineer and DevOps use Claude Sonnet (Opus when complex for dev, PM and data engineer); architect and UX use Opus; analyst uses Antigravity, with Grok as a second opinion; `@qa` uses Codex with Sonnet as fallback; DevOps falls back to Codex. Haiku left the policy and Fable stays prohibited. (HD-04.8, HD-04.9)

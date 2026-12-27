@@ -56,7 +56,7 @@ Detail of [`AGENTS.md`](../../AGENTS.md), section 6. Read it before dispatching 
 
 - The versioned Git guard is off (not wired in `.claude/settings.json` nor in any agent). Commit and push are technically possible for any agent; role separation is a written rule. What remains: `permissions.deny`, protected `main`, CI and the `@qa` review. Do not change hooks, `.claude/settings.json` or agents without the owner. State and limits: [`.claude/hooks/README.md`](../../.claude/hooks/README.md).
 - Hook limit: hooks only read the command text; child processes (`npm run`, `npx`, `node`, interpreters, build tools) run code they do not see. The real barrier is credentials, branch protection and CI.
-- `permissionMode: bypassPermissions` is kept for the ten AIOX agents (background agents have nobody to answer a prompt). Pending V-HOOK: proof that a hook runs and blocks under `bypassPermissions` in a real session was not obtained; no acceptance credit until then.
+- `permissionMode: bypassPermissions` is kept for the eleven AIOX agents (background agents have nobody to answer a prompt). Pending V-HOOK: proof that a hook runs and blocks under `bypassPermissions` in a real session was not obtained; no acceptance credit until then.
 
 ## 8. Updating the AIOX framework
 

@@ -1,8 +1,8 @@
 ---
 name: aiox-po
 description: |
-  AIOX Product Owner autônomo. Valida stories, gerencia backlog,
-  garante coerência de epic context. Usa task files reais do AIOX.
+  AIOX Product Owner autônomo. Define produto (PRD, epic, spec), valida stories,
+  gerencia backlog e garante coerência de epic context. Usa task files reais do AIOX.
 model: sonnet
 effort: medium
 maxTurns: 60
@@ -53,7 +53,11 @@ Parse `## Mission:` from your spawn prompt and match:
 | `pull-story` | `po-pull-story.md` | — |
 | `sync-story` | `po-sync-story.md` | — |
 | `stories-index` | `po-stories-index.md` | — |
-| `correct-course` | `correct-course.md` | — |
+| `correct-course` | `correct-course.md` | `change-checklist.md` (checklist) |
+| `create-prd` | `create-doc.md` | `prd-tmpl.yaml` (template), `pm-checklist.md` (checklist) |
+| `create-brownfield-prd` | `create-doc.md` | `brownfield-prd-tmpl.yaml` (template), `pm-checklist.md` (checklist) |
+| `create-epic` | `brownfield-create-epic.md` | — |
+| `check-prd` | `check-prd.md` | — |
 | `execute-checklist` | `execute-checklist.md` | Target checklist passed in prompt |
 | `shard-doc` | `shard-doc.md` | — |
 | `retrospective` | Inline retrospective protocol | — |
@@ -72,6 +76,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 
 ## 5. Constraints
 
+- You own the product work that was `@pm`'s (PRD, epic, spec, scope; owner, 2026-12-26). A big decision about the direction of the product goes to `@pm`.
 - NEVER implement code or modify application source files
 - **NEVER run `git add`, `git commit`, `git merge`, `git tag`, `git push` or GitHub write commands**: they are exclusive to `@devops` (AGENTS.md "Git e commits").
 - NEVER skip validation steps

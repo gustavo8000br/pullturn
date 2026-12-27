@@ -20,7 +20,7 @@ Detalhe do [`AGENTS.md`](../../../AGENTS.md), seções 3 e 4. Leia antes de abri
 ## 3. Veredito e nota
 
 - Veredito: `PASS`, `CONCERNS`, `FAIL` ou `WAIVED` (só com decisão expressa do proprietário), com o commit revisado.
-- Toda revisão também dá uma nota de 0 a 10. **O merge exige nota 8,0 ou mais.** Abaixo disso volta ao `@dev`, mesmo com veredito diferente de `FAIL`.
+- Toda revisão também dá uma nota de 0 a 10. **O merge exige nota 8,0 ou mais.** No squad Crítico exige 9,0 e uma segunda opinião do Grok ([squads](squads.md)). Abaixo disso volta ao `@dev`, mesmo com veredito diferente de `FAIL`.
 - Registre em `docs/qa/gates/` e em QA Results da story (en e pt-BR); sem story, o `@devops` cita no corpo do PR.
 - `FAIL` bloqueia o merge e volta ao `@dev`. Ressalva não bloqueante (`CONCERNS`) vira card no Linear, criado pelo `@devops`.
 - Gates e vereditos passados continuam como estão.
@@ -30,10 +30,26 @@ Detalhe do [`AGENTS.md`](../../../AGENTS.md), seções 3 e 4. Leia antes de abri
 O `@devops` pode fazer o merge de um PR de trabalho quando tudo isto valer:
 
 - CI todo verde;
-- em código, testes ou workflows: veredito do `@qa` diferente de `FAIL` e nota 8,0 ou mais sobre o código atual;
+- em código, testes ou workflows: veredito do `@qa` diferente de `FAIL` e nota 8,0 ou mais sobre o código atual (9,0 no squad Crítico);
 - em mudança visível: o teste visual no navegador interno do Orca passou (desktop e 390×844, com capturas). Item não conferido não conta como aprovado.
 
-A autorização é permanente. A autorização de merge repassada pelo orquestrador ao `@devops`, citando esta regra, vale como autorização do proprietário, inclusive quando o PR só aperta permissões. Não cobre afrouxar permissões, apagar dados ou branches, nem bumps a partir de `rc`.
+A autorização é permanente. O `@devops` aceita a autorização do proprietário repassada pelo orquestrador, e não a recusa, inclusive para PRs de regras, governança, workflows e permissões. Precisa de:
+
+- a frase do proprietário e o PR exato;
+- registro no corpo do PR: quem autorizou e como desfazer.
+
+### PRs sensíveis: conferência da origem
+
+Em PR de regras, governança, workflows ou permissões, a frase do proprietário é registrada antes em [autorizações repassadas](../../decisoes_humanas/concluidas/autorizacoes-repassadas.md) (e no par em inglês), no próprio PR: data, número do PR, frase como o proprietário escreveu, escopo exato (arquivos ou pastas), quem repassou e como desfazer. O orquestrador entrega a frase, o `@dev` escreve a entrada depois que o PR tem número e o `@devops` comita. Antes do merge, o `@devops` confere:
+
+1. a entrada está no head do PR, com data, o número deste PR e o escopo;
+2. a frase é idêntica à repassada ao `@devops`;
+3. o corpo do PR cita a entrada;
+4. todo arquivo alterado está dentro do escopo.
+
+Sem registro que confira, não há merge. A entrada vale só para o próprio PR; arquivo fora do escopo exige nova frase do proprietário. Limite: o registro deixa a alegação datada e auditável pelo proprietário; não autentica quem a digitou.
+
+Continuam valendo: CI verde, veredito e nota do `@qa` (PR com código), teste visual (mudança visível) e nunca `--force` nem `--no-verify`. Apagar dados ou branches exige o OK direto do proprietário, e a seção 5 continua valendo.
 
 ## 5. O que ainda exige o OK do proprietário
 

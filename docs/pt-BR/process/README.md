@@ -19,6 +19,7 @@ Marcado em 2026-12-23. Documentos "históricos" descrevem a própria data e não
 | [ts-07-shared-postgres](ts-07-shared-postgres.md) | vigente (registro de decisão) |
 | [rules-rewrite-plan](rules-rewrite-plan.md) | executado (histórico) |
 | [review-and-merge](review-and-merge.md) | vigente |
+| [squads](squads.md) | vigente |
 | [releases-and-changelogs](releases-and-changelogs.md) | vigente |
 | [agent-operations](agent-operations.md) | vigente |
 | [engineering](engineering.md) | vigente |

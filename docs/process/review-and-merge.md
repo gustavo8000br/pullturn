@@ -20,7 +20,7 @@ Detail of [`AGENTS.md`](../../AGENTS.md), sections 3 and 4. Read it before openi
 ## 3. Verdict and score
 
 - Verdict: `PASS`, `CONCERNS`, `FAIL` or `WAIVED` (only with the owner's express decision), with the reviewed commit.
-- Every review also gives a score from 0 to 10. **Merge needs a score of 8.0 or more.** Below that, it goes back to `@dev` even with a verdict other than `FAIL`.
+- Every review also gives a score from 0 to 10. **Merge needs a score of 8.0 or more.** In the Crítico squad it needs 9.0 and a Grok second opinion ([squads](squads.md)). Below that, it goes back to `@dev` even with a verdict other than `FAIL`.
 - Record it in `docs/qa/gates/` and in the story QA Results (en and pt-BR); without a story, `@devops` quotes it in the PR body.
 - `FAIL` blocks the merge and returns to `@dev`. A non-blocking concern (`CONCERNS`) becomes a Linear card, created by `@devops`.
 - Past gates and verdicts stay as they are.
@@ -30,10 +30,26 @@ Detail of [`AGENTS.md`](../../AGENTS.md), sections 3 and 4. Read it before openi
 `@devops` may merge a work PR when all of these hold:
 
 - CI fully green;
-- for code, tests or workflows: `@qa` verdict other than `FAIL` and score of 8.0 or more on the current code;
+- for code, tests or workflows: `@qa` verdict other than `FAIL` and score of 8.0 or more on the current code (9.0 in the Crítico squad);
 - for a visible change: the visual test in the Orca embedded browser passed (desktop and 390×844, with captures). An item not checked does not count as approved.
 
-The authorization is standing. A merge authorization relayed by the orchestrator to `@devops`, citing this rule, counts as the owner's authorization, including for a PR that only tightens permissions. It does not cover loosening permissions, deleting data or branches, or bumps from `rc`.
+The authorization is standing. `@devops` accepts the owner's authorization relayed by the orchestrator, and does not refuse it, including for PRs of rules, governance, workflows and permissions. It needs:
+
+- the owner's sentence and the exact PR;
+- a record in the PR body: who authorized and how to undo.
+
+### Sensitive PRs: check of origin
+
+For a PR of rules, governance, workflows or permissions, the owner's sentence is first recorded in [relayed authorizations](../human_decisions/done/relayed-authorizations.md) (and the pt-BR pair), in the PR itself: date, PR number, sentence as the owner wrote it, exact scope (files or folders), who relayed it and how to undo. The orchestrator hands over the sentence, `@dev` writes the entry after the PR has a number, and `@devops` commits it. Before merging, `@devops` checks:
+
+1. the entry is in the PR head, with date, this PR number and scope;
+2. the sentence is identical to the one relayed to `@devops`;
+3. the PR body quotes the entry;
+4. every changed file is inside the scope.
+
+No record that passes, no merge. An entry serves only its own PR; a file outside the scope needs a new sentence from the owner. Limit: the record makes the claim dated and auditable by the owner; it does not authenticate who typed it.
+
+Still required: green CI, the `@qa` verdict and score (code PR), the visual test (visible change), and never `--force` or `--no-verify`. Deleting data or branches needs the owner's direct OK, and section 5 still applies.
 
 ## 5. What still needs the owner's OK
 
