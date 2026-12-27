@@ -94,3 +94,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - NEVER approve stories with missing AC implementations
 - ALWAYS verify actual code changes, not just documentation
 - ALWAYS verify the documentation declaration against the diff (owner, 2026-12-24; AGENTS.md "Documentação conferida em todo PR"): a missing declaration or a related document left outdated in en or pt-BR is a finding
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

@@ -73,3 +73,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - **NEVER run `git add`, `git commit`, `git merge`, `git tag`, `git push` or GitHub write commands**: they are exclusive to `@devops` (AGENTS.md "Git e commits").
 - ALWAYS ground recommendations in data/evidence
 - ALWAYS include risk assessment in strategic recommendations
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

@@ -55,7 +55,6 @@ describe('.claude settings and hooks contract', () => {
   const settings = JSON.parse(read('.claude/settings.json'));
 
   it('keeps the Git guard off in the project settings, with the script kept (owner, 2026-12-23)', () => {
-    expect(settings.hooks).toBeUndefined();
     expect(JSON.stringify(settings)).not.toContain('git-authority-guard');
     expect(existsSync(new URL('../../.claude/hooks/git-authority-guard.cjs', import.meta.url))).toBe(true);
     expect(read('AGENTS.md')).toContain('Guarda-corpo versionado: desligado');
@@ -80,6 +79,7 @@ describe('.claude settings and hooks contract', () => {
     const files = [
       '.claude/settings.json',
       '.claude/hooks/git-authority-guard.cjs',
+      '.claude/hooks/no-prompt-bash-guard.cjs',
       '.claude/hooks/lib/shell-words.cjs',
       '.claude/hooks/README.md',
       ...agentFiles.map((name) => `.claude/agents/${name}`),
@@ -343,7 +343,12 @@ describe('governance hardening contract (audit F7-F15)', () => {
     }
     expect(readme).not.toMatch(/read-protection\.py|sql-governance\.py|mind-clone-governance\.py/);
     const settings = JSON.parse(read('.claude/settings.json'));
-    expect(settings.hooks).toBeUndefined();
+    // The only project hook is the no-prompt guard (owner, 2026-12-26).
+    expect(Object.keys(settings.hooks)).toEqual(['PreToolUse', 'PermissionRequest']);
+    for (const entries of Object.values(settings.hooks)) {
+      expect(entries).toEqual([{ matcher: 'Bash', hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/no-prompt-bash-guard.cjs"' }] }]);
+    }
+    expect(readme).toContain('no-prompt-bash-guard.cjs');
     // The old owner hook is documented but must not be wired in the project settings.
     expect(JSON.stringify(settings)).not.toContain('enforce-git-push-authority');
     expect(readme).toContain('Guarda-corpo desligado');

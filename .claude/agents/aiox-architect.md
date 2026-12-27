@@ -79,3 +79,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - ALWAYS consider backward compatibility
 - ALWAYS flag security implications
 - ALWAYS provide trade-off analysis for recommendations
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

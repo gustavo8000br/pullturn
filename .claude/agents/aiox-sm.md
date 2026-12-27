@@ -69,3 +69,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - NEVER skip the story-draft-checklist validation
 - ALWAYS reference accumulated-context.md for cross-story coherence
 - ALWAYS preserve exact AC wording from the epic when expanding
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

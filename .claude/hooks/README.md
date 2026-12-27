@@ -1,4 +1,4 @@
-# Hooks do Claude Code neste repositório (estado real, 2026-12-23)
+# Hooks do Claude Code neste repositório (estado real, 2026-12-26)
 
 Este arquivo descreve **só o que existe e o que está ligado** no PullTurn. Os
 hooks Python do template do framework não existem aqui e não
@@ -11,14 +11,16 @@ Regras normativas: `AGENTS.md` ("Git e commits", seção 5) e
 | Arquivo | Papel | Ligado onde |
 |---|---|---|
 | `git-authority-guard.cjs` | Autoridade de Git/GitHub e escrita dos arquivos de governança | **Desligado por completo** desde 2026-12-23: nem `.claude/settings.json` nem `.claude/agents/` o ligam |
+| `no-prompt-bash-guard.cjs` | Evita a confirmação de Bash que o Claude Code mostra mesmo em bypass | `.claude/settings.json`, `PreToolUse` e `PermissionRequest`, matcher `Bash` |
 | `lib/shell-words.cjs` | Tokenizador de comandos usado pelo guarda-corpo | Biblioteca, sem registro próprio |
 | `enforce-git-push-authority.cjs` | Cópia do template do framework | **Não está ligado** aqui; o frontmatter dos agentes não o referencia (um teste de contrato garante) |
 | `synapse-engine.cjs`, `synapse-wrapper.cjs`, `precompact-wrapper.cjs` | Hooks do template do framework (contexto SYNAPSE e digest de compactação) | **Não estão registrados** em `.claude/settings.json` |
 
 ## Guarda-corpo desligado (proprietário, 2026-12-23)
 
-`.claude/settings.json` não registra nenhum hook: as duas entradas `PreToolUse`
-do `git-authority-guard.cjs` (`Bash`/escrita e Linear) foram retiradas. Commit,
+`.claude/settings.json` não liga o guarda de Git: as duas entradas `PreToolUse`
+do `git-authority-guard.cjs` (`Bash`/escrita e Linear) foram retiradas (o único
+hook registrado é o `no-prompt-bash-guard.cjs`, abaixo). Commit,
 push e escrita nos arquivos de governança passam a ser tecnicamente possíveis a
 qualquer agente; a divisão de papéis (só o `@devops` faz Git e escreve no
 Linear) continua como regra escrita no `AGENTS.md`. Continuam o
@@ -82,6 +84,44 @@ Nenhum agente em `.claude/agents/` o liga no frontmatter. Para religar, devolva 
 e a mesma entrada (matcher `Bash`) ao frontmatter dos agentes.
 
 As seções abaixo descrevem o que o script faz **quando ligado**.
+
+## `no-prompt-bash-guard.cjs` (proprietário, 2026-12-26)
+
+O Claude Code pede confirmação quando acha que o shell pode ler o comando de
+outro jeito (`Dangerous rm operation not ruled out`, mesmo sem `rm`) e nos `rm`
+de caminho crítico. Vale em `bypassPermissions`, e nem regra `allow` nem
+`PreToolUse` com `allow` dispensam
+([documentação](https://code.claude.com/docs/en/permission-modes#actions-no-mode-auto-approves)).
+
+- `PreToolUse`: nega (exit 2), dizendo como reescrever, `${(...)...}`,
+  `${${...}}`, `${#${...}}`, `${$(...)}` e variantes, e `:#`, `:|`, `:*`, `::=`.
+- `PermissionRequest`, só com `permission_mode` igual a `bypassPermissions`:
+  responde `deny` a qualquer confirmação de Bash. Nos outros modos não decide.
+
+**Reprodução** (Claude Code 2.1.357, `claude -p`, Linux): os itens acima pediram
+confirmação; **não** pediram `"${F[@]}"`, `${#F[@]}`, `$F[1]`, `$(...)` aninhado,
+`"${X:-$(pwd)}"`, `${=$(...)}`, `${(` entre aspas simples (não testado em
+execução, é texto para o shell), aritmética, `for`, `<(...)` e `=(...)`. Por isso
+o hook não os nega.
+
+**Não coberto, e onde o aviso ainda pode aparecer:**
+
+- o `PreToolUse` é uma lista do que foi reproduzido; outra construção ou versão
+  nova cai só na segunda camada;
+- sessões que não carregam `.claude/settings.json` deste checkout (outro
+  repositório, branch sem este arquivo, `--setting-sources` sem `project`);
+- hook que falha, estoura o tempo ou sem `node` no `PATH`: o aviso volta;
+- confirmações de outras ferramentas (`Write`, MCP, `AskUserQuestion`);
+- fora do bypass (`default`, `acceptEdits`, `plan`, `auto`) o Claude Code
+  continua perguntando;
+- com a janela já aberta a resposta do hook e a da pessoa concorrem: a primeira
+  vale, e ela pode piscar na tela.
+
+O `rm` crítico negado não roda: execute-o no seu terminal, se quiser. A opção
+oficial de desligar a proteção
+(`CLAUDE_CODE_EVEN_MORE_DANGEROUSLY_SKIP_PERMISSIONS=1`) **não** é usada: ela
+executaria `rm -rf ~` sem perguntar, e um hook `PermissionRequest` a anula.
+Teste: `tests/unit/no-prompt-bash-guard.test.js`.
 
 ## `git-authority-guard.cjs`: classes e decisões
 
@@ -158,9 +198,10 @@ classe U.
 
 ## `bypassPermissions` e a pendência V-HOOK
 
-Os dez agentes AIOX usam `permissionMode: bypassPermissions` e hoje nenhum hook
-`PreToolUse` está ligado. A prova de que um hook roda e bloqueia sob esse modo
-numa sessão real do Claude Code (V-HOOK) **não foi obtida nesta instalação**.
+Os dez agentes AIOX usam `permissionMode: bypassPermissions`. Nenhum tem hook no
+frontmatter; o `no-prompt-bash-guard.cjs` das configurações do projeto vale para
+todos. A prova de que o hook roda e bloqueia sob esse modo numa sessão real do
+Claude Code (V-HOOK) **não foi obtida nesta instalação**.
 
 ## Divergência de configuração
 

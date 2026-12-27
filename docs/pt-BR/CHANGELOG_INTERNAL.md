@@ -8,6 +8,10 @@
 
 - **2026-12-26 — correção (marca na interface):** O teste visual achou a marca antiga ainda exibida. Cabeçalho/breadcrumb do painel, símbolo da marca, títulos das abas (sem o sufixo "— Painel"), as chaves de catálogo de marca/rodapé ainda sem uso e o título do overlay agora mostram PullTurn em pt-BR/en/es. "Fila local" como modo de fila não muda.
 
+## Fim das confirmações de Bash — 2026-12-26
+
+- **2026-12-26 — governança (proprietário):** o Claude Code pede confirmação, mesmo em `bypassPermissions`, quando não consegue analisar um comando. Novo `.claude/hooks/no-prompt-bash-guard.cjs`: o `PreToolUse` nega as construções do zsh que reproduziram o aviso, e o `PermissionRequest` nega em bypass qualquer confirmação de Bash restante em vez de perguntar. Regra de comandos simples no `AGENTS.md` e nas definições dos agentes. Limites em `.claude/hooks/README.md`. Documentação conferida: README dos hooks, `AGENTS.md` e os dois changelogs internos (en/pt-BR) atualizados; docs do produto: nada a atualizar, sem mudança de produto.
+
 ## Modelos por etapa do AIOX — 2026-12-24
 
 - **2026-12-24 — governança (proprietário):** plataforma, modelo, effort e reserva de cada papel passam a vir do [`agent-models.yaml`](../process/agent-models.yaml), editado só pelo proprietário; o orquestrador não os escolhe mais. Dev, PO, SM, PM, data engineer e DevOps usam Claude Sonnet (Opus quando complexo para dev, PM e data engineer); architect e UX usam Opus; analyst usa Antigravity, com Grok como segunda opinião; o `@qa` usa Codex com Sonnet de reserva; o DevOps tem o Codex como reserva. O Haiku saiu da política e o Fable segue proibido. (HD-04.8, HD-04.9)
