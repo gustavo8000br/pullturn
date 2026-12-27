@@ -66,6 +66,7 @@ Registro histórico não se reescreve; só se escreve o verificado; comentário 
 - Erro ao usuário é genérico com `referenceId`; sem dados sensíveis em logs.
 - Revisão estática: só OpenGrep (`npm run review:static`). A branch `legacy` não existe.
 - **Guarda-corpo versionado: desligado**; a divisão de papéis é regra escrita. Não mude `.claude/settings.json`, hooks ou agentes sem o proprietário.
+- **Bash simples:** um comando por chamada, sem expansões do zsh aninhadas em `${...}`; lógica maior vai num script. O hook `no-prompt-bash-guard.cjs` nega em vez de pedir confirmação ([limites](.claude/hooks/README.md)).
 
 ## 6. Orca, cota e memória
 - Uma worktree por card de código, até 3 workers, um escritor por arquivo, um recurso exclusivo por vez; fora do Orca, um agente de escrita por vez.

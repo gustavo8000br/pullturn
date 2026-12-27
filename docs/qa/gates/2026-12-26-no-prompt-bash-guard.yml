@@ -1,0 +1,32 @@
+schema: 1
+story: 'No-prompt Bash guard'
+gate: CONCERNS
+score: 9.0/10
+reviewer: Quinn (Test Architect)
+reviewed_revision: 'd375c7e (PR #237 merged; CI green)'
+updated: '2026-12-26'
+status_reason: 'The merge commit has a clean index and the reviewed guard, configuration, docs, and unit contract are present. The implementation denies the pending Bash request in bypass mode and has no allow response; remaining concerns are the untested real Claude Code dispatch and the documented fail-open behavior for malformed input or hook failure.'
+top_issues:
+  - id: FP-001
+    severity: medium
+    finding: 'PermissionRequest denies every Bash confirmation in bypassPermissions, including benign commands that reached confirmation for an unrelated reason. This can stall an unattended worker, although it does not execute the command.'
+    suggested_action: 'Keep the deny policy if avoiding owner prompts takes priority; add representative benign-confirmation scenarios and document that the worker may stop for coordinator recovery.'
+  - id: SAFE-001
+    severity: medium
+    finding: 'Invalid JSON, missing command fields, and hook failures do not deny execution. They preserve compatibility but leave the owner confirmation possible and make the guard fail open.'
+    suggested_action: 'Keep the failure behavior explicit and verify hook startup and dispatch in a real Claude Code session before claiming runtime coverage.'
+  - id: TEST-001
+    severity: medium
+    finding: 'Unit coverage exercises the detector and hook JSON response, but does not exercise Claude Code dispatch, event ordering, timeout, or a failing Node process.'
+    suggested_action: 'Treat this as unit-level contract evidence only; run those runtime scenarios in a supported Claude Code environment when available.'
+waiver: { active: false }
+quality_score: 90
+evidence:
+  tests_reviewed: 'tests/unit/no-prompt-bash-guard.test.js: inspected, not executed; existing CI was not repeated'
+  files_reviewed: ['.claude/hooks/no-prompt-bash-guard.cjs', '.claude/settings.json', '.claude/hooks/README.md', 'tests/unit/no-prompt-bash-guard.test.js', 'tests/unit/claude-governance-contract.test.js']
+  relevant_findings: 'Representative detected forms, ordinary allowed commands, PreToolUse exit-2 denial, bypass PermissionRequest denial, and non-bypass pass-through have test cases. The implementation contains no allow response. README records reproduction scope and known gaps.'
+limitations:
+  - 'No Claude Code runtime dispatch was exercised; hook integration claims remain based on configuration and unit inspection.'
+  - 'PreToolUse detection is a targeted textual scanner, not a complete shell parser; unrecognized forms can reach the fallback confirmation.'
+  - 'Malformed input and process failures are fail-open. PermissionRequest denial in bypass mode is fail-closed for the pending tool call.'
+  - 'The greeting generator could not run because execa is absent from this checkout; no CI or test command was rerun.'

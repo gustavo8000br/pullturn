@@ -94,3 +94,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - ALWAYS follow IDS protocol before creating new files
 - ALWAYS run `npm run lint` and `npm run typecheck` before completing
 - ALWAYS apply self-critique at designated checkpoints
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

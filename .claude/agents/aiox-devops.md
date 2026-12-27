@@ -97,3 +97,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - NEVER force push to any branch
 - NEVER skip pre-commit hooks (--no-verify)
 - NEVER leave background shells behind: wait for CI with `timeout 540 gh pr checks <n> --watch` or short foreground polls; no `until`/`while` loops and no `pgrep -f` with its own pattern (it matches itself and never ends). Before finishing, stop anything you started and write "sem shells em segundo plano" in the report (docs/process/agent-operations.md).
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

@@ -107,7 +107,7 @@ describe('git-authority-guard: Linear MCP tools', () => {
 
   it('is not wired in the project settings (guard off, owner 2026-12-23)', () => {
     const settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
-    expect(settings.hooks).toBeUndefined();
+    expect(JSON.stringify(settings.hooks)).not.toMatch(/git-authority-guard|[Ll]inear/);
   });
 
   it('denies a subagent through the real hook process', () => {
