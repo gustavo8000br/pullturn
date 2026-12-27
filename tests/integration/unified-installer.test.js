@@ -339,6 +339,7 @@ describe('single-file lifecycle installer', () => {
         '#!/bin/sh',
         'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
         'case "$1:$2" in',
+        '  image:inspect) exit 1 ;;',
         '  pull:ghcr.io/*) printf "%s\\n" "Error response from daemon: unauthorized" >&2; exit 1 ;;',
         '  "info:--format") printf "%s\\n" "x86_64" ;;',
         'esac',
@@ -577,7 +578,7 @@ describe('single-file lifecycle installer', () => {
       const configPath = join(home, 'product', '.env');
       const savedConfig = await readFile(configPath, 'utf8');
       const failedCleanUpdate = spawnSync('sh', [artifactPath], {
-        input: '2\n2\nDELETE\n1\n3200\n0\n',
+        input: '2\n2\nDELETE\n0\n',
         encoding: 'utf8',
         env: { ...env, QUEUEBOT_TEST_FAIL_PULL: '1' },
       });

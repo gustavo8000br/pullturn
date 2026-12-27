@@ -6,10 +6,21 @@ Tipos: 🟧 Segurança · 🟩 Adicionado · 🟦 Alterado · 🟨 Obsoleto · �
 
 ## v0.4.1-beta
 
-**Ainda não validado.** Recusas e limites de uso da Twitch ao vivo não foram testados.
+**Ainda não validado.** Recusas e limites de uso da Twitch ao vivo não foram testados. A opção Parar do instalador não foi testada no Windows, no macOS, no Docker Desktop nem após reiniciar o computador.
+
+### 🟩 Adicionado
+
+- O instalador tem uma nova opção, **4) Parar** (`--silent stop`): desliga o bot e o banco de dados e mantém seus dados. **1) Instalar / Iniciar** liga de novo sem baixar outra vez.
+
+### 🟦 Alterado
+
+- Iniciar com um instalador de outra versão agora mostra as duas versões e pergunta antes de seguir.
 
 ### 🟪 Corrigido
 
+- Com o Docker fechado, o instalador agora diz que o Docker não respondeu, em vez de um erro de arquitetura.
+- O menu do instalador continua aberto depois de uma ação que falha.
+- O instalador não recusa mais a porta que o seu próprio bot está usando.
 - Uma mensagem de chamada que não consegue ser entregue não é mais reenviada para sempre: o bot para depois de 8 tentativas. O painel ainda não mostra essa falha; se a chamada não apareceu no chat, use "Reenviar chamada".
 - A ajuda longa no chat agora termina com "catálogo completo no painel" no idioma do painel, e não em português.
 

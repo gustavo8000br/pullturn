@@ -132,15 +132,17 @@ describe('Windows installer language, port and menu contract', () => {
     for (const key of new Set(used)) expect(ptBR, `missing copy key ${key}`).toContain(key);
   });
 
-  it('shows the three actions and Exit in every language', () => {
-    expect(script).toContain("menu='1) Instalar / Iniciar   2) Atualizar   3) Desinstalar   0) Sair'");
-    expect(script).toContain("menu='1) Install / Start   2) Update   3) Uninstall   0) Exit'");
-    expect(script).toContain("menu='1) Instalar / Iniciar   2) Actualizar   3) Desinstalar   0) Salir'");
+  it('shows the four actions and Exit in every language', () => {
+    expect(script).toContain("menu='1) Instalar / Iniciar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair'");
+    expect(script).toContain("menu='1) Install / Start   2) Update   3) Uninstall   4) Stop   0) Exit'");
+    expect(script).toContain("menu='1) Instalar / Iniciar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir'");
     const loop = between(script, 'while ($true) {\n  Write-Host \'\'; Write-Host (T \'menu\')', '\n}');
-    for (const [choice, action] of [['1', 'Setup-Product'], ['2', 'Update-Product'], ['3', 'Uninstall-Product']]) {
-      expect(loop).toContain(`'${choice}' { ${action} }`);
+    for (const [choice, action] of [['1', 'Setup-Product'], ['2', 'Update-Product'], ['3', 'Uninstall-Product'], ['4', 'Stop-Product']]) {
+      expect(loop).toContain(`'${choice}' { '${action}' }`);
     }
-    expect(loop).toContain("'0' { exit 0 }");
+    // 0, end of input and anything else leave with the last action's result.
+    expect(loop).toContain("default { '' }");
+    expect(loop).toContain('if (-not $selected) { exit $script:LastResult }');
   });
 
   it('maps the language prompt to pt-BR, en and es only and rejects any other locale on the command line', () => {
@@ -174,7 +176,7 @@ describe('Windows installer language, port and menu contract', () => {
     expect(saves).toHaveLength(2);
     for (const save of saves) {
       expect(save).toContain('"APP_PORT=$Port"');
-      expect(save).toContain('"IMAGE_TAG=$ReleaseImageTag"');
+      expect(save).toContain('"IMAGE_TAG=$ImageTag"');
       expect(save).toContain('"PRODUCT_INITIAL_LOCALE=$script:Locale"');
       expect(save).not.toMatch(/SECRET|TOKEN|PASSWORD|CLIENT|KEY/i);
     }
@@ -196,7 +198,7 @@ describe('Windows installer messages and exit codes', () => {
   it('refuses invalid or unsafe command lines with exit code 2 and prints help with exit code 0', () => {
     for (const text of [
       "'Choose only one action.'", "'Invalid --locale usage.'", "'Invalid --port usage.'", "'Choose either --keep-data or --erase-data.'",
-      "'A silent run requires install, update, or uninstall.'", "'--confirm-erase requires --erase-data.'",
+      "'A silent run requires install, update, uninstall, or stop.'", "'--confirm-erase requires --erase-data.'",
       "'Erasing data requires both --erase-data and --confirm-erase.'", "'Use update or uninstall with --erase-data.'",
       '"Unknown installer option: $token"',
     ]) {
@@ -205,7 +207,7 @@ describe('Windows installer messages and exit codes', () => {
     expect(between(script, '$parseStatus=Parse-CommandLine', 'if (-not (Test-Path $EnvFile) -and -not (Prompt-Language))')).toBe(
       '$parseStatus=Parse-CommandLine\nif ($parseStatus -eq 3) { exit 0 }\nif ($parseStatus -ne 0) { exit $parseStatus }\n',
     );
-    expect(script).toContain("Usage: installer.bat [--silent] [install|update|uninstall] [--locale pt-BR|en|es] [--port 1-65535] [--keep-data | --erase-data --confirm-erase]");
+    expect(script).toContain("Usage: installer.bat [--silent] [install|update|uninstall|stop] [--locale pt-BR|en|es] [--port 1-65535] [--keep-data | --erase-data --confirm-erase]");
     expect(between(script, 'if ($script:NonInteractive) {\n  switch', 'while ($true) {')).toContain('if ($script:OperationFailed) { exit 1 }\n  exit 0');
   });
 
@@ -271,5 +273,19 @@ describe('Windows installer data preservation contract', () => {
     expect(removal).toContain('imageShared');
     expect(script).toContain('label=com.docker.compose.project=$ProjectName');
     expect(script).not.toMatch(/docker\s+system\s+prune|'system','prune'|'volume','prune'|'image','prune'|Uninstall-Package|winget\s+uninstall/i);
+  });
+});
+
+describe('Windows installer Stop contract (RAI-160)', () => {
+  // The Windows run itself is tests/platform/installer-native.mjs on the native runner.
+  it('stops by the project label, database last, without Compose or file writes', () => {
+    const stop = between(script, 'function Get-RunningIds', 'function Update-Product {');
+    expect(stop).toContain('"label=com.docker.compose.project=$ProjectName"');
+    expect(stop).toContain('foreach ($group in @($others, $database))');
+    expect(stop).not.toMatch(/Compose|Save-|Write-EnvFile|Write-ComposeFile|Remove-Item|--all/);
+  });
+
+  it('isolates Docker queries from the Windows PowerShell 5.1 error stream', () => {
+    expect(between(script, 'function Get-DockerResult', '\n}\n')).toContain("$ErrorActionPreference = 'Continue'");
   });
 });
