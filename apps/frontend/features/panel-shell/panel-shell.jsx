@@ -62,8 +62,8 @@ function PanelFrame({ activePage, children }) {
       <a className="skip-link" href="#main-content">{t('panel.accessibility.skip_to_content')}</a>
       <aside className="panel-sidebar">
         <a className="brand" href="/">
-          <span className="brand-mark" aria-hidden="true">F</span>
-          <span>Fila Local</span>
+          <span className="brand-mark" aria-hidden="true">P</span>
+          <span>PullTurn</span>
         </a>
         <p className="sidebar-heading">{t('panel.sidebar.title')}</p>
         <nav aria-label={t('panel.navigation.label')}>
@@ -81,7 +81,7 @@ function PanelFrame({ activePage, children }) {
       </aside>
       <div className="panel-workspace">
         <header className="topbar">
-          <div className="breadcrumb"><span>Fila Local</span><span aria-hidden="true">/</span><strong>{t(currentLabel)}</strong></div>
+          <div className="breadcrumb"><span>PullTurn</span><span aria-hidden="true">/</span><strong>{t(currentLabel)}</strong></div>
           <div className="topbar-tools">
             <span className="local-indicator"><span aria-hidden="true" />{t('panel.runtime.local_data')}</span>
             <LanguagePicker />

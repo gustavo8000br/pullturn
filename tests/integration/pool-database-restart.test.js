@@ -12,7 +12,7 @@ import {
 import { attachPoolErrorHandler } from '../../apps/api/src/persistence/pool-error-handler.mjs';
 import { createStructuredLogger } from '../../apps/api/src/observability/structured-logger.mjs';
 
-const containerName = `queuebot-test-${process.pid}-${randomUUID().slice(0, 8)}`;
+const containerName = `pullturn-test-${process.pid}-${randomUUID().slice(0, 8)}`;
 const volumeName = `${containerName}-data`;
 const lines = [];
 let pool;
@@ -25,7 +25,7 @@ const docker = (args) => {
 };
 const ready = async () => {
   for (let attempt = 0; attempt < 60; attempt += 1) {
-    const probe = spawnSync('docker', ['exec', containerName, 'pg_isready', '-U', 'queuebot', '-d', 'queuebot'], { encoding: 'utf8', timeout: 3000 });
+    const probe = spawnSync('docker', ['exec', containerName, 'pg_isready', '-U', 'pullturn', '-d', 'pullturn'], { encoding: 'utf8', timeout: 3000 });
     if (probe.status === 0) return true;
     await new Promise((resolve) => setTimeout(resolve, 500));
   }
@@ -38,10 +38,10 @@ describe('pg.Pool survives a PostgreSQL stop and start', () => {
     // A named volume (tmpfs is dropped on stop) and a fixed host port (an ephemeral one changes on restart).
     port = await new Promise((resolve) => { const probe = net.createServer(); probe.listen(0, '127.0.0.1', () => { const { port: free } = probe.address(); probe.close(() => resolve(free)); }); });
     docker(['run', '--detach', '--pull', 'never', '--label', ISOLATED_POSTGRES_LABEL, '--name', containerName,
-      '--env', 'POSTGRES_USER=queuebot', '--env', 'POSTGRES_PASSWORD=isolated-test-password', '--env', 'POSTGRES_DB=queuebot',
+      '--env', 'POSTGRES_USER=pullturn', '--env', 'POSTGRES_PASSWORD=isolated-test-password', '--env', 'POSTGRES_DB=pullturn',
       '--publish', `127.0.0.1:${port}:5432`, '--volume', `${volumeName}:/var/lib/postgresql`, ISOLATED_POSTGRES_IMAGE]);
     expect(await ready()).toBe(true);
-    pool = new pg.Pool({ connectionString: `postgresql://queuebot:isolated-test-password@127.0.0.1:${port}/queuebot` });
+    pool = new pg.Pool({ connectionString: `postgresql://pullturn:isolated-test-password@127.0.0.1:${port}/pullturn` });
     // pg_isready also answers during the image's temporary init server; wait for a real query to succeed.
     for (let attempt = 0; attempt < 40; attempt += 1) {
       const probe = new pg.Client({ connectionString: pool.options.connectionString });

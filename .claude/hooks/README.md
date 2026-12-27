@@ -1,7 +1,7 @@
 # Hooks do Claude Code neste repositório (estado real, 2026-12-26)
 
-Este arquivo descreve **só o que existe e o que está ligado** no SubaruShogun
-Twitch Bot. Os hooks Python do template do framework não existem aqui e não
+Este arquivo descreve **só o que existe e o que está ligado** no PullTurn. Os
+hooks Python do template do framework não existem aqui e não
 são documentados.
 Regras normativas: `AGENTS.md` ("Git e commits", seção 5) e
 `docs/pt-BR/process/agent-operations.md` (seção 7).

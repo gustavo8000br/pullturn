@@ -49,10 +49,10 @@ beforeAll(async () => {
   const testDir = join(work, 'test');
   const official = build([], {}, officialDir);
   expect(official.status, official.stderr).toBe(0);
-  officialBat = await readFile(join(officialDir, 'subarushogun_twich_bot_setup.bat'), 'latin1');
+  officialBat = await readFile(join(officialDir, 'pullturn-setup.bat'), 'latin1');
   const guarded = build(['--password-hash-env', HASH_ENV], { [HASH_ENV]: hash }, testDir);
   expect(guarded.status, guarded.stderr).toBe(0);
-  testBat = await readFile(join(testDir, 'subarushogun_twich_bot_setup.bat'), 'latin1');
+  testBat = await readFile(join(testDir, 'pullturn-setup.bat'), 'latin1');
   testScript = decodePayload(testBat).replace(/\r\n/g, '\n');
 }, 60_000);
 
@@ -100,7 +100,7 @@ describe('AC-T2: packager fails closed and never prints the hash', () => {
       expect(result.status).toBe(2);
       if (value.length > 8) expect(`${result.stdout}${result.stderr}`).not.toContain(value);
       const files = await readdir(outputDir).catch(() => []);
-      expect(files).not.toContain('subarushogun_twich_bot_setup.bat');
+      expect(files).not.toContain('pullturn-setup.bat');
     });
   }
 
@@ -109,7 +109,7 @@ describe('AC-T2: packager fails closed and never prints the hash', () => {
     const result = build(['--password-hash-env', HASH_ENV], {}, outputDir);
     expect(result.status).toBe(2);
     const files = await readdir(outputDir).catch(() => []);
-    expect(files).not.toContain('subarushogun_twich_bot_setup.bat');
+    expect(files).not.toContain('pullturn-setup.bat');
   });
 
   it('accepts only an upper-case variable name and no password or hash on argv', () => {
@@ -237,7 +237,7 @@ describe('AC-T1/T3: guard placement and secrecy in the generated installer', () 
     expect(text).toMatch(/\$salt\.Length -ne 16 -or \$reference\.Length -ne 32/);
     expect(text).toContain('HashAlgorithmName');
     // Older .NET runtimes (< 4.7.2) fall back to the HMAC loop; if that is impossible too, the guard says so and denies.
-    expect(text).toContain('QueueBotPbkdf2');
+    expect(text).toContain('PullTurnPbkdf2');
     expect(text).toMatch(/'runtime'\); exit 4/);
     expect(text).toMatch(/exit 4/);
     expect(text).not.toMatch(/\$(expected|actual|derived|computed|digest|hashBytes|calc)\w*\s+-c?(eq|ne)\s+\$/i);
@@ -252,10 +252,10 @@ describe('AC-T1/T3: guard placement and secrecy in the generated installer', () 
     expect(text).not.toMatch(/ConvertFrom-SecureString|Write-Output|\| Out-Host/);
   });
 
-  it('does not let QUEUEBOT_TEST_MODE skip the guard and denies silent runs', () => {
+  it('does not let PULLTURN_TEST_MODE skip the guard and denies silent runs', () => {
     const text = guard();
     expect(text).not.toMatch(/if\s*\(\s*(-not\s+)?\$TestMode[^)]*\)\s*\{\s*(return|exit 0|\$null)/);
-    expect(text).not.toMatch(/\$env:QUEUEBOT_TEST_MODE/);
+    expect(text).not.toMatch(/\$env:PULLTURN_TEST_MODE/);
     expect(text).toContain('$script:NonInteractive');
     expect(text).toMatch(/NonInteractive[\s\S]{0,200}exit 4/);
     expect(text).toMatch(/Start-Sleep\s+-Seconds\s+2/);
@@ -263,11 +263,11 @@ describe('AC-T1/T3: guard placement and secrecy in the generated installer', () 
   });
 
   it('never accepts the password through arguments or the environment', () => {
-    expect(guard()).not.toMatch(/QUEUEBOT_INSTALLER_ARGS|QUEUEBOT_PASSWORD|\$env:\w*(PASS|SENHA)/i);
+    expect(guard()).not.toMatch(/PULLTURN_INSTALLER_ARGS|PULLTURN_PASSWORD|\$env:\w*(PASS|SENHA)/i);
   });
 
-  it('Validar-SubaruShogun.ps1 neither asks for nor records the password', async () => {
-    const validator = await readFile(join(root, 'apps/infra/scripts/windows/Validar-SubaruShogun.ps1'), 'utf8');
+  it('Validar-PullTurn.ps1 neither asks for nor records the password', async () => {
+    const validator = await readFile(join(root, 'apps/infra/scripts/windows/Validar-PullTurn.ps1'), 'utf8');
     expect(validator).not.toMatch(/-AsSecureString|\[string\]\$(Senha|Password)|param\([^)]*(Senha|Password)/i);
   });
 });
@@ -393,8 +393,8 @@ describe.skipIf(!dockerReady)('guard behaviour in a disposable pwsh container', 
     await writeFile(join(dir, 'installer.ps1'), testScript);
     await writeFile(join(dir, 'input.txt'), `${lines.join('\n')}\n`);
     const envArgs = Object.entries({
-      QUEUEBOT_TEST_MODE: '1', QUEUEBOT_TEST_INPUT_FILE: `/work/run-${name}/input.txt`, QUEUEBOT_INSTALL_HOME: `/work/run-${name}/home`,
-      QUEUEBOT_INSTALLER_ARGS: args, ...env,
+      PULLTURN_TEST_MODE: '1', PULLTURN_TEST_INPUT_FILE: `/work/run-${name}/input.txt`, PULLTURN_INSTALL_HOME: `/work/run-${name}/home`,
+      PULLTURN_INSTALLER_ARGS: args, ...env,
     }).flatMap(([key, value]) => ['-e', `${key}=${value}`]);
     const result = spawnSync('docker', [
       'run', '--rm', '--user', `${process.getuid()}:${process.getgid()}`, '-e', 'HOME=/work', '-e', 'DOTNET_CLI_HOME=/work',
@@ -424,7 +424,7 @@ describe.skipIf(!dockerReady)('guard behaviour in a disposable pwsh container', 
     expect(result.output).not.toContain('Installer version');
   }, 200_000);
 
-  it('QUEUEBOT_TEST_MODE does not bypass the guard (input from file still has to be right)', async () => {
+  it('PULLTURN_TEST_MODE does not bypass the guard (input from file still has to be right)', async () => {
     const result = await runInstaller({ name: 'testmode', lines: ['2', '0', '0'] });
     expect(result.status, result.output).toBe(4);
     expect(result.output).not.toContain('Installer version');
@@ -451,7 +451,7 @@ describe.skipIf(!dockerReady)('guard behaviour in a disposable pwsh container', 
       await writeFile(join(dir, 'input.txt'), `${DECOY}\n2\n0\n`);
       const result = spawnSync('docker', [
         'run', '--rm', '--user', `${process.getuid()}:${process.getgid()}`, '-e', 'HOME=/work', '-e', 'DOTNET_CLI_HOME=/work',
-        '-e', 'QUEUEBOT_TEST_MODE=1', '-e', `QUEUEBOT_TEST_INPUT_FILE=/work/run-${name}/input.txt`, '-e', `QUEUEBOT_INSTALL_HOME=/work/run-${name}/home`,
+        '-e', 'PULLTURN_TEST_MODE=1', '-e', `PULLTURN_TEST_INPUT_FILE=/work/run-${name}/input.txt`, '-e', `PULLTURN_INSTALL_HOME=/work/run-${name}/home`,
         '-v', `${work}:/work`, '-w', '/work', PWSH_IMAGE, 'pwsh', '-NoLogo', '-NoProfile', '-File', `/work/run-${name}/installer.ps1`,
       ], { encoding: 'utf8', timeout: 180_000 });
       const output = `${result.stdout}\n${result.stderr}`;
@@ -476,13 +476,13 @@ describe.skipIf(!dockerReady)('guard behaviour in a disposable pwsh container', 
     const built = join(work, 'ps-built');
     const result = build(['--password-hash-env', HASH_ENV], { [HASH_ENV]: psHash }, built);
     expect(result.status, result.stderr).toBe(0);
-    const script = decodePayload(await readFile(join(built, 'subarushogun_twich_bot_setup.bat'), 'latin1')).replace(/\r\n/g, '\n');
+    const script = decodePayload(await readFile(join(built, 'pullturn-setup.bat'), 'latin1')).replace(/\r\n/g, '\n');
     await mkdir(join(work, 'run-interop'), { recursive: true });
     await writeFile(join(work, 'run-interop/installer.ps1'), script);
     await writeFile(join(work, 'run-interop/input.txt'), `${DECOY}\n2\n0\n`);
     const run = spawnSync('docker', [
       'run', '--rm', '--user', `${process.getuid()}:${process.getgid()}`, '-e', 'HOME=/work', '-e', 'DOTNET_CLI_HOME=/work',
-      '-e', 'QUEUEBOT_TEST_MODE=1', '-e', 'QUEUEBOT_TEST_INPUT_FILE=/work/run-interop/input.txt', '-e', 'QUEUEBOT_INSTALL_HOME=/work/run-interop/home',
+      '-e', 'PULLTURN_TEST_MODE=1', '-e', 'PULLTURN_TEST_INPUT_FILE=/work/run-interop/input.txt', '-e', 'PULLTURN_INSTALL_HOME=/work/run-interop/home',
       '-v', `${work}:/work`, '-w', '/work', PWSH_IMAGE, 'pwsh', '-NoLogo', '-NoProfile', '-File', '/work/run-interop/installer.ps1',
     ], { encoding: 'utf8', timeout: 180_000 });
     expect(run.status, `${run.stdout}${run.stderr}`).toBe(0);

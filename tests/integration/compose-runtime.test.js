@@ -13,7 +13,7 @@ import { openAcrossNetworkChanges } from '../helpers/open-across-network-changes
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const acceptanceId = `${process.pid}-${randomUUID().slice(0, 8)}`;
-const projectName = `queuebot-accept-${acceptanceId}`;
+const projectName = `pullturn-accept-${acceptanceId}`;
 const imageTag = `ops15-accept-${acceptanceId}`;
 const composeFile = `${root}/compose.yaml`;
 // Mirrors the overlay catalog cache lifetime in apps/api/src/server.mjs (getOverlayCatalogs).
@@ -158,8 +158,8 @@ function withoutPendingCount({ pendingDecisions, absent, ...queue }) {
 
 describe('isolated Compose first-run and restart acceptance', () => {
   beforeAll(async () => {
-    localCertDirectory = mkdtempSync(join(tmpdir(), 'queuebot local tls '));
-    communityCatalogDirectory = mkdtempSync(join(tmpdir(), 'queuebot community catalogs '));
+    localCertDirectory = mkdtempSync(join(tmpdir(), 'pullturn local tls '));
+    communityCatalogDirectory = mkdtempSync(join(tmpdir(), 'pullturn community catalogs '));
     chmodSync(communityCatalogDirectory, 0o755);
     for (const moduleName of ['chat', 'lifecycle', 'overlay', 'panel', 'setup']) {
       mkdirSync(join(communityCatalogDirectory, moduleName), { mode: 0o755 });
@@ -182,7 +182,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
         }),
       });
     }
-    spawnSync('docker', ['image', 'rm', `ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:${imageTag}`], {
+    spawnSync('docker', ['image', 'rm', `ghcr.io/gustavo8000br/pullturn:${imageTag}`], {
       cwd: root,
       encoding: 'utf8',
       timeout: 60_000,
@@ -199,7 +199,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       dependencies: { database: 'connected', twitch_api: 'not_configured' },
     });
     const migrationCount = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       'SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL',
     ]);
     expect(Number(migrationCount)).toBeGreaterThan(0);
@@ -325,7 +325,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
     const terminalEntryId = randomUUID();
     const finishedAt = '2026-10-20T18:00:00.000Z';
     dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
       `INSERT INTO entries (id, queue_id, twitch_user_id, user_login, display_name, source, status, finished_at, terminal_reason) VALUES ('${terminalEntryId}', '${dto.id}', 'ops15-synthetic-user', 'ops15viewer', 'OPS15Viewer', 'manual', 'completed', TIMESTAMPTZ '${finishedAt}', 'manual_test')`,
     ]);
     const populatedHistory = await request(`/api/queues/${dto.id}/history`, {
@@ -344,7 +344,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
     const firstWaitingEntryId = randomUUID();
     const movedWaitingEntryId = randomUUID();
     dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
       `INSERT INTO entries (id, queue_id, twitch_user_id, user_login, display_name, source, status, position) VALUES ('${firstWaitingEntryId}', '${dto.id}', 'ops15-first-user', 'ops15first', 'OPS15First', 'manual', 'waiting', 1), ('${movedWaitingEntryId}', '${dto.id}', 'ops15-second-user', 'ops15second', 'OPS15Second', 'manual', 'waiting', 2)`,
     ]);
     const move = await request(`/api/queues/${dto.id}/move`, {
@@ -383,7 +383,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       version: 3,
     });
     const auditCount = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       `SELECT count(*) FROM audit_logs WHERE entry_id = '${firstWaitingEntryId}' AND event = 'entry.priority_changed' AND reason = 'bits' AND origin = 'panel'`,
     ]);
     expect(Number(auditCount)).toBe(1);
@@ -407,13 +407,13 @@ describe('isolated Compose first-run and restart acceptance', () => {
       },
     });
     const removalAuditCount = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       `SELECT count(*) FROM audit_logs WHERE entry_id = '${firstWaitingEntryId}' AND event = 'entry.priority_changed' AND reason = 'priority_removed' AND origin = 'panel'`,
     ]);
     expect(Number(removalAuditCount)).toBe(1);
 
     dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+      'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
       `UPDATE queues SET remote_sync_status = 'create_unknown' WHERE id = '${dto.id}'`,
     ]);
     const unavailableCandidates = await request(`/api/queues/${dto.id}/reward-candidates`, {
@@ -661,11 +661,11 @@ describe('isolated Compose first-run and restart acceptance', () => {
 
   it('retains the database marker and generated password across a graceful bot stop/start', async () => {
     dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-v', 'ON_ERROR_STOP=1', '-c',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-v', 'ON_ERROR_STOP=1', '-c',
       "INSERT INTO settings (key, value) VALUES ('compose_acceptance_marker', '\"persisted\"'::jsonb) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value",
     ]);
     const migrationCountBefore = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       'SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL',
     ]);
     const passwordHashBefore = dockerCompose([
@@ -678,11 +678,11 @@ describe('isolated Compose first-run and restart acceptance', () => {
     const body = await waitForHealthyBot();
     expect(body.status).toBe('ok');
     const marker = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       "SELECT value #>> '{}' FROM settings WHERE key = 'compose_acceptance_marker'",
     ]);
     const migrationCountAfter = dockerCompose([
-      'exec', '--no-TTY', 'db', 'psql', '-U', 'queuebot', '-d', 'queuebot', '-Atc',
+      'exec', '--no-TTY', 'db', 'psql', '-U', 'pullturn', '-d', 'pullturn', '-Atc',
       'SELECT count(*) FROM "_prisma_migrations" WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL',
     ]);
     const passwordHashAfter = dockerCompose([
@@ -766,10 +766,10 @@ describe('isolated Compose first-run and restart acceptance', () => {
       await feedback.waitFor({ timeout: 10_000 });
       await page.waitForFunction((id) => globalThis.document.activeElement?.id === `queue-title-${id}`, dto.id);
       const cookies = await context.cookies(origin);
-      const sessionCookie = cookies.find(({ name }) => name === 'queuebot_session');
+      const sessionCookie = cookies.find(({ name }) => name === 'pullturn_session');
       expect(sessionCookie).toBeTruthy();
       const list = await request('/api/queues', {
-        headers: { cookie: `queuebot_session=${sessionCookie.value}`, origin },
+        headers: { cookie: `pullturn_session=${sessionCookie.value}`, origin },
       });
       expect(list.status).toBe(200);
       const { pendingDecisions: listedPending, absent: listedAbsent, ...listedDto } = list.json().find(({ id }) => id === dto.id);
@@ -876,7 +876,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       const terminalEntryId = randomUUID();
       const finishedAt = '2026-10-20T18:00:00.000Z';
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `INSERT INTO entries (id, queue_id, twitch_user_id, user_login, display_name, source, status, finished_at, terminal_reason) VALUES ('${terminalEntryId}', '${dto.id}', 'ops15-history-user', 'ops15history', 'OPS15HistoryViewer', 'manual', 'completed', TIMESTAMPTZ '${finishedAt}', 'manual_test')`,
       ]);
       const historyResponsePromise = page.waitForResponse((response) => {
@@ -903,7 +903,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       const firstWaitingEntryId = randomUUID();
       const secondWaitingEntryId = randomUUID();
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `INSERT INTO entries (id, queue_id, twitch_user_id, user_login, display_name, source, status, position) VALUES ('${firstWaitingEntryId}', '${dto.id}', 'ops15-first-user', 'ops15first', 'OPS15FirstWaiter', 'manual', 'waiting', 1), ('${secondWaitingEntryId}', '${dto.id}', 'ops15-second-user', 'ops15second', 'OPS15SecondWaiter', 'manual', 'waiting', 2)`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -997,7 +997,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(await priorityBadge.count()).toBe(0);
 
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE entries SET status = 'called', position = null, called_at = NOW(), call_deadline_at = NOW() + INTERVAL '3 minutes' WHERE id = '${firstWaitingEntryId}'`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1043,7 +1043,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(completeProjection.status).toBe(200);
       expect(completeProjection.queues.find(({ id }) => id === dto.id).entries.some(({ id }) => id === firstWaitingEntryId)).toBe(false);
       const persistedCompletion = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('status', status, 'terminalReason', terminal_reason, 'hasFinishedAt', finished_at IS NOT NULL)::text FROM entries WHERE id = '${firstWaitingEntryId}'`,
       ]);
       expect(JSON.parse(persistedCompletion)).toEqual({ status: 'completed', terminalReason: 'service_completed', hasFinishedAt: true });
@@ -1061,7 +1061,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(callResponse.request().postDataJSON()).toEqual({ count: 1, entryId: secondWaitingEntryId });
       expect(await callResponse.json()).toEqual({ status: 'called', id: secondWaitingEntryId });
       const persistedCall = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('status', e.status, 'hasPosition', e.position IS NOT NULL, 'notices', (SELECT count(*) FROM outbox o WHERE o.idempotency_key = 'chat.call:${secondWaitingEntryId}' AND o.operation_type = 'chat.call' AND o.status = 'pending'))::text FROM entries e WHERE e.id = '${secondWaitingEntryId}'`,
       ]);
       expect(JSON.parse(persistedCall)).toEqual({ status: 'called', hasPosition: false, notices: 1 });
@@ -1090,13 +1090,13 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(await clearConfirm.json()).toEqual({ status: 'cleared', count: 1, refundsRequested: 0 });
       await page.getByRole('status').filter({ hasText: '1 pessoas removidas; 0 reembolsos solicitados.' }).waitFor();
       const persistedClear = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('status', status, 'terminalReason', terminal_reason)::text FROM entries WHERE id = '${secondWaitingEntryId}'`,
       ]);
       expect(JSON.parse(persistedClear)).toEqual({ status: 'removed', terminalReason: 'queue_cleared' });
 
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE queues SET is_archived = true, is_open = false, version = version + 1 WHERE id = '${dto.id}'`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1134,7 +1134,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       const refundEntryId = randomUUID();
       const plainEntryId = randomUUID();
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `INSERT INTO redemptions (redemption_id, broadcaster_id, reward_id, user_id, queue_id, redeemed_at, remote_status, sync_status, created_at, updated_at) VALUES ('${refundRedemptionId}', 'ops15-broadcaster', 'ops15-synthetic-refund-reward', 'ops15-refund-user', '${dto.id}', NOW(), 'UNFULFILLED', 'observed', NOW(), NOW()); INSERT INTO entries (id, queue_id, twitch_user_id, user_login, display_name, source, redemption_id, status, position) VALUES ('${refundEntryId}', '${dto.id}', 'ops15-refund-user', 'ops15refund', 'OPS15RefundViewer', 'redemption', '${refundRedemptionId}', 'waiting', 1), ('${plainEntryId}', '${dto.id}', 'ops15-plain-user', 'ops15plain', 'OPS15PlainViewer', 'manual', NULL, 'waiting', 2)`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1151,7 +1151,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       const refundDialog = page.getByRole('dialog');
       await refundDialog.getByText('2 pessoas serão removidas e 1 reembolsos serão solicitados', { exact: false }).waitFor();
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE entries SET version = version + 1 WHERE id = '${plainEntryId}'`,
       ]);
       const staleConfirmPromise = page.waitForResponse((response) => {
@@ -1165,7 +1165,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(staleConfirm.body).toEqual({ status: 'confirmation_required', count: 2, refundsRequested: 1, expiresInSeconds: 15 });
       await refundDialog.getByText('A fila mudou. Revise a nova confirmação para 2 pessoas.', { exact: false }).waitFor();
       expect(JSON.parse(dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('waiting', count(*))::text FROM entries WHERE queue_id = '${dto.id}' AND status = 'waiting'`,
       ]))).toEqual({ waiting: 2 });
       const refundConfirmPromise = page.waitForResponse((response) => {
@@ -1179,19 +1179,19 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(refundConfirm.body).toEqual({ status: 'cleared', count: 2, refundsRequested: 1 });
       await page.getByRole('status').filter({ hasText: '2 pessoas removidas; 1 reembolsos solicitados.' }).waitFor();
       const persistedRefund = JSON.parse(dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('removed', (SELECT count(*) FROM entries WHERE queue_id = '${dto.id}' AND status = 'removed' AND terminal_reason = 'queue_cleared' AND id IN ('${refundEntryId}', '${plainEntryId}')), 'expectedStatus', r.expected_status, 'syncStatus', r.sync_status, 'remoteStatus', r.remote_status, 'cancelIntents', (SELECT count(*) FROM outbox o WHERE o.redemption_id = r.redemption_id AND o.operation_type = 'redemption.cancel' AND o.status = 'pending'))::text FROM redemptions r WHERE r.redemption_id = '${refundRedemptionId}'`,
       ]));
       expect(persistedRefund).toEqual({ removed: 2, expectedStatus: 'CANCELED', syncStatus: 'pending', remoteStatus: 'UNFULFILLED', cancelIntents: 1 });
       // Clean the synthetic redemption evidence so later steps see only the journey queue.
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `DELETE FROM outbox WHERE redemption_id = '${refundRedemptionId}'; DELETE FROM audit_logs WHERE redemption_id = '${refundRedemptionId}'`,
       ]);
 
       // QRA-17: request local-only conversion of a synthetic synchronized queue; only the local intent is persisted.
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE queues SET queue_mode = 'channel_points', reward_origin = 'bot_created', reward_id = 'ops15-synthetic-manual-mode-reward', cost = 1, mode_transition_status = 'none', remote_sync_status = 'synced', is_open = true WHERE id = '${dto.id}'`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1210,19 +1210,19 @@ describe('isolated Compose first-run and restart acceptance', () => {
         queue: { id: dto.id, queueMode: 'channel_points', isOpen: false, remoteSyncStatus: 'pending_close', modeTransitionStatus: 'pending_pause', version: 6 },
       });
       const persistedManualMode = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('operationType', operation_type, 'status', status, 'convert', payload->'convertToManualAfterConfirm')::text FROM outbox WHERE idempotency_key = 'queue:${dto.id}:mode.manual:6'`,
       ]);
       expect(JSON.parse(persistedManualMode)).toEqual({ operationType: 'reward.set_open', status: 'pending', convert: true });
       // Restore the disposable queue to the state the following local-archive journey expects (version 5).
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `DELETE FROM outbox WHERE entity_id = '${dto.id}'; UPDATE queues SET queue_mode = 'manual_only', reward_origin = 'none', reward_id = NULL, cost = NULL, mode_transition_status = 'none', remote_sync_status = 'local_only', is_open = false, version = 5 WHERE id = '${dto.id}'`,
       ]);
 
       // QRA-22: request deletion of a synthetic synchronized queue; only the local intent is persisted (no worker/Twitch).
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE queues SET queue_mode = 'channel_points', reward_origin = 'bot_created', reward_id = 'ops15-synthetic-delete-reward', cost = 1, mode_transition_status = 'none', remote_sync_status = 'synced', is_open = false WHERE id = '${dto.id}'`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1244,18 +1244,18 @@ describe('isolated Compose first-run and restart acceptance', () => {
         queue: { id: dto.id, lifecycleStatus: 'deleting', isArchived: true, isOpen: false, remoteSyncStatus: 'delete_pending', version: 6 },
       });
       const persistedDeletion = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('operationType', operation_type, 'status', status, 'mayHaveReachedTwitch', payload->'requestMayHaveReachedTwitch', 'safeToDelete', payload->'safeToDelete')::text FROM outbox WHERE idempotency_key = 'queue:${dto.id}:reward.delete'`,
       ]);
       expect(JSON.parse(persistedDeletion)).toEqual({ operationType: 'reward.delete', status: 'pending', mayHaveReachedTwitch: false, safeToDelete: false });
       // Restore the disposable queue for the local-archive steps that follow.
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `DELETE FROM outbox WHERE entity_id = '${dto.id}'; UPDATE queues SET lifecycle_status = 'active', is_archived = false, queue_mode = 'manual_only', reward_origin = 'none', reward_id = NULL, cost = NULL, mode_transition_status = 'none', remote_sync_status = 'local_only', is_open = false, version = 5 WHERE id = '${dto.id}'`,
       ]);
 
       dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-c',
         `UPDATE queues SET queue_mode = 'channel_points', reward_origin = 'bot_created', reward_id = 'ops15-synthetic-uncertain-reward', cost = 1, mode_transition_status = 'none', remote_sync_status = 'unknown', version = version + 1 WHERE id = '${dto.id}'`,
       ]);
       await reloadAwaitingQueueProjection(page, origin);
@@ -1345,7 +1345,7 @@ describe('isolated Compose first-run and restart acceptance', () => {
       expect(archivedProjection.body.some(({ id }) => id === dto.id)).toBe(false);
       expect(await page.getByRole('heading', { name: title, exact: true }).count()).toBe(0);
       const persistedArchive = dockerCompose([
-        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-At', '-c',
+        'exec', '--no-TTY', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-At', '-c',
         `SELECT json_build_object('lifecycleStatus', lifecycle_status, 'isArchived', is_archived, 'isOpen', is_open, 'remoteSyncStatus', remote_sync_status, 'version', version, 'hasDeletedAt', deleted_at IS NOT NULL)::text FROM queues WHERE id = '${dto.id}'`,
       ]);
       expect(JSON.parse(persistedArchive)).toEqual({

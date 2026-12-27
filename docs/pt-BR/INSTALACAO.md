@@ -1,4 +1,6 @@
-# Guia de instalação
+# Guia de instalação do PullTurn
+
+**Renomeação incompatível:** o PullTurn usa novos nomes de instaladores, diretórios de dados, projeto e volumes Compose, chaves persistidas e a imagem `ghcr.io/gustavo8000br/pullturn`. Este projeto exclusivo do proprietário não tem usuários existentes; remova a instalação antiga e instale do zero. Dados locais e autorização Twitch antigos não são migrados. O callback OAuth continua `https://localhost:<porta>/callback`.
 
 [Read in English](../INSTALLATION.md) · [Voltar ao README](../../README.pt-BR.md)
 
@@ -34,7 +36,7 @@ Os valores para Windows também refletem requisitos do Docker Desktop. Consulte 
 
 ## Primeira inicialização
 
-A OPS-5 entrega **um único instalador unificado por sistema operacional**. Cada arquivo abre um menu com **Instalar / Iniciar**, **Atualizar**, **Desinstalar** e **Parar**; não há downloads separados para atualização ou desinstalação. Baixe o arquivo do seu sistema na página pública de [GitHub Releases](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases). Cada release tem um instalador para Windows, macOS e Linux, além de notas para usuários em inglês e pt-BR extraídas das seções correspondentes dos dois changelogs públicos. A última pre-release, `v0.4.0-916b385-beta`, foi publicada em 2026-12-24; o aceite de operador nativo em Windows/macOS segue pendente. Artefatos CI são builds temporários de engenharia/QA, não o caminho de download para usuários. O instalador inclui sua configuração Compose, portanto o usuário final não precisa clonar o código-fonte. O pacote da imagem GHCR permite pulls anônimos (conferido em 2026-12-23), e o workflow de release confere um pull anônimo antes de publicar. No Linux, execute o arquivo `.sh` baixado conforme os passos na seção [Ubuntu/Linux](#ubuntulinux).
+A OPS-5 entrega **um único instalador unificado por sistema operacional**. Cada arquivo abre um menu com **Iniciar / Instalar**, **Atualizar**, **Desinstalar** e **Parar**; não há downloads separados para atualização ou desinstalação. Baixe o arquivo do seu sistema na página pública de [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases). Cada release tem um instalador para Windows, macOS e Linux, além de notas para usuários em inglês e pt-BR extraídas das seções correspondentes dos dois changelogs públicos. A última pre-release, `v0.4.0-916b385-beta`, foi publicada em 2026-12-24; o aceite de operador nativo em Windows/macOS segue pendente. Artefatos CI são builds temporários de engenharia/QA, não o caminho de download para usuários. O instalador inclui sua configuração Compose, portanto o usuário final não precisa clonar o código-fonte. O pacote da imagem GHCR permite pulls anônimos (conferido em 2026-12-23), e o workflow de release confere um pull anônimo antes de publicar. No Linux, execute o arquivo `.sh` baixado conforme os passos na seção [Ubuntu/Linux](#ubuntulinux).
 
 Na primeira abertura, ele pergunta idioma do produto (pt-BR, inglês ou espanhol) e porta local (3000 por padrão), e mostra os endereços exatos do painel e callback Twitch. Depois, o idioma pode ser alterado no painel. Se a porta 3000 estiver ocupada, escolha outra; o instalador não troca a porta silenciosamente.
 
@@ -51,11 +53,11 @@ Se Docker/Compose estiver ausente, o instalador pergunta antes de abrir as instr
    ```
 
    Informe no prompt de senha um token clássico do GitHub com `read:packages`. Não o salve em arquivo. Pule esta etapa sempre que um pull anônimo funcionar.
-3. Abra o arquivo de release `subarushogun_twich_bot_setup.bat` (clique duplo ou execute no Prompt de Comando/PowerShell). Escolha **Instalar / Iniciar**, idioma e porta. O arquivo é independente e funciona em caminhos com espaços.
-4. O instalador inicia Compose, aguarda a saúde e abre o painel. A CA pública local fica em `%LOCALAPPDATA%\SubaruShogun\subarushogun-gi-twitch-bot\.local\localhost-ca.crt`. Para confiar nela para o usuário atual:
+3. Abra o arquivo de release `pullturn-setup.bat` (clique duplo ou execute no Prompt de Comando/PowerShell). Escolha **Iniciar / Instalar**, idioma e porta. O arquivo é independente e funciona em caminhos com espaços.
+4. O instalador inicia Compose, aguarda a saúde e abre o painel. A CA pública local fica em `%LOCALAPPDATA%\PullTurn\pullturn\.local\localhost-ca.crt`. Para confiar nela para o usuário atual:
 
    ```powershell
-   Import-Certificate -FilePath (Join-Path $env:LOCALAPPDATA 'SubaruShogun\subarushogun-gi-twitch-bot\.local\localhost-ca.crt') -CertStoreLocation Cert:\CurrentUser\Root
+   Import-Certificate -FilePath (Join-Path $env:LOCALAPPDATA 'PullTurn\pullturn\.local\localhost-ca.crt') -CertStoreLocation Cert:\CurrentUser\Root
    ```
 
 5. Abra a URL impressa pelo instalador. Se escolheu outra porta, use-a no endereço e cadastre na Twitch o callback exato com `/callback`.
@@ -64,17 +66,17 @@ Se Docker/Compose estiver ausente, o instalador pergunta antes de abrir as instr
 
 1. Instale Docker Engine e o plugin Compose. Ubuntu 24.04 LTS é o ambiente Linux validado pelo projeto; confira os [procedimentos oficiais para Linux suportado](https://docs.docker.com/engine/install/).
 2. Se um pull anônimo do GHCR falhar, execute `docker login ghcr.io --username SEU_USUARIO_GITHUB` com uma conta autorizada a ler o pacote e informe um token clássico do GitHub com `read:packages`. Nunca salve o token junto do instalador ou em `.env`. Pule esta etapa quando um pull anônimo funcionar.
-3. Baixe `subarushogun_twich_bot_setup.sh` na página da release. Se salvou em `Downloads`, abra o terminal e execute:
+3. Baixe `pullturn-setup.sh` na página da release. Se salvou em `Downloads`, abra o terminal e execute:
 
    ```sh
-   sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"
+   sh "$HOME/Downloads/pullturn-setup.sh"
    ```
 
-   Troque o caminho se salvou o arquivo em outra pasta. Isso funciona mesmo sem permissão executável. Para abrir depois, execute `chmod +x subarushogun_twich_bot_setup.sh` uma vez e então `./subarushogun_twich_bot_setup.sh`. Um lançador gráfico sem terminal interativo recebe uma mensagem clara de encerramento.
-4. Confie na CA local gerada em `$HOME/.local/share/subarushogun-gi-twitch-bot/.local/localhost-ca.crt`:
+   Troque o caminho se salvou o arquivo em outra pasta. Isso funciona mesmo sem permissão executável. Para abrir depois, execute `chmod +x pullturn-setup.sh` uma vez e então `./pullturn-setup.sh`. Um lançador gráfico sem terminal interativo recebe uma mensagem clara de encerramento.
+4. Confie na CA local gerada em `$HOME/.local/share/pullturn/.local/localhost-ca.crt`:
 
    ```sh
-   sudo install -Dm644 "$HOME/.local/share/subarushogun-gi-twitch-bot/.local/localhost-ca.crt" /usr/local/share/ca-certificates/queuebot-localhost-ca.crt
+   sudo install -Dm644 "$HOME/.local/share/pullturn/.local/localhost-ca.crt" /usr/local/share/ca-certificates/pullturn-localhost-ca.crt
    sudo update-ca-certificates
    ```
 
@@ -83,7 +85,7 @@ Se Docker/Compose estiver ausente, o instalador pergunta antes de abrir as instr
    - **Chrome/Chromium:** no Linux, usa o NSS Shared DB ([documentação do Chromium](https://chromium.googlesource.com/chromium/src/+/HEAD/docs/linux/cert_management.md)). Importe o arquivo em `chrome://settings/certificates` (**Gerenciar certificados**) ou com `certutil`. Desde a versão 146, o banco padrão é `$HOME/.local/share/pki/nssdb`:
 
      ```sh
-     certutil -d sql:$HOME/.local/share/pki/nssdb -A -t "C,," -n queuebot-localhost -i "$HOME/.local/share/subarushogun-gi-twitch-bot/.local/localhost-ca.crt"
+     certutil -d sql:$HOME/.local/share/pki/nssdb -A -t "C,," -n pullturn-localhost -i "$HOME/.local/share/pullturn/.local/localhost-ca.crt"
      ```
 
    - **Firefox:** a opção que importa as raízes do sistema (`ImportEnterpriseRoots`) só funciona no Windows e no macOS. Para Linux, a Mozilla documenta a [política `Certificates` → `Install`](https://firefox-admin-docs.mozilla.org/reference/policies/certificates/).
@@ -94,11 +96,11 @@ Se Docker/Compose estiver ausente, o instalador pergunta antes de abrir as instr
 
 1. Instale e abra o [Docker Desktop para Mac](https://docs.docker.com/desktop/setup/install/mac-install/). O Docker oferece suporte à versão atual e às duas versões principais anteriores do macOS e exige ao menos 4 GB de RAM; consulte os requisitos atuais antes de instalar. O teste de smoke do instalador roda em runner macOS hospedado pelo GitHub; a aceitação em um Mac físico é uma etapa separada.
 2. Se um pull anônimo do GHCR falhar, autentique com `docker login ghcr.io --username SEU_USUARIO_GITHUB` usando uma conta autorizada a ler o pacote e um token clássico do GitHub com `read:packages`. Pule esta etapa quando um pull anônimo funcionar.
-3. Abra pelo Finder o arquivo de release `subarushogun_twich_bot_setup.command`. Se o Gatekeeper bloquear o arquivo sem assinatura, confira a origem e use o aviso de segurança/Privacidade e Segurança do macOS para permiti-lo, ou execute no Terminal com `chmod +x subarushogun_twich_bot_setup.command && ./subarushogun_twich_bot_setup.command`.
-4. Confie na CA local pelo Acesso às Chaves em `~/Library/Application Support/SubaruShogun/subarushogun-gi-twitch-bot/.local/localhost-ca.crt`. O comando é:
+3. Abra pelo Finder o arquivo de release `pullturn-setup.command`. Se o Gatekeeper bloquear o arquivo sem assinatura, confira a origem e use o aviso de segurança/Privacidade e Segurança do macOS para permiti-lo, ou execute no Terminal com `chmod +x pullturn-setup.command && ./pullturn-setup.command`.
+4. Confie na CA local pelo Acesso às Chaves em `~/Library/Application Support/PullTurn/pullturn/.local/localhost-ca.crt`. O comando é:
 
    ```sh
-   security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db "$HOME/Library/Application Support/SubaruShogun/subarushogun-gi-twitch-bot/.local/localhost-ca.crt"
+   security add-trusted-cert -r trustRoot -k ~/Library/Keychains/login.keychain-db "$HOME/Library/Application Support/PullTurn/pullturn/.local/localhost-ca.crt"
    ```
 
 5. Abra os endereços do painel e callback impressos pelo instalador.
@@ -109,37 +111,37 @@ O instalador guarda `compose.yaml`, `.env` e a CA pública em uma única pasta d
 
 | Sistema | Pasta padrão |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%\SubaruShogun\subarushogun-gi-twitch-bot` |
-| Linux | `$HOME/.local/share/subarushogun-gi-twitch-bot` (dentro de `$XDG_DATA_HOME`, se definido) |
-| macOS | `$HOME/Library/Application Support/SubaruShogun/subarushogun-gi-twitch-bot` |
+| Windows | `%LOCALAPPDATA%\PullTurn\pullturn` |
+| Linux | `$HOME/.local/share/pullturn` (dentro de `$XDG_DATA_HOME`, se definido) |
+| macOS | `$HOME/Library/Application Support/PullTurn/pullturn` |
 
-Para usar outra pasta, defina `QUEUEBOT_INSTALL_HOME` com um caminho absoluto **toda vez** que abrir o instalador (instalar, atualizar, desinstalar e parar); a escolha não é salva. Use uma pasta exclusiva: **Desinstalar → Apagar todos os dados do produto** apaga a pasta inteira, inclusive outros arquivos que estejam nela.
+Para usar outra pasta, defina `PULLTURN_INSTALL_HOME` com um caminho absoluto **toda vez** que abrir o instalador (instalar, atualizar, desinstalar e parar); a escolha não é salva. Use uma pasta exclusiva: **Desinstalar → Apagar todos os dados do produto** apaga a pasta inteira, inclusive outros arquivos que estejam nela.
 
 ```sh
 # Linux/macOS
-QUEUEBOT_INSTALL_HOME="$HOME/queuebot" sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"
+PULLTURN_INSTALL_HOME="$HOME/pullturn" sh "$HOME/Downloads/pullturn-setup.sh"
 ```
 
 ```powershell
 # Windows PowerShell
-$env:QUEUEBOT_INSTALL_HOME = 'D:\queuebot'
-.\subarushogun_twich_bot_setup.bat
+$env:PULLTURN_INSTALL_HOME = 'D:\pullturn'
+.\pullturn-setup.bat
 ```
 
 O caminho da CA muda junto, para `<pasta>/.local/localhost-ca.crt`; use esse caminho nos comandos de confiança acima. Trocar a pasta não cria uma segunda instalação separada: o nome do projeto Docker e os volumes continuam os mesmos.
 
-Para parar o app sem remover dados, abra o instalador e escolha **4) Parar**; para voltar, escolha **1) Instalar / Iniciar**. Como alternativa, execute o Compose **dentro da pasta de instalação** (troque o caminho se escolheu outra):
+Para parar o app sem remover dados, abra o instalador e escolha **4) Parar**; para voltar, escolha **1) Iniciar / Instalar**. Como alternativa, execute o Compose **dentro da pasta de instalação** (troque o caminho se escolheu outra):
 
 ```sh
 # Linux (no macOS, use a pasta da tabela)
-cd "$HOME/.local/share/subarushogun-gi-twitch-bot"
+cd "$HOME/.local/share/pullturn"
 docker compose stop
 docker compose start
 ```
 
 ```powershell
 # Windows PowerShell
-Set-Location (Join-Path $env:LOCALAPPDATA 'SubaruShogun\subarushogun-gi-twitch-bot')
+Set-Location (Join-Path $env:LOCALAPPDATA 'PullTurn\pullturn')
 docker compose stop
 docker compose start
 ```
@@ -157,4 +159,4 @@ A CA local é privada desta instalação, não uma autoridade certificadora púb
 
 ## Porta avançada no host
 
-A porta `3000` não muda automaticamente se estiver ocupada. Abra o instalador, escolha **Instalar / Iniciar** e recuse manter as configurações atuais quando solicitado. Selecione o idioma do produto e a nova porta; o instalador imprime as URLs correspondentes do painel e callback. Cadastre na Twitch exatamente esse callback. Para operação diária, atualização e desinstalação, consulte o [manual do usuário](../MANUAL_DE_USUARIO-pt_BR.md).
+A porta `3000` não muda automaticamente se estiver ocupada. Abra o instalador, escolha **Iniciar / Instalar** e recuse manter as configurações atuais quando solicitado. Selecione o idioma do produto e a nova porta; o instalador imprime as URLs correspondentes do painel e callback. Cadastre na Twitch exatamente esse callback. Para operação diária, atualização e desinstalação, consulte o [manual do usuário](../MANUAL_DE_USUARIO-pt_BR.md).

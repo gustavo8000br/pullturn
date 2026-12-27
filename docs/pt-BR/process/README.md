@@ -2,12 +2,13 @@
 
 [English](../../process/README.md)
 
-Marcado em 2026-12-23. Documentos "históricos" descrevem a própria data e não são instrução.
+Marcado em 2026-12-24. Documentos "históricos" descrevem a própria data e não são instrução.
 
 | Documento | Situação |
 |---|---|
 | [linear-tracking](linear-tracking.md) | vigente |
 | [delivery-plan](delivery-plan.md) | vigente |
+| [rename-pullturn](rename-pullturn.md) | vigente (registro da implementação da marca; rename do GitHub pendente) |
 | [autonomous-queue](autonomous-queue.md) | vigente |
 | [awaiting-human](awaiting-human.md) | vigente |
 | [linear-queue-actions](linear-queue-actions.md) | vigente |

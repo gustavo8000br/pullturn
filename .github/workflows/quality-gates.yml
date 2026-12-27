@@ -89,12 +89,12 @@ jobs:
           node apps/infra/scripts/materialize-version.mjs --root "$GITHUB_WORKSPACE" --output "$RUNNER_TEMP/INSTALLER_VERSION"
           printf 'version=%s\n' "$(cat "$RUNNER_TEMP/INSTALLER_VERSION")" >> "$GITHUB_OUTPUT"
       - name: Package one installer file for this operating system
-        run: node apps/infra/scripts/package-installer.mjs --platform ${{ matrix.platform }} --output "${{ runner.temp }}/queuebot-installer" --image-tag "${{ steps.installer-version.outputs.version }}" --product-version "${{ steps.installer-version.outputs.version }}"
+        run: node apps/infra/scripts/package-installer.mjs --platform ${{ matrix.platform }} --output "${{ runner.temp }}/pullturn-installer" --image-tag "${{ steps.installer-version.outputs.version }}" --product-version "${{ steps.installer-version.outputs.version }}"
       - name: Launch the installer directly with isolated fake Docker
         env:
-          QUEUEBOT_PREBUILT_INSTALLER: ${{ runner.temp }}/queuebot-installer/subarushogun_twich_bot_setup.${{ matrix.extension }}
-          QUEUEBOT_EXPECTED_IMAGE_TAG: ${{ steps.installer-version.outputs.version }}
-          QUEUEBOT_EXPECTED_PRODUCT_VERSION: ${{ steps.installer-version.outputs.version }}
+          PULLTURN_PREBUILT_INSTALLER: ${{ runner.temp }}/pullturn-installer/pullturn-setup.${{ matrix.extension }}
+          PULLTURN_EXPECTED_IMAGE_TAG: ${{ steps.installer-version.outputs.version }}
+          PULLTURN_EXPECTED_PRODUCT_VERSION: ${{ steps.installer-version.outputs.version }}
         run: node tests/platform/installer-native.mjs
   windows-quality:
     name: Windows install, typecheck, and installer contract tests

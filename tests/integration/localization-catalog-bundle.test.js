@@ -12,7 +12,7 @@ const builtIns = {
 };
 
 async function makeRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-catalog-bundle-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-catalog-bundle-'));
   roots.push(root);
   for (const moduleName of ['setup', 'community-module']) {
     const directory = join(root, moduleName);
@@ -25,7 +25,7 @@ async function makeRoot() {
 }
 
 async function makeCommunityRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-community-catalog-bundle-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-community-catalog-bundle-'));
   roots.push(root);
   for (const moduleName of ['setup', 'community-module']) await mkdir(join(root, moduleName));
   return root;

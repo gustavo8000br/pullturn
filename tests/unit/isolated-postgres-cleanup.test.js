@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { cleanupIsolatedPostgres } from '../helpers/isolated-postgres-cleanup.mjs';
 
 const ok = (stdout = '') => ({ status: 0, stdout, stderr: '' });
-const containerMissing = { status: 1, stdout: '', stderr: 'error: no such object: queuebot-test' };
-const volumeMissing = { status: 1, stdout: '', stderr: 'Error: No such volume: queuebot-test-data' };
+const containerMissing = { status: 1, stdout: '', stderr: 'error: no such object: pullturn-test' };
+const volumeMissing = { status: 1, stdout: '', stderr: 'Error: No such volume: pullturn-test-data' };
 
 /**
  * Fake clock: every sleep advances time, so deadline tests finish without real waiting.
@@ -29,53 +29,53 @@ describe('isolated PostgreSQL test cleanup', () => {
       .mockReturnValueOnce(volumeMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['volume', 'rm', '--force', 'queuebot-test-data'],
-      ['volume', 'inspect', 'queuebot-test-data'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['volume', 'rm', '--force', 'pullturn-test-data'],
+      ['volume', 'inspect', 'pullturn-test-data'],
     ]);
     expect(clock.sleep).not.toHaveBeenCalled();
   });
 
   it('waits until the container disappears when inspect still finds it right after rm', async () => {
     const runDocker = vi.fn()
-      .mockReturnValueOnce({ status: 0, stdout: 'queuebot-test', stderr: '' })
+      .mockReturnValueOnce({ status: 0, stdout: 'pullturn-test', stderr: '' })
       .mockReturnValueOnce({ status: 0, stdout: '[{}]', stderr: '' })
-      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'error: no such object: queuebot-test' })
-      .mockReturnValueOnce({ status: 0, stdout: 'queuebot-test-data', stderr: '' })
-      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error: No such volume: queuebot-test-data' });
+      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'error: no such object: pullturn-test' })
+      .mockReturnValueOnce({ status: 0, stdout: 'pullturn-test-data', stderr: '' })
+      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error: No such volume: pullturn-test-data' });
     const sleep = vi.fn(async () => {});
 
     await cleanupIsolatedPostgres({
-      containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, sleep, now: () => 0,
+      containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, sleep, now: () => 0,
     });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['volume', 'rm', '--force', 'queuebot-test-data'],
-      ['volume', 'inspect', 'queuebot-test-data'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['volume', 'rm', '--force', 'pullturn-test-data'],
+      ['volume', 'inspect', 'pullturn-test-data'],
     ]);
     expect(sleep).toHaveBeenCalledTimes(1);
   });
 
   it('treats "removal already in progress" as transient and keeps polling without a second rm', async () => {
     const runDocker = vi.fn()
-      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error response from daemon: removal of container queuebot-test is already in progress' })
+      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error response from daemon: removal of container pullturn-test is already in progress' })
       .mockReturnValueOnce(ok('[{}]'))
       .mockReturnValueOnce(containerMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
     ]);
   });
 
@@ -87,12 +87,12 @@ describe('isolated PostgreSQL test cleanup', () => {
       .mockReturnValueOnce(containerMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
     ]);
   });
 
@@ -100,17 +100,17 @@ describe('isolated PostgreSQL test cleanup', () => {
     const runDocker = vi.fn()
       .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error response from daemon: could not kill container: permission denied' })
       .mockReturnValueOnce(ok('[{}]'))
-      .mockReturnValueOnce(ok('queuebot-test'))
+      .mockReturnValueOnce(ok('pullturn-test'))
       .mockReturnValueOnce(containerMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
     ]);
   });
 
@@ -120,11 +120,11 @@ describe('isolated PostgreSQL test cleanup', () => {
       .mockReturnValueOnce(containerMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
     ]);
     expect(clock.sleep).not.toHaveBeenCalled();
   });
@@ -137,10 +137,10 @@ describe('isolated PostgreSQL test cleanup', () => {
     const clock = fakeClock();
 
     const failure = cleanupIsolatedPostgres({
-      containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, ...clock, deadlineMs: 2_000, pollIntervalMs: 500,
+      containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, ...clock, deadlineMs: 2_000, pollIntervalMs: 500,
     });
 
-    await expect(failure).rejects.toThrow(/container cleanup failed for queuebot-test/i);
+    await expect(failure).rejects.toThrow(/container cleanup failed for pullturn-test/i);
     await expect(failure).rejects.toThrow(/inspect: status=0 signal=none code=none/);
     await expect(failure).rejects.toThrow(/rm: status=null signal=SIGTERM code=ETIMEDOUT/);
     expect(argsOf(runDocker).some(([command]) => command === 'volume')).toBe(false);
@@ -153,7 +153,7 @@ describe('isolated PostgreSQL test cleanup', () => {
       : { status: 1, stdout: '', stderr: 'Cannot connect to the Docker daemon' }));
     const clock = fakeClock();
 
-    await expect(cleanupIsolatedPostgres({ containerName: 'queuebot-test', runDocker, ...clock, deadlineMs: 1_000 }))
+    await expect(cleanupIsolatedPostgres({ containerName: 'pullturn-test', runDocker, ...clock, deadlineMs: 1_000 }))
       .rejects.toThrow(/inspect: status=1 signal=none code=none stderr=Cannot connect to the Docker daemon/);
   });
 
@@ -161,19 +161,19 @@ describe('isolated PostgreSQL test cleanup', () => {
     const runDocker = vi.fn()
       .mockReturnValueOnce(ok())
       .mockReturnValueOnce(containerMissing)
-      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error response from daemon: remove queuebot-test-data: volume is in use - [abc]' })
-      .mockReturnValueOnce(ok('queuebot-test-data'))
+      .mockReturnValueOnce({ status: 1, stdout: '', stderr: 'Error response from daemon: remove pullturn-test-data: volume is in use - [abc]' })
+      .mockReturnValueOnce(ok('pullturn-test-data'))
       .mockReturnValueOnce(volumeMissing);
     const clock = fakeClock();
 
-    await cleanupIsolatedPostgres({ containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, ...clock });
+    await cleanupIsolatedPostgres({ containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, ...clock });
 
     expect(argsOf(runDocker)).toEqual([
-      ['rm', '--force', 'queuebot-test'],
-      ['inspect', 'queuebot-test'],
-      ['volume', 'rm', '--force', 'queuebot-test-data'],
-      ['volume', 'rm', '--force', 'queuebot-test-data'],
-      ['volume', 'inspect', 'queuebot-test-data'],
+      ['rm', '--force', 'pullturn-test'],
+      ['inspect', 'pullturn-test'],
+      ['volume', 'rm', '--force', 'pullturn-test-data'],
+      ['volume', 'rm', '--force', 'pullturn-test-data'],
+      ['volume', 'inspect', 'pullturn-test-data'],
     ]);
     expect(clock.sleep).toHaveBeenCalledTimes(1);
   });
@@ -188,10 +188,10 @@ describe('isolated PostgreSQL test cleanup', () => {
     const clock = fakeClock();
 
     const failure = cleanupIsolatedPostgres({
-      containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, ...clock, deadlineMs: 1_500,
+      containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, ...clock, deadlineMs: 1_500,
     });
 
-    await expect(failure).rejects.toThrow(/volume cleanup failed for queuebot-test-data/i);
+    await expect(failure).rejects.toThrow(/volume cleanup failed for pullturn-test-data/i);
     await expect(failure).rejects.toThrow(/volume rm: status=1 signal=none code=none stderr=volume is in use/);
   });
 
@@ -199,13 +199,13 @@ describe('isolated PostgreSQL test cleanup', () => {
     const runDocker = vi.fn((args) => {
       if (args[0] === 'rm') return ok();
       if (args[0] === 'inspect') return containerMissing;
-      if (args[1] === 'rm') return ok('queuebot-test-data');
+      if (args[1] === 'rm') return ok('pullturn-test-data');
       return ok('[{}]');
     });
     const clock = fakeClock();
 
     await expect(cleanupIsolatedPostgres({
-      containerName: 'queuebot-test', volumeName: 'queuebot-test-data', runDocker, ...clock, deadlineMs: 1_000,
+      containerName: 'pullturn-test', volumeName: 'pullturn-test-data', runDocker, ...clock, deadlineMs: 1_000,
     })).rejects.toThrow(/volume inspect: status=0 signal=none code=none/);
   });
 });

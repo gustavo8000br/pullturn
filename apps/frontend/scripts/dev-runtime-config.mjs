@@ -34,7 +34,7 @@ export function buildDevRuntimeConfig(env = process.env, repositoryRoot = proces
   /** @type {NodeJS.ProcessEnv} */
   const runtimeEnvironment = {
     ...env,
-    DATABASE_URL: env.DATABASE_URL ?? `postgresql://queuebot:dev-only@127.0.0.1:${env.DEV_DATABASE_PORT ?? '55432'}/queuebot?schema=public`,
+    DATABASE_URL: env.DATABASE_URL ?? `postgresql://pullturn:dev-only@127.0.0.1:${env.DEV_DATABASE_PORT ?? '55432'}/pullturn?schema=public`,
     NODE_ENV: 'development',
     APP_PORT: appPort,
     APP_HOST: env.APP_HOST ?? '127.0.0.1',

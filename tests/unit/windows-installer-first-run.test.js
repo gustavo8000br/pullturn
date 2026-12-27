@@ -52,9 +52,9 @@ describe('Windows installer first-run language prompt', () => {
   });
 
   it('reads a deterministic input file in native test mode and shows one prompt interactively', () => {
-    expect(installer).toContain('$env:QUEUEBOT_TEST_INPUT_FILE');
-    expect(installer).toContain('[IO.File]::ReadAllLines($env:QUEUEBOT_TEST_INPUT_FILE)');
-    expect(installer).toMatch(/function Read-Answer\([\s\S]*?QUEUEBOT_TEST_INPUT_FILE[\s\S]*?return Read-Host\s*\n[\s\S]*?\}/);
+    expect(installer).toContain('$env:PULLTURN_TEST_INPUT_FILE');
+    expect(installer).toContain('[IO.File]::ReadAllLines($env:PULLTURN_TEST_INPUT_FILE)');
+    expect(installer).toMatch(/function Read-Answer\([\s\S]*?PULLTURN_TEST_INPUT_FILE[\s\S]*?return Read-Host\s*\n[\s\S]*?\}/);
     expect(installer.match(/Read-Host/g)).toHaveLength(1);
     expect(installer).toMatch(/return Read-Host\s*\n/);
     expect(installer).not.toMatch(/return Read-Host \$Prompt/);
@@ -69,12 +69,12 @@ describe('Windows installer first-run language prompt', () => {
 
   it('parses unattended lifecycle options without evaluating argument text', () => {
     expect(installer).toContain('function Parse-CommandLine');
-    expect(installer).toContain("$env:QUEUEBOT_INSTALLER_ARGS -split '\\s+'");
+    expect(installer).toContain("$env:PULLTURN_INSTALLER_ARGS -split '\\s+'");
     expect(installer).toContain("'--silent','--non-interactive'");
     expect(installer).toContain('--erase-data --confirm-erase');
     expect(installer).not.toMatch(/Invoke-Expression|iex\s/);
     const packager = readFileSync(new URL('../../apps/infra/scripts/package-installer.mjs', import.meta.url), 'utf8');
-    expect(packager).toContain('set "QUEUEBOT_INSTALLER_ARGS=%*"');
+    expect(packager).toContain('set "PULLTURN_INSTALLER_ARGS=%*"');
   });
 
   it('does not place PowerShell smart quotes inside single-quoted localized strings', () => {
@@ -83,9 +83,9 @@ describe('Windows installer first-run language prompt', () => {
 
   it('passes unattended actions as arguments to the packaged Windows batch file', () => {
     const harness = readFileSync(new URL('../platform/installer-native.mjs', import.meta.url), 'utf8');
-    expect(harness).toContain('QUEUEBOT_TEST_INSTALLER_ARGS');
-    expect(harness).toContain('& $env:QUEUEBOT_PREBUILT_INSTALLER @installerArgs; exit $LASTEXITCODE');
-    expect(harness).toContain("'-Command', '& $env:QUEUEBOT_PREBUILT_INSTALLER; exit $LASTEXITCODE'");
+    expect(harness).toContain('PULLTURN_TEST_INSTALLER_ARGS');
+    expect(harness).toContain('& $env:PULLTURN_PREBUILT_INSTALLER @installerArgs; exit $LASTEXITCODE');
+    expect(harness).toContain("'-Command', '& $env:PULLTURN_PREBUILT_INSTALLER; exit $LASTEXITCODE'");
   });
 
   it('makes the native Windows Docker fake answer architecture probes and preserves calls on failure', () => {

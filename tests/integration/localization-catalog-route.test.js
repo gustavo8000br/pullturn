@@ -20,7 +20,7 @@ const chatCatalogs = {
 };
 
 async function createCatalogRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-catalog-route-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-catalog-route-'));
   roots.push(root);
   for (const moduleName of ['setup', 'chat']) {
     const moduleRoot = join(root, moduleName);
@@ -34,7 +34,7 @@ async function createCatalogRoot() {
 }
 
 async function createCommunityCatalogRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-community-catalog-route-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-community-catalog-route-'));
   roots.push(root);
   await Promise.all(['setup', 'chat'].map((moduleName) => mkdir(join(root, moduleName))));
   return root;
@@ -49,7 +49,7 @@ async function createApp(catalogRoot, repository = {}, writeHostProjection = asy
   const sessionHeaders = { host: 'localhost:3000', cookie: `${cookie.name}=${cookie.value}` };
   const headers = { ...sessionHeaders, origin: 'https://localhost:3000', 'x-csrf-token': session.json().csrfToken };
   // OPS-31 X1 (A0, QA B1): the actor the product records is a derived reference, computed here independently of the product code.
-  const actorId = `panel_${createHash('sha256').update(`queuebot:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
+  const actorId = `panel_${createHash('sha256').update(`pullturn:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
   return { app, headers, sessionHeaders, actorId, cookieValue: cookie.value };
 }
 

@@ -1,6 +1,6 @@
 translation.unavailable	Texto do produto indisponível.
-panel.document.title	Fila Local · Twitch
-panel.brand.home	Fila Local início
+panel.document.title	PullTurn · Twitch
+panel.brand.home	PullTurn início
 panel.runtime.version	Versão local
 panel.runtime.local_data	Dados neste computador
 panel.sidebar.title	PAINEL DO STREAMER
@@ -593,7 +593,7 @@ panel.connection.starting_state	DESLIGADA
 panel.queue.loading	Preparando suas filas
 panel.queue.loading_hint	Elas aparecerão aqui conforme você configurar o painel.
 panel.locale.loading	Carregando idiomas…
-panel.footer.brand	Fila Local · operação local-first
+panel.footer.brand	PullTurn · operação local-first
 panel.runtime.refreshing	Atualizando estado
 panel.queue_settings.local_eyebrow	CONFIGURAÇÃO LOCAL
 panel.queue_settings.uid_policy_hint	A política de UID e a recompensa são editadas em “Editar recompensa”, com sincronização confirmada pela Twitch.

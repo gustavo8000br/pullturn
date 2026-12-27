@@ -12,7 +12,7 @@ export async function createDatabaseUrl({ env = process.env, secretPath = '/run/
   if (!password) throw new Error('Database secret is empty.');
   const host = env.DATABASE_HOST ?? 'db';
   const port = env.DATABASE_PORT ?? '5432';
-  const user = encodeURIComponent(env.DATABASE_USER ?? 'queuebot');
-  const database = encodeURIComponent(env.DATABASE_NAME ?? 'queuebot');
+  const user = encodeURIComponent(env.DATABASE_USER ?? 'pullturn');
+  const database = encodeURIComponent(env.DATABASE_NAME ?? 'pullturn');
   return `postgresql://${user}:${encodeURIComponent(password)}@${host}:${port}/${database}?schema=public`;
 }

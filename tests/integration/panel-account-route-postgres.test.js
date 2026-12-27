@@ -42,7 +42,7 @@ describe('FT-06 account routes and state projection on isolated PostgreSQL', () 
     const session = await app.inject({ method: 'GET', url: '/api/session', headers: { host: 'localhost:3000' } });
     const cookie = session.cookies[0];
     sessionId = cookie.value;
-    actorId = `panel_${createHash('sha256').update(`queuebot:panel-actor:v1:${sessionId}`).digest('hex').slice(0, 16)}`;
+    actorId = `panel_${createHash('sha256').update(`pullturn:panel-actor:v1:${sessionId}`).digest('hex').slice(0, 16)}`;
     sessionHeaders = { host: 'localhost:3000', origin: 'https://localhost:3000', cookie: `${cookie.name}=${cookie.value}` };
     headers = { ...sessionHeaders, 'x-csrf-token': session.json().csrfToken };
   }, ISOLATED_POSTGRES_BEFORE_ALL_TIMEOUT_MS);

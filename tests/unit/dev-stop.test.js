@@ -29,17 +29,17 @@ function fakeDocker({ containers = '', volumes = '', images = '' } = {}) {
 
 describe('development compose target guard', () => {
   it('accepts only compose.dev.yaml at the repository root with the resolved dev project', () => {
-    root = '/home/a/queue-bot';
+    root = '/home/a/pullturn';
     const project = getDevelopmentComposeProject(root, {});
     expect(assertDevelopmentComposeTarget({ root, env: {}, composeFile: join(root, 'compose.dev.yaml'), projectName: project })).toBe(project);
     expect(() => assertDevelopmentComposeTarget({ root, env: {}, composeFile: join(root, 'compose.yaml'), projectName: project })).toThrow(/compose\.dev\.yaml/);
-    expect(() => assertDevelopmentComposeTarget({ root, env: {}, composeFile: join(root, 'compose.dev.yaml'), projectName: 'queuebot-dev-other' })).toThrow(/project/i);
+    expect(() => assertDevelopmentComposeTarget({ root, env: {}, composeFile: join(root, 'compose.dev.yaml'), projectName: 'pullturn-dev-other' })).toThrow(/project/i);
   });
 
   it('refuses product or non-dev project names even through DEV_COMPOSE_PROJECT', () => {
-    root = '/home/a/queue-bot';
-    for (const name of ['subarushogun-gi-twitch-queue-bot', 'queuebot-next-development', 'myapp']) {
-      expect(() => assertDevelopmentComposeTarget({ root, env: { DEV_COMPOSE_PROJECT: name }, composeFile: join(root, 'compose.dev.yaml') })).toThrow(/queuebot-dev-/);
+    root = '/home/a/pullturn';
+    for (const name of ['pullturn', 'pullturn-next-development', 'myapp']) {
+      expect(() => assertDevelopmentComposeTarget({ root, env: { DEV_COMPOSE_PROJECT: name }, composeFile: join(root, 'compose.dev.yaml') })).toThrow(/pullturn-dev-/);
     }
   });
 });
@@ -48,7 +48,7 @@ describe('development environment removal', () => {
   it('refuses the product project without running any docker command', async () => {
     root = await mkdtemp(join(tmpdir(), 'dev-stop-'));
     const docker = fakeDocker();
-    await expect(removeDevelopmentEnvironment({ root, env: { DEV_COMPOSE_PROJECT: 'subarushogun-gi-twitch-queue-bot' }, command: docker.command })).rejects.toThrow(/Refusing/);
+    await expect(removeDevelopmentEnvironment({ root, env: { DEV_COMPOSE_PROJECT: 'pullturn' }, command: docker.command })).rejects.toThrow(/Refusing/);
     expect(docker.calls).toEqual([]);
   });
 
@@ -176,7 +176,7 @@ describe('dev:stop --keep-data', () => {
   it('applies the same project and label guards', async () => {
     root = await mkdtemp(join(tmpdir(), 'dev-stop-'));
     const product = fakeDocker();
-    await expect(runDevelopmentStop({ root, env: { DEV_COMPOSE_PROJECT: 'subarushogun-gi-twitch-queue-bot' }, command: product.command, argv: ['--keep-data'], write: () => {} })).rejects.toThrow(/Refusing/);
+    await expect(runDevelopmentStop({ root, env: { DEV_COMPOSE_PROJECT: 'pullturn' }, command: product.command, argv: ['--keep-data'], write: () => {} })).rejects.toThrow(/Refusing/);
     expect(product.calls).toEqual([]);
     const project = getDevelopmentComposeProject(root, {});
     const foreign = fakeDocker({ containers: `${project}-db-1\t${project}\t${join(root, 'compose.yaml')}\n` });
@@ -185,6 +185,6 @@ describe('dev:stop --keep-data', () => {
   });
 
   it('explains manual removal when the project lacks the dev prefix', () => {
-    expect(() => assertDevelopmentComposeTarget({ root: '/home/a/queue-bot', env: { DEV_COMPOSE_PROJECT: 'myapp' } })).toThrow(/manually.*docker compose -f .*compose\.dev\.yaml -p myapp down --volumes/s);
+    expect(() => assertDevelopmentComposeTarget({ root: '/home/a/pullturn', env: { DEV_COMPOSE_PROJECT: 'myapp' } })).toThrow(/manually.*docker compose -f .*compose\.dev\.yaml -p myapp down --volumes/s);
   });
 });

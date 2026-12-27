@@ -4,8 +4,8 @@ import OverlayLayout, { metadata as overlayMetadata } from '../../apps/frontend/
 
 describe('Next root layouts', () => {
   it.each([
-    ['panel', PanelLayout, panelMetadata, 'Fila Local — Painel'],
-    ['overlay', OverlayLayout, overlayMetadata, 'Fila Local — Overlay'],
+    ['panel', PanelLayout, panelMetadata, 'PullTurn'],
+    ['overlay', OverlayLayout, overlayMetadata, 'PullTurn'],
   ])('sets an accessible page title and suppresses browser injected root HTML attributes for the %s', (_name, Layout, metadata, expectedTitle) => {
     const tree = Layout({ children: 'content' });
 

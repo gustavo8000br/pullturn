@@ -1,6 +1,6 @@
 translation.unavailable	Texto del producto no disponible.
-panel.document.title	Cola local · Twitch
-panel.brand.home	Inicio de Cola local
+panel.document.title	PullTurn · Twitch
+panel.brand.home	Inicio de PullTurn
 panel.runtime.version	Versión local
 panel.runtime.local_data	Datos en este equipo
 panel.sidebar.title	PANEL DEL STREAMER
@@ -593,7 +593,7 @@ panel.connection.starting_state	DESCONECTADA
 panel.queue.loading	Preparando tus colas
 panel.queue.loading_hint	Aparecerán aquí cuando configures el panel.
 panel.locale.loading	Cargando idiomas…
-panel.footer.brand	Cola Local · funcionamiento local-first
+panel.footer.brand	PullTurn · funcionamiento local-first
 panel.runtime.refreshing	Actualizando estado
 panel.queue_settings.local_eyebrow	CONFIGURACIÓN LOCAL
 panel.queue_settings.uid_policy_hint	Edita la política del UID y la recompensa en “Editar recompensa”; solo se indicará que están sincronizados cuando Twitch lo confirme.

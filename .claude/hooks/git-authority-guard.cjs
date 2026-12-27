@@ -2,7 +2,7 @@
 'use strict';
 
 /**
- * Project PreToolUse guard for Git/GitHub authority (SubaruShogun Twitch Bot).
+ * Project PreToolUse guard for Git/GitHub authority (PullTurn).
  *
  * Deny by default for everyone who is not @devops (owner decision 2026-11-14):
  * a Git/GitHub command is let through for a non-devops caller only when it is

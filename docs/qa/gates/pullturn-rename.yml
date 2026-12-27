@@ -1,0 +1,56 @@
+schema: 1
+story: RAI-???
+gate: PASS
+score: 10.0/10
+status_reason: >-
+  Re-review after PASS 10 confirms PullTurn is visible in the panel and the installer
+  exposes the merged Start / Install and Stop lifecycle in its localized menus. The
+  branch includes the related installer behavior and rules merges. Existing local
+  validation remains reported, not rerun; post-merge GitHub and GHCR checks are deferred.
+reviewer: Quinn
+reviewed_revision: e0ef37b
+updated: '2026-12-26'
+acceptance_criteria:
+  - id: rename-active-links
+    result: PASS
+    evidence: >-
+      Active README, installer, and current guide references use the new repository
+      URL and PullTurn names; legacy references remain in explicitly historical records.
+  - id: installer-identities
+    result: PASS
+    evidence: >-
+      Installer titles retain Twitch Queue Bot in supported languages and generated
+      Windows, macOS, and Linux asset names use pullturn-setup.
+  - id: npm-package
+    result: PASS
+    evidence: >-
+      package.json and lockfile identify the private workspace package as pullturn;
+      no npm registry publication or transfer is implied.
+  - id: github-plan
+    result: PASS
+    evidence: >-
+      The bilingual plan lists repository settings, secrets, webhooks, rulesets, Actions,
+      release assets, package association, and anonymous GHCR pull as post-merge checks.
+  - id: visible-name-and-lifecycle
+    result: PASS
+    evidence: >-
+      Panel shell and page metadata use PullTurn. Installer menus expose localized
+      Start / Install and Stop actions; stop explanations and confirmation/completion
+      messages are present in supported languages. Merged installer safeguards and
+      project rules are included in the reviewed branch.
+quality_gates:
+  - command: npm test, Node 24.24 image build, disposable install
+    result: REPORTED_PASS
+    details: >-
+      Reported by implementation record: 3,824 tests passed, image built with Node
+      24.24.0, disposable Compose install healthy. Not rerun during QA review.
+  - command: git diff --check
+    result: PASS
+    details: No whitespace errors; one line-ending warning only.
+top_issues: []
+post_merge_verification:
+  - Rename GitHub repository and verify redirect, branch/default settings and worktree remotes.
+  - Verify GitHub Actions secrets/variables, webhooks, rulesets, integrations and release permissions.
+  - Verify GHCR package association, public anonymous pull, expected tags/digest, and publish workflow.
+waiver:
+  active: false

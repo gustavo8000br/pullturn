@@ -33,7 +33,7 @@ beforeAll(async () => {
     packager, '--platform', 'windows', '--output', work, '--image-tag', IMAGE_TAG, '--product-version', IMAGE_TAG,
   ], { cwd: root, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
-  bat = await readFile(join(work, 'subarushogun_twich_bot_setup.bat'), 'latin1');
+  bat = await readFile(join(work, 'pullturn-setup.bat'), 'latin1');
   script = decodePayload(bat).replace(/\r\n/g, '\n');
 }, 30_000);
 
@@ -88,12 +88,12 @@ describe('Windows .bat launcher with hostile paths (apostrophe, accent, space, &
 
   it('hands the file path to PowerShell through an environment variable, never interpolated in a quoted literal', () => {
     const lines = bat.split('\r\n');
-    const setIndex = lines.indexOf('set "QUEUEBOT_SELF=%~f0"');
+    const setIndex = lines.indexOf('set "PULLTURN_SELF=%~f0"');
     expect(setIndex).toBeGreaterThan(lines.indexOf(':run'));
     expect(setIndex).toBeLessThan(lines.findIndex((line) => line.startsWith('powershell.exe')));
     expect(launchLine()).not.toContain('%~f0');
     expect(launchLine()).not.toContain('%~dp0');
-    expect(launchLine()).toContain('ReadAllText($env:QUEUEBOT_SELF)');
+    expect(launchLine()).toContain('ReadAllText($env:PULLTURN_SELF)');
     expect(bat).not.toMatch(/enabledelayedexpansion/i);
   });
 
@@ -103,7 +103,7 @@ describe('Windows .bat launcher with hostile paths (apostrophe, accent, space, &
     await writeFile(join(dir, 'setup.bat'), bat, 'latin1');
     const command = launchLine().match(/-Command "(.*)"$/)[1];
     const result = runPwsh(['-Command', command], {
-      QUEUEBOT_SELF: `/work/${NASTY_DIR}/setup.bat`, QUEUEBOT_INSTALLER_ARGS: '--help', QUEUEBOT_INSTALL_HOME: '/work/home',
+      PULLTURN_SELF: `/work/${NASTY_DIR}/setup.bat`, PULLTURN_INSTALLER_ARGS: '--help', PULLTURN_INSTALL_HOME: '/work/home',
     });
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
     expect(result.stdout).toMatch(/--(locale|port|language)/i);

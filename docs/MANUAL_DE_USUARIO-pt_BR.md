@@ -1,8 +1,8 @@
-# Manual do usuário
+# Manual do usuário do PullTurn
 
 [Read in English](USER_GUIDE-en_US.md) · [Guia de instalação](pt-BR/INSTALACAO.md)
 
-Este manual descreve o produto como ele existe na versão atual do projeto. O idioma do produto pode ser alterado no **seletor de idioma da barra superior do painel**; há catálogos em português brasileiro, inglês e espanhol, além de locales comunitários completos descobertos em tempo de execução. O locale selecionado controla os textos próprios do painel, chat, OBS e ferramentas de ciclo de vida.
+Este manual descreve o produto como ele existe na versão atual do projeto. O idioma do produto pode ser alterado no **seletor de idioma da barra superior do painel**; há catálogos em português brasileiro, inglês e espanhol, além de locales comunitários completos descobertos em tempo de execução. O locale selecionado controla os textos próprios do painel, chat, OBS e ferramentas de ciclo de vida. O cabeçalho do painel, as abas do navegador e a página do widget do OBS mostram o nome **PullTurn** em todos os idiomas.
 
 ## O que é o bot
 
@@ -201,7 +201,7 @@ A página do OBS cria widgets locais de Browser Source para um único dado selec
 
 ## Parar ou reiniciar o bot
 
-Para desligar o bot sem perder nada, abra o instalador e escolha **4) Parar**. Para voltar, abra-o de novo e escolha **1) Instalar / Iniciar**. Fechar a janela do instalador não para o bot.
+Para desligar o bot sem perder nada, abra o instalador e escolha **4) Parar**. Para voltar, abra-o de novo e escolha **1) Iniciar / Instalar**. Fechar a janela do instalador não para o bot.
 
 Enquanto está parado, os comandos do chat não respondem e os widgets do OBS não atualizam. Antes de parar, feche as filas no painel para não receber resgates novos e atenda quem já foi chamado: se o prazo acabar com o bot parado, a pessoa é marcada como ausente na volta, e uma fila que devolve os pontos na ausência também pede essa devolução. Resgates feitos na Twitch nesse intervalo são conferidos quando o bot reconecta.
 
@@ -209,7 +209,7 @@ Reiniciar o computador ou o aplicativo preserva filas e operações pendentes; u
 
 Para consultar os serviços, use o Docker Desktop ou as ferramentas do Docker Engine para inspecionar os contêineres do produto. Para investigar problemas, consulte os logs do bot no projeto Compose gerenciado pelo instalador. Parar ou reiniciar contêineres preserva os volumes; nunca os remova apenas para parar ou atualizar.
 
-Para instalar, atualizar ou remover o produto, use o mesmo arquivo de instalador unificado do seu sistema: `subarushogun_twich_bot_setup.bat` no Windows, `subarushogun_twich_bot_setup.command` no macOS ou `subarushogun_twich_bot_setup.sh` no Linux. Baixe o arquivo na página [GitHub Releases](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases) (as builds atuais são marcadas como pre-release); as notas resumem a versão correspondente no changelog do estágio da release. No Linux, execute o arquivo baixado conforme o [guia do instalador](pt-BR/INSTALADORES.md). Escolha **Atualizar**, **Desinstalar** ou **Parar** no menu, ou use as ações `--silent` documentadas para automação sem perguntas. A atualização normal preserva filas, histórico, autorização Twitch, segredos, idioma e porta. Antes de desinstalar, o instalador pergunta se deseja manter ou apagar os dados do produto. Desinstalar mantendo dados remove containers, redes, imagens sem uso e o Compose do produto, mas preserva volumes/configuração/CA; apagar dados remove somente os recursos do produto após confirmação. Imagens usadas por outro container permanecem. Docker, virtualização e outras dependências compartilhadas continuam instaladas e devem ser removidas manualmente pelas instruções dos fornecedores, se desejar. Não remova volumes Docker ao parar ou atualizar o produto.
+Para instalar, atualizar ou remover o produto, use o mesmo arquivo de instalador unificado do seu sistema: `pullturn-setup.bat` no Windows, `pullturn-setup.command` no macOS ou `pullturn-setup.sh` no Linux. Baixe o arquivo na página [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases) (as builds atuais são marcadas como pre-release); as notas resumem a versão correspondente no changelog do estágio da release. No Linux, execute o arquivo baixado conforme o [guia do instalador](pt-BR/INSTALADORES.md). Escolha **Atualizar**, **Desinstalar** ou **Parar** no menu, ou use as ações `--silent` documentadas para automação sem perguntas. A atualização normal preserva filas, histórico, autorização Twitch, segredos, idioma e porta. Antes de desinstalar, o instalador pergunta se deseja manter ou apagar os dados do produto. Desinstalar mantendo dados remove containers, redes, imagens sem uso e o Compose do produto, mas preserva volumes/configuração/CA; apagar dados remove somente os recursos do produto após confirmação. Imagens usadas por outro container permanecem. Docker, virtualização e outras dependências compartilhadas continuam instaladas e devem ser removidas manualmente pelas instruções dos fornecedores, se desejar. Não remova volumes Docker ao parar ou atualizar o produto.
 
 ## Problemas comuns
 

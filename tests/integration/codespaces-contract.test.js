@@ -12,7 +12,7 @@ describe('GitHub Codespaces development environment', () => {
   it('pins the project Node runtime and provides Docker Compose v2 in Docker-in-Docker', async () => {
     const config = JSON.parse(await readFile(devcontainerUrl, 'utf8'));
 
-    expect(config.name).toBe('SubaruShogun Twitch Queue Bot');
+    expect(config.name).toBe('PullTurn');
     expect(config.features['ghcr.io/devcontainers/features/node:2.1.1'].version).toBe('24.24.0');
     expect(config.features['ghcr.io/devcontainers/features/docker-in-docker:4.1.3']).toMatchObject({
       dockerDashComposeVersion: 'v2',

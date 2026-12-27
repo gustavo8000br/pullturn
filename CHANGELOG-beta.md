@@ -4,13 +4,25 @@
 
 Types: 🟧 Security · 🟩 Added · 🟦 Changed · 🟨 Deprecated · 🟥 Removed · 🟪 Fixed. Incompatible changes appear first in a warning box.
 
+## Unreleased
+
+> [!WARNING]
+> **Incompatible changes**
+>
+> - PullTurn now uses new installer filenames, data directories, Compose project and volume names, persisted keys, package identifiers, and the `ghcr.io/gustavo8000br/pullturn` image. This owner-only project has no existing users; remove the old installation and install this version from scratch. Old local data and authorization are not migrated. The Twitch OAuth callback remains `https://localhost:<port>/callback`.
+
+### 🟦 Changed
+
+- The product is now called PullTurn in the panel header, browser tab titles and OBS widget page title, in Portuguese, English and Spanish.
+- In the installer menu, item 1 is now **Start / Install**.
+
 ## v0.4.1-beta
 
 **Not validated yet.** Live Twitch refusals and rate limits were not tested. The installer's Stop option was not tested on Windows, macOS, Docker Desktop or across a computer restart.
 
 ### 🟩 Added
 
-- The installer has a new option, **4) Stop** (`--silent stop`): it turns the bot and the database off and keeps your data. **1) Install / Start** turns them back on without downloading again.
+- The installer has a new option, **4) Stop** (`--silent stop`): it turns the bot and the database off and keeps your data. **1) Start / Install** turns them back on without downloading again.
 
 ### 🟦 Changed
 
