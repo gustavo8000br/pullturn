@@ -2,6 +2,10 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## Manual refund option: owner decisions (OPS-31) — 2026-12-24
+
+- **2026-12-24 — documentation:** ACs 42-50 (three refund options per queue) recorded as Draft in the OPS-31 story; owner decisions P-1..P-7 written with four options each in `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). No product code changed.
+
 ## `@po` validation: chat `status`, error codes and OpenGrep rules (C3) — 2026-12-24
 
 - **2026-12-24 — documentation:** `@po` GO recorded for OPS-26 slice B (`!fila status`), OPS-21 slices 1-2 (re-check) and OPS-28, with what each still needs from other roles; story index updated. Documentation checked: the three stories, the story index and both changelogs (en/pt-BR) updated; README, manual, guides and `.env.example`: nothing to update, no product change. [RAI-126, RAI-34, RAI-56, RAI-57]

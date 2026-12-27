@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG_INTERNAL.md)
 
+## Opção de devolução manual: decisões do dono (OPS-31) — 2026-12-24
+
+- **2026-12-24 — documentação:** ACs 42-50 (três opções de devolução por fila) registradas em Draft na story OPS-31; decisões do dono P-1..P-7 escritas com quatro opções cada em `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). Nenhum código de produto mudou.
+
 ## Validação do `@po`: `status` no chat, códigos de erro e regras do OpenGrep (C3) — 2026-12-24
 
 - **2026-12-24 — documentação:** GO do `@po` registrado para a fatia B da OPS-26 (`!fila status`), fatias 1-2 da OPS-21 (reconferência) e OPS-28, com o que cada uma ainda precisa de outros papéis; índice de stories atualizado. Documentação conferida: as três stories, o índice e os dois changelogs (en/pt-BR) atualizados; README, manual, guias e `.env.example`: nada a atualizar, sem mudança no produto. [RAI-126, RAI-34, RAI-56, RAI-57]
