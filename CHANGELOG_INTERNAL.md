@@ -2,6 +2,10 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## No more Bash confirmation prompts — 2026-12-26
+
+- **2026-12-26 — governance (owner):** Claude Code asks for confirmation, even in `bypassPermissions`, when it cannot parse a command. New `.claude/hooks/no-prompt-bash-guard.cjs`: `PreToolUse` denies the zsh constructs that reproduced the prompt, and `PermissionRequest` denies any remaining Bash prompt in bypass mode instead of asking. Simple-commands rule added to `AGENTS.md` and the agent definitions. Limits in `.claude/hooks/README.md`. Documentation checked: hooks README, `AGENTS.md`, both internal changelogs (en/pt-BR) updated; product docs: nothing to update, no product change.
+
 ## Models per AIOX step — 2026-12-24
 
 - **2026-12-24 — governance (owner):** platform, model, effort and fallback for each role now come from [`agent-models.yaml`](docs/process/agent-models.yaml), edited only by the owner; the orchestrator no longer picks them. Dev, PO, SM, PM, data engineer and DevOps use Claude Sonnet (Opus when complex for dev, PM and data engineer); architect and UX use Opus; analyst uses Antigravity, with Grok as a second opinion; `@qa` uses Codex with Sonnet as fallback; DevOps falls back to Codex. Haiku left the policy and Fable stays prohibited. (HD-04.8, HD-04.9)
