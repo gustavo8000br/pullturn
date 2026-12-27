@@ -88,7 +88,7 @@ export async function ensureLocalTlsCertificate({ directory, exportDirectory, ac
     try {
       await writeFile(join(temporaryDirectory, 'ca.cnf'), [
         '[req]', 'distinguished_name=dn', 'x509_extensions=v3_ca', 'prompt=no', '[dn]',
-        'CN=QueueBot Local Root CA', '[v3_ca]', 'basicConstraints=critical,CA:TRUE',
+        'CN=PullTurn Local Root CA', '[v3_ca]', 'basicConstraints=critical,CA:TRUE',
         'keyUsage=critical,keyCertSign,cRLSign', 'subjectKeyIdentifier=hash', '',
       ].join('\n'), { mode: 0o600 });
       await writeFile(join(temporaryDirectory, 'localhost.ext'), [

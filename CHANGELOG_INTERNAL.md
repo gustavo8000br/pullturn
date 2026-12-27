@@ -2,6 +2,12 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## PullTurn product rename — 2026-12-24
+
+- **2026-12-24 — product/docs:** Rebranded the README, user/install guides, development container, and installer headers to PullTurn; aligned the npm package and lockfile names. Added the bilingual rename record and process index entry, updated both current-state files, and checked related active docs in en/pt-BR. Preserved legacy installer filenames, install/data paths, Compose project identity, GHCR image path, Twitch callback, and persisted storage keys for compatibility. GitHub repository rename remains a separate owner operation. UX review scope: static review of product naming and installation continuity, score 9.2/10; no browser, assistive-technology, or user research validation was performed.
+
+- **2026-12-26 — fix (UI brand):** The visual check found the old brand still displayed. Panel header/breadcrumb, brand mark, tab titles (without the "— Panel" suffix), the unused brand/footer catalog keys and the overlay title now read PullTurn in pt-BR/en/es. "Local queue" as a queue mode is unchanged.
+
 ## Default call message: logger safety and wiring test (OPS-14, RAI-163) — 2026-12-24
 
 - **2026-12-24 — fix:** A throwing logger no longer blocks the default call sentence. The `server.mjs` catalog wiring is now tested by running the module with stubbed edges instead of matching its source. No visible change. [RAI-163]

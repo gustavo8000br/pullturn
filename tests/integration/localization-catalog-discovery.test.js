@@ -8,7 +8,7 @@ import { discoverCatalogModule } from '../../apps/shared/localization/discover-c
 const roots = [];
 
 async function makeCatalogRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-catalogs-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-catalogs-'));
   roots.push(root);
   const moduleRoot = join(root, 'setup');
   await mkdir(moduleRoot);

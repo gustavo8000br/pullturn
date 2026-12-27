@@ -362,7 +362,7 @@ describe('Twitch integration lifecycle', () => {
     expect(repository.updateCommandPoliciesInTransaction).toHaveBeenCalledWith({ tx: 'same-transaction' }, expect.objectContaining({
       expectedVersion: 4, origin: 'oauth_follower_consent',
       // OPS-31 X1 (A0): the audit actor is the derived reference, never the session id itself.
-      actorId: `panel_${createHash('sha256').update('queuebot:panel-actor:v1:session-1').digest('hex').slice(0, 16)}`,
+      actorId: `panel_${createHash('sha256').update('pullturn:panel-actor:v1:session-1').digest('hex').slice(0, 16)}`,
     }));
     integration.stop();
   });

@@ -63,15 +63,15 @@ jobs:
             exit 1
           fi
           node apps/infra/scripts/package-installer.mjs --platform windows --image-tag "$IMAGE_REF" --password-hash-env TEST_INSTALLER_PASSWORD_HASH --output "$RUNNER_TEMP/owner-test" > /dev/null
-          (cd "$RUNNER_TEMP/owner-test" && sha256sum subarushogun_twich_bot_setup.bat > subarushogun_twich_bot_setup.bat.sha256)
+          (cd "$RUNNER_TEMP/owner-test" && sha256sum pullturn-setup.bat > pullturn-setup.bat.sha256)
       - name: Create the draft pre-release (visible only to people with write access)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           gh release create "test-windows-$GITHUB_RUN_ID" \
-            "$RUNNER_TEMP/owner-test/subarushogun_twich_bot_setup.bat" \
-            "$RUNNER_TEMP/owner-test/subarushogun_twich_bot_setup.bat.sha256" \
+            "$RUNNER_TEMP/owner-test/pullturn-setup.bat" \
+            "$RUNNER_TEMP/owner-test/pullturn-setup.bat.sha256" \
             --draft --prerelease --target main \
             --title "TEST (private, do not share) $GITHUB_RUN_ID" \
             --notes "Owner-only Windows test installer, built from commit $GITHUB_SHA of test/windows-owner. NEVER publish this draft; delete it after the test."

@@ -43,7 +43,7 @@ describe('local development environment file', () => {
     const calls = [];
     const command = async (args, options) => { calls.push([args, options]); };
     const result = await startDevelopmentDatabase({ root: temporaryDirectory, env: {}, command });
-    expect(result.databaseUrl).toMatch(/^postgresql:\/\/queuebot:.+@127\.0\.0\.1:55432\/queuebot\?schema=public$/);
+    expect(result.databaseUrl).toMatch(/^postgresql:\/\/pullturn:.+@127\.0\.0\.1:55432\/pullturn\?schema=public$/);
     expect(result.projectName).toBe(getDevelopmentComposeProject(temporaryDirectory));
     expect(calls[0][0]).toEqual(['compose', '-f', join(temporaryDirectory, 'compose.dev.yaml'), '-p', result.projectName, 'up', '-d', '--wait', 'db']);
     await stopDevelopmentDatabase({ root: temporaryDirectory, env: {}, command });
@@ -59,16 +59,16 @@ describe('local development environment file', () => {
       return { stdout: Buffer.from('custom-postgres-dump'), stderr: '' };
     };
     const prisma = async (args, options) => { calls.push(['prisma', args, options]); };
-    await migrateDevelopmentDatabase('postgresql://queuebot:dev@127.0.0.1:55432/queuebot?schema=public', {
+    await migrateDevelopmentDatabase('postgresql://pullturn:dev@127.0.0.1:55432/pullturn?schema=public', {
       root: temporaryDirectory,
       env: {},
-      projectName: 'queuebot-dev-test',
+      projectName: 'pullturn-dev-test',
       composeFile: join(temporaryDirectory, 'compose.dev.yaml'),
       command: docker,
       prismaCommand: prisma,
     });
     expect(calls.map(([name]) => name)).toEqual(['docker', 'prisma']);
-    expect(calls[0][1].slice(-17)).toEqual(['compose', '-f', join(temporaryDirectory, 'compose.dev.yaml'), '-p', 'queuebot-dev-test', 'exec', '-T', 'db', 'pg_dump', '-U', 'queuebot', '-d', 'queuebot', '--format=custom', '--no-owner', '--no-acl']);
+    expect(calls[0][1].slice(-17)).toEqual(['compose', '-f', join(temporaryDirectory, 'compose.dev.yaml'), '-p', 'pullturn-dev-test', 'exec', '-T', 'db', 'pg_dump', '-U', 'pullturn', '-d', 'pullturn', '--format=custom', '--no-owner', '--no-acl']);
     expect(calls[1][1].slice(-2)).toEqual(['migrate', 'deploy']);
     const backupDirectory = join(temporaryDirectory, '.local/dev-db/backups');
     const { readdir } = await import('node:fs/promises');

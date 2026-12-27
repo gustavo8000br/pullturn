@@ -1,6 +1,6 @@
-# Genshin Twitch Queue Bot
+# PullTurn — Genshin Twitch Queue Bot
 
-[![CI](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/actions/workflows/ci.yml)
+[![CI](https://github.com/gustavo8000br/pullturn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gustavo8000br/pullturn/actions/workflows/ci.yml)
 [![Status: beta](https://img.shields.io/badge/status-beta-8a2be2)](VERSION)
 [![JavaScript ESM](https://img.shields.io/badge/JavaScript-ESM-f7df1e?logo=javascript&logoColor=222)](package.json)
 [![Docker Compose v2](https://img.shields.io/badge/Docker-Compose_v2-2496ed?logo=docker&logoColor=white)](compose.yaml)
@@ -15,7 +15,7 @@ A local-first **Twitch chat bot with a streamer control panel** for Genshin Impa
 ## Quick start
 
 1. Install/start Docker Engine or Docker Desktop with Compose v2; the installer offers the vendor's official setup instructions if needed.
-2. Download and run the platform installer from [GitHub Releases](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases) (current builds are marked pre-release). The end-user app uses a prebuilt image; no Node.js, npm, source checkout, or local build is required. See [installer availability](docs/INSTALLERS.md).
+2. Download and run the platform installer from [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases) (current builds are marked pre-release). The end-user app uses a prebuilt image; no Node.js, npm, source checkout, or local build is required. See [installer availability](docs/INSTALLERS.md).
 3. Choose **Install / Start**, then trust the local certificate and open the panel URL shown by the installer as described in [Installation](docs/INSTALLATION.md).
 4. Connect your Twitch app in **Channel connection**. The [user guide](docs/USER_GUIDE-en_US.md) covers queues, chat commands, OBS widgets, recovery, updates, and uninstall.
 

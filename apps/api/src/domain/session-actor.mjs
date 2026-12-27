@@ -7,7 +7,7 @@
 // random id cannot be recovered from it, and it is useless as a cookie because sessions are looked up by the exact id.
 import { createHash } from 'node:crypto';
 
-const ACTOR_PREFIX = 'queuebot:panel-actor:v1:';
+const ACTOR_PREFIX = 'pullturn:panel-actor:v1:';
 
 /** @param {string} sessionId @returns {string} e.g. `panel_0123456789abcdef` */
 export function sessionActorId(sessionId) {

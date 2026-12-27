@@ -9,14 +9,14 @@ import { fileURLToPath } from 'node:url';
 import { describeDockerResult } from './isolated-postgres-cleanup.mjs';
 import { ISOLATED_POSTGRES_IMAGE, ISOLATED_POSTGRES_LABEL, ensurePostgresImage, runDockerCommand } from './isolated-postgres-image.mjs';
 
-export const SHARED_POSTGRES_RUN_ENV = 'QUEUEBOT_SHARED_PG_RUN';
-export const SHARED_POSTGRES_TEMPLATE = 'queuebot_template';
-const TEMPLATE_BUILD = 'queuebot_template_build';
+export const SHARED_POSTGRES_RUN_ENV = 'PULLTURN_SHARED_PG_RUN';
+export const SHARED_POSTGRES_TEMPLATE = 'pullturn_template';
+const TEMPLATE_BUILD = 'pullturn_template_build';
 const PASSWORD = 'isolated-test-password';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
 export function sharedPostgresContainerName(runId) {
-  return `queuebot-shared-${runId}`;
+  return `pullturn-shared-${runId}`;
 }
 
 function delay(ms) {
@@ -55,7 +55,7 @@ export async function createTestDatabase({
     throw new Error(`${SHARED_POSTGRES_RUN_ENV} is not set: run Vitest with vitest.config.js (globalSetup shared-postgres)`);
   }
   const containerName = sharedPostgresContainerName(runId);
-  const psql = (sql) => runDocker(['exec', containerName, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'postgres', '-Atqc', sql]);
+  const psql = (sql) => runDocker(['exec', containerName, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'postgres', '-Atqc', sql]);
   const sql = (statement) => {
     const result = psql(statement);
     if (result.status !== 0) throw new Error(`Shared PostgreSQL: ${statement} failed (${describeDockerResult(result)})`);
@@ -65,7 +65,7 @@ export async function createTestDatabase({
 
   ensurePostgresImage({ runDocker });
   const run = runDocker(['run', '--detach', '--rm', '--pull', 'never', '--label', ISOLATED_POSTGRES_LABEL, '--name', containerName,
-    '--env', 'POSTGRES_USER=queuebot', '--env', `POSTGRES_PASSWORD=${PASSWORD}`, '--env', 'POSTGRES_DB=queuebot',
+    '--env', 'POSTGRES_USER=pullturn', '--env', `POSTGRES_PASSWORD=${PASSWORD}`, '--env', 'POSTGRES_DB=pullturn',
     '--publish', '127.0.0.1::5432', '--tmpfs', '/var/lib/postgresql:rw,noexec,nosuid,size=4g',
     ISOLATED_POSTGRES_IMAGE, '-c', 'max_connections=500', '-c', 'max_wal_size=512MB']);
   if (run.status !== 0 && !/is already in use/i.test(run.stderr || '')) {
@@ -75,12 +75,12 @@ export async function createTestDatabase({
   // TCP on purpose: the image's init phase runs a temporary server that only listens on the Unix socket.
   let ready = false;
   for (let attempt = 0; attempt < attempts && !ready; attempt += 1) {
-    ready = runDocker(['exec', containerName, 'pg_isready', '-h', '127.0.0.1', '-U', 'queuebot', '-d', 'queuebot']).status === 0;
+    ready = runDocker(['exec', containerName, 'pg_isready', '-h', '127.0.0.1', '-U', 'pullturn', '-d', 'pullturn']).status === 0;
     if (!ready) await sleep(200);
   }
   if (!ready) throw new Error(`Shared PostgreSQL ${containerName} did not become ready`);
   const port = runDocker(['port', containerName, '5432/tcp']).stdout.trim().split(':').at(-1);
-  const urlFor = (database) => `postgresql://queuebot:${PASSWORD}@127.0.0.1:${port}/${database}?schema=public`;
+  const urlFor = (database) => `postgresql://pullturn:${PASSWORD}@127.0.0.1:${port}/${database}?schema=public`;
 
   const database = `${label.replace(/[^a-z0-9]+/gi, '_').toLowerCase()}_${randomUUID().slice(0, 8)}`;
   if (migrated) {

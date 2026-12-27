@@ -14,7 +14,7 @@ const sourceCatalog = {
 };
 
 async function createCatalogRoot() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-catalog-cli-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-catalog-cli-'));
   roots.push(root);
   const moduleRoot = join(root, 'sample');
   await mkdir(moduleRoot);

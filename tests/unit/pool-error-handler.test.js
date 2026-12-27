@@ -15,12 +15,12 @@ describe('pool error handler', () => {
     const lines = [];
     const logEvent = createStructuredLogger({ level: 'info', write: (line) => lines.push(line), idFactory: () => 'ref-1' });
     attachPoolErrorHandler(pool, { logEvent });
-    const error = Object.assign(new Error('terminating connection postgresql://queuebot:s3cret@db:5432/queuebot'), { code: '57P01' });
+    const error = Object.assign(new Error('terminating connection postgresql://pullturn:s3cret@db:5432/pullturn'), { code: '57P01' });
     expect(() => pool.emit('error', error)).not.toThrow();
     expect(lines).toHaveLength(1);
     const record = JSON.parse(lines[0]);
     expect(record).toMatchObject({ event: 'database_pool_error', level: 'error', errorCode: 'sqlstate_57P01', details: { reason: 'idle_client_lost' } });
-    expect(lines[0]).not.toMatch(/s3cret|postgresql:|queuebot|terminating/);
+    expect(lines[0]).not.toMatch(/s3cret|postgresql:|pullturn|terminating/);
   });
 
   it('passes logEvent exactly the fixed set of fields (no message, stack or extra keys)', () => {

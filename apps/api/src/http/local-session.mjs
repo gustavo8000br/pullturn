@@ -3,7 +3,7 @@ import { sessionActorId } from '../domain/session-actor.mjs';
 
 /** @typedef {import('fastify').FastifyRequest & {localSession?: {id: string, actorId: string, csrfToken: string}}} LocalRequest */
 
-const cookieName = 'queuebot_session';
+const cookieName = 'pullturn_session';
 const sessions = new Map();
 const localHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 

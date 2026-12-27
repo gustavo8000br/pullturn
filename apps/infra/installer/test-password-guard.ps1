@@ -18,11 +18,11 @@ function Get-TestGuardText([string]$Key) {
   return [string]$TestGuardCopy[$guardLocale][$Key]
 }
 function Get-TestPasswordDigestFallback([byte[]]$Secret, [byte[]]$Salt, [int]$Iterations) {
-  if (-not ('QueueBotPbkdf2' -as [type])) {
+  if (-not ('PullTurnPbkdf2' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.Security.Cryptography;
-public static class QueueBotPbkdf2 {
+public static class PullTurnPbkdf2 {
   public static byte[] Derive(byte[] secret, byte[] salt, int iterations) {
     using (HMACSHA256 mac = new HMACSHA256(secret)) {
       byte[] block = new byte[salt.Length + 4];
@@ -40,7 +40,7 @@ public static class QueueBotPbkdf2 {
 }
 '@
   }
-  return [QueueBotPbkdf2]::Derive($Secret, $Salt, $Iterations)
+  return [PullTurnPbkdf2]::Derive($Secret, $Salt, $Iterations)
 }
 function Get-TestPasswordDerived([byte[]]$Secret, [byte[]]$Salt, [int]$Iterations) {
   try {

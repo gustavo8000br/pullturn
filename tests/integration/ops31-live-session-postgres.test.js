@@ -30,7 +30,7 @@ let clockNow = new Date('2030-01-01T12:00:00.000Z');
 const logs = [];
 const at = (hhmmss) => new Date(`2030-01-01T${hhmmss}.000Z`);
 const psql = (sql) => {
-  const result = spawnSync('docker', ['exec', '-i', containerName, 'psql', '-U', 'queuebot', '-d', databaseName, '-v', 'ON_ERROR_STOP=1', '-At', '-1', '-f', '-'], { cwd: root, encoding: 'utf8', timeout: 60_000, input: sql });
+  const result = spawnSync('docker', ['exec', '-i', containerName, 'psql', '-U', 'pullturn', '-d', databaseName, '-v', 'ON_ERROR_STOP=1', '-At', '-1', '-f', '-'], { cwd: root, encoding: 'utf8', timeout: 60_000, input: sql });
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);
   return result.stdout;
 };

@@ -31,10 +31,10 @@ npm run dev                # same as npm run dev:start
 
 Details worth knowing:
 
-- The dev database is bound to host port `55432`, in a Compose project named `queuebot-dev-<last 28 characters of the checkout path>`. Two checkouts ending in the same text must set different `DEV_COMPOSE_PROJECT` values (lowercase letters, digits, `-`, `_`; up to 63 characters). Password and snapshots live in `.local/dev-db/`, separate from the product `compose.yaml`.
+- The dev database is bound to host port `55432`, in a Compose project named `pullturn-dev-<last 28 characters of the checkout path>`. Two checkouts ending in the same text must set different `DEV_COMPOSE_PROJECT` values (lowercase letters, digits, `-`, `_`; up to 63 characters). Password and snapshots live in `.local/dev-db/`, separate from the product `compose.yaml`.
 - First run creates the ignored `.env.product.local` from `.env.product.example` (never overwritten). An explicit `DATABASE_URL` skips Docker and automatic migrations: use only a disposable database. Set `APP_PORT` and `FASTIFY_DEV_ORIGIN` together to change the API port.
 - Next proxies `/api/*`, `/overlay/api/*`, `/health` and `/callback` to Fastify (`apps/frontend/scripts/dev-proxy-config.mjs`). In Codespaces, forward port `3000`; the dev configuration accepts the exact Codespaces host. Restart after changing the dev origin or the Next config.
-- `dev:stop` refuses to remove anything unless the file is `compose.dev.yaml` at the repository root, the project has the `queuebot-dev-` prefix and every container/volume carries the matching `com.docker.compose.project` label. With an explicit `DATABASE_URL` it only stops processes.
+- `dev:stop` refuses to remove anything unless the file is `compose.dev.yaml` at the repository root, the project has the `pullturn-dev-` prefix and every container/volume carries the matching `com.docker.compose.project` label. With an explicit `DATABASE_URL` it only stops processes.
 - Never run `docker compose down -v` unless you mean to delete development data. Local Compose images use `IMAGE_TAG=dev`; never push that tag.
 
 ## 3. Test and gates

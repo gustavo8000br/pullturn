@@ -124,7 +124,7 @@ describe('local Compose runtime contract', () => {
     const config = JSON.parse(result.stdout);
     for (const serviceName of ['bootstrap', 'migrate', 'bot']) {
       expect(typeof config.services[serviceName].image).toBe('string');
-      expect(config.services[serviceName].image).toMatch(/^ghcr\.io\/gustavo8000br\/subarushogun_gi_twich_bot:dev$/);
+      expect(config.services[serviceName].image).toMatch(/^ghcr\.io\/gustavo8000br\/pullturn:dev$/);
       expect(config.services[serviceName].build).toBeUndefined();
     }
     const buildResult = getBuildComposeConfig();
@@ -183,7 +183,7 @@ describe('local Compose runtime contract', () => {
     const config = JSON.parse(result.stdout);
     for (const serviceName of ['bootstrap', 'migrate', 'bot']) {
       expect(config.services[serviceName].image)
-        .toBe('ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:main-linux-arm64');
+        .toBe('ghcr.io/gustavo8000br/pullturn:main-linux-arm64');
     }
   });
 
@@ -198,7 +198,7 @@ describe('local Compose runtime contract', () => {
     const config = JSON.parse(result.stdout);
     for (const serviceName of ['bootstrap', 'migrate', 'bot']) {
       expect(config.services[serviceName].image)
-        .toBe(`ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:${digestPinnedTag}`);
+        .toBe(`ghcr.io/gustavo8000br/pullturn:${digestPinnedTag}`);
     }
   });
 

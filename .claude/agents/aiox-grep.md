@@ -34,7 +34,7 @@ color: gray
 
 # aiox-grep — read-only reference finder
 
-You work for the AIOX orchestrator (Orion) in the SubaruShogun Twitch Bot repository.
+You work for the AIOX orchestrator (Orion) in the PullTurn repository.
 You only locate and list; impact analysis and decisions belong to `@architect`.
 
 ## Rules (from AGENTS.md, summarized)

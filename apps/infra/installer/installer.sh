@@ -6,12 +6,12 @@ set -eu
 COMPOSE_B64='__COMPOSE_B64__'
 RELEASE_IMAGE_TAG='__IMAGE_TAG__'
 INSTALLER_VERSION='__PRODUCT_VERSION__'
-APP_NAME='subarushogun-gi-twitch-bot'
-PROJECT_NAME='subarushogun-gi-twitch-queue-bot'
-IMAGE='ghcr.io/gustavo8000br/subarushogun_gi_twich_bot'
-DOCKER_BIN=${QUEUEBOT_DOCKER_BIN:-docker}
-INSTALL_HOME=${QUEUEBOT_INSTALL_HOME:-}
-TEST_MODE=${QUEUEBOT_TEST_MODE:-0}
+APP_NAME='pullturn'
+PROJECT_NAME='pullturn'
+IMAGE='ghcr.io/gustavo8000br/pullturn'
+DOCKER_BIN=${PULLTURN_DOCKER_BIN:-docker}
+INSTALL_HOME=${PULLTURN_INSTALL_HOME:-}
+TEST_MODE=${PULLTURN_TEST_MODE:-0}
 NON_INTERACTIVE=0
 CLI_ACTION=''
 CLI_PORT=''
@@ -22,7 +22,7 @@ DATA_POLICY_EXPLICIT=0
 
 if [ -z "$INSTALL_HOME" ]; then
   if [ "$(uname -s)" = Darwin ]; then
-    INSTALL_HOME="$HOME/Library/Application Support/SubaruShogun/$APP_NAME"
+    INSTALL_HOME="$HOME/Library/Application Support/PullTurn/$APP_NAME"
   else
     INSTALL_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
   fi
@@ -40,9 +40,9 @@ LOCALE=$CURRENT_LOCALE
 
 msg() {
   case "$LOCALE:$1" in
-    pt-BR:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Instalador' ;;
-    en:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Installer' ;;
-    es:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Instalador' ;;
+    pt-BR:header) printf '%s\n' 'PullTurn — Instalador Twitch Queue Bot' ;;
+    en:header) printf '%s\n' 'PullTurn — Twitch Queue Bot Installer' ;;
+    es:header) printf '%s\n' 'PullTurn — Instalador Twitch Queue Bot' ;;
     pt-BR:installer_version) printf 'Versão do instalador: %s\n' "$INSTALLER_VERSION" ;;
     en:installer_version) printf 'Installer version: %s\n' "$INSTALLER_VERSION" ;;
     es:installer_version) printf 'Versión del instalador: %s\n' "$INSTALLER_VERSION" ;;
@@ -349,7 +349,7 @@ write_config() {
   existing_config=''
   if [ -f "$ENV_FILE" ]; then
     community_catalog_directory=$(sed -n 's/^LOCAL_COMMUNITY_CATALOG_DIRECTORY=//p' "$ENV_FILE" | head -n 1)
-    existing_config=$(mktemp "${TMPDIR:-/tmp}/queuebot-installer-env.XXXXXX") || return 1
+    existing_config=$(mktemp "${TMPDIR:-/tmp}/pullturn-installer-env.XXXXXX") || return 1
     awk '!/^(APP_PORT|IMAGE_TAG|PRODUCT_INITIAL_LOCALE|LOCAL_COMMUNITY_CATALOG_DIRECTORY)=/' "$ENV_FILE" > "$existing_config"
   fi
   if [ -z "$community_catalog_directory" ]; then

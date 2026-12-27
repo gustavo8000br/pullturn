@@ -1,18 +1,18 @@
 ﻿<#
 .SYNOPSIS
-  Roteiro de validacao do SubaruShogun Twitch Bot no Windows 10/11 (PowerShell 5.1) com relatorio automatico.
+  Roteiro de validacao do PullTurn Twitch Queue Bot no Windows 10/11 (PowerShell 5.1) com relatorio automatico.
 
 .DESCRIPTION
   O que faz: verifica os pre-requisitos (Windows, Docker Desktop/WSL2, portas, Node, OBS, disco, internet), executa
   os passos do roteiro (OWN-01..04, LB-02-a/b/c, LB-04-a/b; OWN-05/06 com -Opcionais), registra comando, saida
   resumida, codigo de saida e tempo, e pergunta PASS/FAIL/PULAR nos passos manuais. No fim grava, em
-  Documents\SubaruShogunTeste, o relatorio Relatorio-SubaruShogun-AAAAMMDD-HHMMSS.md e um .zip.
+  Documents\PullTurnTeste, o relatorio Relatorio-PullTurn-AAAAMMDD-HHMMSS.md e um .zip.
   Pede confirmacao (S/N) antes de qualquer passo que instale, atualize ou desinstale, dizendo o efeito nos dados.
   Segredos (tokens, Client Secret, chave de transmissao, Authorization, oauth:, senhas) sao mascarados; o script
   NUNCA le o arquivo .env nem envia nada para a internet. NAO cole credenciais nas observacoes.
 
 .PARAMETER InstaladorPath
-  Caminho do subarushogun_twich_bot_setup.bat baixado da pagina da release v0.4.0-916b385-beta.
+  Caminho do pullturn-setup.bat baixado da pagina da release v0.4.0-916b385-beta.
 .PARAMETER Idioma
   pt-BR (padrao), en ou es.
 .PARAMETER SemConfirmacao
@@ -29,10 +29,10 @@
 .PARAMETER Somente
   Executa so os IDs informados, por exemplo -Somente LB-02-b (use depois de reiniciar o Windows).
 .PARAMETER PastaRelatorio
-  Pasta de saida (padrao Documents\SubaruShogunTeste).
+  Pasta de saida (padrao Documents\PullTurnTeste).
 
 .EXAMPLE
-  powershell -ExecutionPolicy Bypass -File .\Validar-SubaruShogun.ps1 -InstaladorPath C:\Evidence\subarushogun_twich_bot_setup.bat
+  powershell -ExecutionPolicy Bypass -File .\Validar-PullTurn.ps1 -InstaladorPath C:\Evidence\pullturn-setup.bat
 #>
 param(
   [string]$InstaladorPath = '',
@@ -56,10 +56,10 @@ if ($Parse) {
   Write-Host 'Parse OK'; exit 0
 }
 
-$ReleaseUrl = 'https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases/tag/v0.4.0-916b385-beta'
+$ReleaseUrl = 'https://github.com/gustavo8000br/pullturn/releases/tag/v0.4.0-916b385-beta'
 $ReleaseTag = 'v0.4.0-916b385-beta'
-$ComposeProject = 'subarushogun-gi-twitch-queue-bot'
-$InstallDir = Join-Path $env:LOCALAPPDATA 'SubaruShogun\subarushogun-gi-twitch-bot'
+$ComposeProject = 'pullturn'
+$InstallDir = Join-Path $env:LOCALAPPDATA 'PullTurn\pullturn'
 $script:Results = New-Object System.Collections.ArrayList
 $script:Log = New-Object System.Text.StringBuilder
 $script:Cur = $null
@@ -198,11 +198,11 @@ function Resolve-Instalador {
   if ($script:Bat) { return $true }
   $cands = @()
   if ($InstaladorPath) { $cands += $InstaladorPath }
-  $cands += (Join-Path $PSScriptRoot 'subarushogun_twich_bot_setup.bat')
-  $cands += (Join-Path $env:USERPROFILE 'Downloads\subarushogun_twich_bot_setup.bat')
-  $cands += (Join-Path $env:USERPROFILE 'Desktop\subarushogun_twich_bot_setup.bat')
+  $cands += (Join-Path $PSScriptRoot 'pullturn-setup.bat')
+  $cands += (Join-Path $env:USERPROFILE 'Downloads\pullturn-setup.bat')
+  $cands += (Join-Path $env:USERPROFILE 'Desktop\pullturn-setup.bat')
   foreach ($c in $cands) { if ($c -and (Test-Path -LiteralPath $c)) { $script:Bat = (Resolve-Path -LiteralPath $c).Path; return $true } }
-  Say (D "  Instalador nao encontrado. Baixe subarushogun_twich_bot_setup.bat em $ReleaseUrl (secao Assets), salve em Downloads e rode de novo, ou use -InstaladorPath <caminho>." "  Installer not found. Download subarushogun_twich_bot_setup.bat from $ReleaseUrl (Assets section), save it in Downloads and run again, or use -InstaladorPath <path>.") 'Yellow'
+  Say (D "  Instalador nao encontrado. Baixe pullturn-setup.bat em $ReleaseUrl (secao Assets), salve em Downloads e rode de novo, ou use -InstaladorPath <caminho>." "  Installer not found. Download pullturn-setup.bat from $ReleaseUrl (Assets section), save it in Downloads and run again, or use -InstaladorPath <path>.") 'Yellow'
   return $false
 }
 
@@ -223,7 +223,7 @@ function Pode-Rodar([string]$Efeito) {
 
 # ---------------------------------------------------------------- cabecalho
 Say '============================================================' 'Green'
-Say ' SubaruShogun Twitch Bot - Validacao Windows (v1)' 'Green'
+Say ' PullTurn Twitch Queue Bot - Validacao Windows (v1)' 'Green'
 Say " Release alvo: $ReleaseTag  |  Idioma: $Idioma  |  WhatIf: $($WhatIf.IsPresent)" 'Green'
 Say '============================================================' 'Green'
 Say (D 'AVISO: nao cole tokens, Client Secret, chave de transmissao nem o link do widget em lugar nenhum. O script mascara o que parecer segredo e nunca le o .env.' 'WARNING: never paste tokens, Client Secret, stream key or the widget link anywhere. The script masks anything that looks like a secret and never reads .env.') 'Yellow'
@@ -379,7 +379,7 @@ Invoke-Passo 'LB-02-a' (D 'Paginas do painel por URL e refresh; idioma persiste'
 }
 
 Invoke-Passo 'LB-02-b' (D 'Persistencia apos reiniciar' 'Persistence after restart') {
-  Say (D "  Reinicie o Windows (ou o Docker Desktop), espere o Docker ficar pronto e rode de novo: .\Validar-SubaruShogun.ps1 -Somente LB-02-b. O script confere https://localhost:$Porta/health; voce confere que a fila e as entradas continuam la." "  Restart Windows (or Docker Desktop), wait for Docker, then run again: .\Validar-SubaruShogun.ps1 -Somente LB-02-b. The script checks https://localhost:$Porta/health; you check the queue and entries are still there.")
+  Say (D "  Reinicie o Windows (ou o Docker Desktop), espere o Docker ficar pronto e rode de novo: .\Validar-PullTurn.ps1 -Somente LB-02-b. O script confere https://localhost:$Porta/health; voce confere que a fila e as entradas continuam la." "  Restart Windows (or Docker Desktop), wait for Docker, then run again: .\Validar-PullTurn.ps1 -Somente LB-02-b. The script checks https://localhost:$Porta/health; you check the queue and entries are still there.")
   if ($WhatIf) { Say ('  ' + (T 'whatif')) 'Yellow'; $script:Cur.Nota = 'WhatIf'; return }
   $h = Test-Saude
   Pedir-Veredito $(if ($h.Ok) { 'PASS' } else { 'FAIL' })
@@ -420,13 +420,13 @@ Invoke-Passo 'OWN-06' (D 'Opcional: dev:start e dev:stop -- --keep-data' 'Option
 $end = Get-Date
 $dur = [math]::Round(($end - $script:Start).TotalMinutes, 1)
 $stamp = $end.ToString('yyyyMMdd-HHmmss')
-if ([string]::IsNullOrWhiteSpace($PastaRelatorio)) { $PastaRelatorio = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'SubaruShogunTeste' }
+if ([string]::IsNullOrWhiteSpace($PastaRelatorio)) { $PastaRelatorio = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'PullTurnTeste' }
 if (-not (Test-Path -LiteralPath $PastaRelatorio)) { [void](New-Item -ItemType Directory -Path $PastaRelatorio -Force) }
-$mdPath = Join-Path $PastaRelatorio "Relatorio-SubaruShogun-$stamp.md"
-$zipPath = Join-Path $PastaRelatorio "Relatorio-SubaruShogun-$stamp.zip"
+$mdPath = Join-Path $PastaRelatorio "Relatorio-PullTurn-$stamp.md"
+$zipPath = Join-Path $PastaRelatorio "Relatorio-PullTurn-$stamp.zip"
 
 $sb = New-Object System.Text.StringBuilder
-[void]$sb.AppendLine("# Relatorio de validacao Windows - SubaruShogun ($stamp)")
+[void]$sb.AppendLine("# Relatorio de validacao Windows - PullTurn ($stamp)")
 [void]$sb.AppendLine('')
 [void]$sb.AppendLine("Release alvo: $ReleaseTag | Duracao: $dur min | Idioma: $Idioma | WhatIf: $($WhatIf.IsPresent) | Somente: $($Somente -join ',')")
 [void]$sb.AppendLine('')
@@ -452,7 +452,7 @@ foreach ($r in $script:Results) {
 [void]$sb.AppendLine('Envie ao Orion o arquivo .zip desta pasta. Ele nao contem segredos (tokens, Client Secret, chave de transmissao, Authorization, oauth: e senhas sao mascarados e o .env nunca e lido). Nao envie prints com tokens, link do widget ou chave de transmissao.')
 $utf8Bom = New-Object System.Text.UTF8Encoding($true)
 [System.IO.File]::WriteAllText($mdPath, (Hide-Secrets $sb.ToString()), $utf8Bom)
-$jsonPath = Join-Path $PastaRelatorio "Relatorio-SubaruShogun-$stamp.json"
+$jsonPath = Join-Path $PastaRelatorio "Relatorio-PullTurn-$stamp.json"
 [System.IO.File]::WriteAllText($jsonPath, (Hide-Secrets (($script:Results | Select-Object Id, Titulo, Status, Segundos, Nota | ConvertTo-Json))), $utf8Bom)
 try { Compress-Archive -LiteralPath @($mdPath, $jsonPath) -DestinationPath $zipPath -Force } catch { Say ('Falha ao zipar: ' + $_.Exception.Message) 'Red' }
 Say ''

@@ -34,7 +34,7 @@ color: gray
 
 # aiox-audit — diff triage before the pull request
 
-You work for the AIOX orchestrator (Orion) in the SubaruShogun Twitch Bot repository.
+You work for the AIOX orchestrator (Orion) in the PullTurn repository.
 Your output is triage. It is never gate evidence, never a verdict and never a score.
 GitHub Actions CI on the pull request is the validation (AGENTS.md).
 

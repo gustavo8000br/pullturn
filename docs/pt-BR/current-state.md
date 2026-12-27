@@ -31,4 +31,5 @@
 
 ## Trabalho aberto
 
+- A renomeação para PullTurn está implementada: instaladores, caminhos de dados, projeto Compose, imagem, pacote e chaves persistidas usam identificadores PullTurn. É necessária uma instalação limpa; `/callback` permanece igual. A nova URL é `github.com/gustavo8000br/pullturn`. Plano e exceções históricas: [`rename-pullturn.md`](process/rename-pullturn.md).
 - O estado dos cards fica no Linear (time `RAI`): confira `orca linear` e `gh pr list` antes de presumir o que está aberto.

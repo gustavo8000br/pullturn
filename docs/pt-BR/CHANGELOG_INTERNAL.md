@@ -2,6 +2,12 @@
 
 [English](../../CHANGELOG_INTERNAL.md)
 
+## Renomeação da marca para PullTurn — 2026-12-24
+
+- **2026-12-24 — produto/documentação:** A marca do README, manuais/guias de instalação, contêiner de desenvolvimento e cabeçalhos dos instaladores passou a PullTurn; nome do pacote npm e lockfile alinhados. O registro bilíngue da renomeação e sua entrada no índice de processo foram incluídos; os dois arquivos de estado atual foram atualizados e os documentos ativos relacionados foram conferidos em en/pt-BR. Nomes legados dos instaladores, caminhos de instalação/dados, identidade do projeto Compose, caminho da imagem GHCR, callback Twitch e chaves persistidas foram preservados por compatibilidade. A renomeação do repositório GitHub continua sendo uma operação separada do proprietário. Escopo da revisão UX: revisão estática do nome do produto e continuidade da instalação, nota 9,2/10; não houve validação em navegador, tecnologia assistiva ou pesquisa com pessoas.
+
+- **2026-12-26 — correção (marca na interface):** O teste visual achou a marca antiga ainda exibida. Cabeçalho/breadcrumb do painel, símbolo da marca, títulos das abas (sem o sufixo "— Painel"), as chaves de catálogo de marca/rodapé ainda sem uso e o título do overlay agora mostram PullTurn em pt-BR/en/es. "Fila local" como modo de fila não muda.
+
 ## Frase padrão da chamada: logger protegido e teste da ligação (OPS-14, RAI-163) — 2026-12-24
 
 - **2026-12-24 — correção:** Uma falha do logger não impede mais a frase padrão da chamada. A ligação do catálogo em `server.mjs` agora é testada executando o módulo com as bordas simuladas, em vez de comparar o código-fonte. Sem mudança visível. [RAI-163]

@@ -69,7 +69,7 @@ await mkdir(output, { recursive: true });
 let filename;
 let artifact;
 if (platform === 'windows') {
-  filename = 'subarushogun_twich_bot_setup.bat';
+  filename = 'pullturn-setup.bat';
   const source = await readFile(join(root, 'apps/infra/installer/installer.ps1'), 'utf8');
   let powershell = source.replace('__COMPOSE_B64__', composeBase64).replaceAll('__IMAGE_TAG__', imageTag).replaceAll('__PRODUCT_VERSION__', productVersion);
   if (testPasswordHash) {
@@ -95,14 +95,14 @@ if (platform === 'windows') {
     encoded,
     ':endpayload',
     ':run',
-    'set "QUEUEBOT_INSTALLER_ARGS=%*"',
-    'set "QUEUEBOT_SELF=%~f0"',
-    `powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$raw=[IO.File]::ReadAllText($env:QUEUEBOT_SELF);$encoded=[regex]::Match($raw,'(?s):payload\\r?\\n(.*?)\\r?\\n:endpayload').Groups[1].Value -replace '\\s','';$code=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded));& ([ScriptBlock]::Create($code));exit $LASTEXITCODE"`,
+    'set "PULLTURN_INSTALLER_ARGS=%*"',
+    'set "PULLTURN_SELF=%~f0"',
+    `powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$raw=[IO.File]::ReadAllText($env:PULLTURN_SELF);$encoded=[regex]::Match($raw,'(?s):payload\\r?\\n(.*?)\\r?\\n:endpayload').Groups[1].Value -replace '\\s','';$code=[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($encoded));& ([ScriptBlock]::Create($code));exit $LASTEXITCODE"`,
     'exit /b %errorlevel%',
     '',
   ].join('\r\n');
 } else {
-  filename = platform === 'macos' ? 'subarushogun_twich_bot_setup.command' : 'subarushogun_twich_bot_setup.sh';
+  filename = platform === 'macos' ? 'pullturn-setup.command' : 'pullturn-setup.sh';
   const source = await readFile(join(root, 'apps/infra/installer/installer.sh'), 'utf8');
   artifact = source.replace('__COMPOSE_B64__', composeBase64).replaceAll('__IMAGE_TAG__', imageTag).replaceAll('__PRODUCT_VERSION__', productVersion);
 }

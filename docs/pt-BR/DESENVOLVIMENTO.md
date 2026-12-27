@@ -31,10 +31,10 @@ O `npm run dev` verifica Node, dependências e Docker, sobe um PostgreSQL isolad
 
 Pontos importantes:
 
-- O banco de desenvolvimento usa a porta `55432` do host, em um projeto Compose chamado `queuebot-dev-<últimos 28 caracteres do caminho do checkout>`. Dois checkouts que terminam com o mesmo texto devem definir valores diferentes de `DEV_COMPOSE_PROJECT` (letras minúsculas, dígitos, `-`, `_`; até 63 caracteres). Senha e snapshots ficam em `.local/dev-db/`, separados do `compose.yaml` do produto.
+- O banco de desenvolvimento usa a porta `55432` do host, em um projeto Compose chamado `pullturn-dev-<últimos 28 caracteres do caminho do checkout>`. Dois checkouts que terminam com o mesmo texto devem definir valores diferentes de `DEV_COMPOSE_PROJECT` (letras minúsculas, dígitos, `-`, `_`; até 63 caracteres). Senha e snapshots ficam em `.local/dev-db/`, separados do `compose.yaml` do produto.
 - A primeira execução cria o `.env.product.local` ignorado a partir do `.env.product.example` (nunca sobrescreve). Um `DATABASE_URL` explícito pula o Docker e as migrations automáticas: use só um banco descartável. Defina `APP_PORT` e `FASTIFY_DEV_ORIGIN` juntos para mudar a porta da API.
 - O Next faz proxy de `/api/*`, `/overlay/api/*`, `/health` e `/callback` para o Fastify (`apps/frontend/scripts/dev-proxy-config.mjs`). No Codespaces, encaminhe a porta `3000`; a configuração de desenvolvimento aceita o host exato do Codespaces. Reinicie ao mudar a origem de desenvolvimento ou a configuração do Next.
-- O `dev:stop` recusa remover qualquer coisa a menos que o arquivo seja o `compose.dev.yaml` na raiz do repositório, o projeto tenha o prefixo `queuebot-dev-` e todo contêiner/volume tenha o rótulo `com.docker.compose.project` correspondente. Com `DATABASE_URL` explícito, só para os processos.
+- O `dev:stop` recusa remover qualquer coisa a menos que o arquivo seja o `compose.dev.yaml` na raiz do repositório, o projeto tenha o prefixo `pullturn-dev-` e todo contêiner/volume tenha o rótulo `com.docker.compose.project` correspondente. Com `DATABASE_URL` explícito, só para os processos.
 - Nunca rode `docker compose down -v` a menos que queira apagar os dados de desenvolvimento. As imagens locais do Compose usam `IMAGE_TAG=dev`; nunca publique essa tag.
 
 ## 3. Testes e gates

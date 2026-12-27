@@ -47,7 +47,7 @@ describe('development startup preflight', () => {
     const checkDependencies = vi.fn().mockResolvedValue(true);
 
     await runDevelopmentPreflight({
-      env: { DATABASE_URL: 'postgresql://dev:dev@localhost/queuebot' },
+      env: { DATABASE_URL: 'postgresql://dev:dev@localhost/pullturn' },
       root: '/repo',
       checkCommand,
       checkDependencies,
@@ -78,7 +78,7 @@ describe('development startup preflight', () => {
     const checkDependencies = vi.fn().mockResolvedValue(false);
 
     await expect(runDevelopmentPreflight({
-      env: { DATABASE_URL: 'postgresql://dev:dev@localhost/queuebot' },
+      env: { DATABASE_URL: 'postgresql://dev:dev@localhost/pullturn' },
       root: '/repo', checkCommand, checkDependencies,
     })).rejects.toThrow('Project dependencies are missing. Run npm ci from the repository root, then retry npm run dev.');
     expect(checkCommand).toHaveBeenCalledTimes(1);

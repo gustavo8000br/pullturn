@@ -4,6 +4,17 @@
 
 Tipos: 🟧 Segurança · 🟩 Adicionado · 🟦 Alterado · 🟨 Obsoleto · 🟥 Removido · 🟪 Corrigido. Mudanças incompatíveis aparecem primeiro, numa caixa de aviso.
 
+## Não lançado
+
+> [!WARNING]
+> **Mudanças incompatíveis**
+>
+> - O PullTurn agora usa novos nomes de instaladores, diretórios de dados, projeto e volumes Compose, chaves persistidas, identificadores de pacote e a imagem `ghcr.io/gustavo8000br/pullturn`. Este projeto exclusivo do proprietário não tem usuários existentes; remova a instalação antiga e instale esta versão do zero. Dados locais e autorização antigos não são migrados. O callback OAuth da Twitch continua `https://localhost:<porta>/callback`.
+
+### 🟦 Alterado
+
+- O produto agora se chama PullTurn no cabeçalho do painel, nos títulos das abas do navegador e no título da página do widget do OBS, em português, inglês e espanhol.
+
 ## v0.4.1-beta
 
 **Ainda não validado.** Recusas e limites de uso da Twitch ao vivo não foram testados.

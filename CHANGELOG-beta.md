@@ -4,6 +4,17 @@
 
 Types: 🟧 Security · 🟩 Added · 🟦 Changed · 🟨 Deprecated · 🟥 Removed · 🟪 Fixed. Incompatible changes appear first in a warning box.
 
+## Unreleased
+
+> [!WARNING]
+> **Incompatible changes**
+>
+> - PullTurn now uses new installer filenames, data directories, Compose project and volume names, persisted keys, package identifiers, and the `ghcr.io/gustavo8000br/pullturn` image. This owner-only project has no existing users; remove the old installation and install this version from scratch. Old local data and authorization are not migrated. The Twitch OAuth callback remains `https://localhost:<port>/callback`.
+
+### 🟦 Changed
+
+- The product is now called PullTurn in the panel header, browser tab titles and OBS widget page title, in Portuguese, English and Spanish.
+
 ## v0.4.1-beta
 
 **Not validated yet.** Live Twitch refusals and rate limits were not tested.

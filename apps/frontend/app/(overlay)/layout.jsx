@@ -1,6 +1,6 @@
 import '../../styles/overlay.css';
 
-export const metadata = { title: 'Fila Local — Overlay' };
+export const metadata = { title: 'PullTurn' };
 
 /** @param {{ children: import('react').ReactNode }} props */
 export default function OverlayLayout({ children }) {

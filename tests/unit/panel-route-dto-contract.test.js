@@ -74,7 +74,7 @@ describe('SES-01 GET /api/session', () => {
     expect(Object.keys(h.session.json())).toEqual(['csrfToken']);
     expect(h.session.json().csrfToken).toMatch(/^[0-9a-f]{64}$/);
     expect(h.session.cookies).toHaveLength(1);
-    expect(h.cookie).toMatchObject({ name: 'queuebot_session', httpOnly: true, sameSite: 'Lax', secure: true, path: '/' });
+    expect(h.cookie).toMatchObject({ name: 'pullturn_session', httpOnly: true, sameSite: 'Lax', secure: true, path: '/' });
     expect(h.cookie.value).toMatch(/^[0-9a-f]{64}$/);
     expect(h.session.body).not.toContain(h.cookie.value);
     expect(h.cookie.value).not.toBe(h.session.json().csrfToken);

@@ -1,5 +1,5 @@
 {
-  "name": "SubaruShogun Twitch Queue Bot",
+  "name": "PullTurn",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/node:2.1.1": {

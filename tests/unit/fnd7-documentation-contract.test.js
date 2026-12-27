@@ -23,12 +23,12 @@ describe('FND-7 operator documentation', () => {
   });
 
   it('uses absolute certificate paths in platform trust instructions', () => {
-    expect(englishInstall).toContain('sudo install -dm644 "$home/.local/share/subarushogun-gi-twitch-bot/.local/localhost-ca.crt"');
-    expect(englishInstall).toContain("import-certificate -filepath (join-path $env:localappdata 'subarushogun\\subarushogun-gi-twitch-bot\\.local\\localhost-ca.crt') -certstorelocation cert:\\currentuser\\root");
+    expect(englishInstall).toContain('sudo install -dm644 "$home/.local/share/pullturn/.local/localhost-ca.crt"');
+    expect(englishInstall).toContain("import-certificate -filepath (join-path $env:localappdata 'pullturn\\pullturn\\.local\\localhost-ca.crt') -certstorelocation cert:\\currentuser\\root");
     expect(englishInstall).toContain('security add-trusted-cert -r trustroot');
     expect(englishInstall).toContain('install -dm644');
-    expect(portugueseInstall).toContain('sudo install -dm644 "$home/.local/share/subarushogun-gi-twitch-bot/.local/localhost-ca.crt"');
-    expect(portugueseInstall).toContain("import-certificate -filepath (join-path $env:localappdata 'subarushogun\\subarushogun-gi-twitch-bot\\.local\\localhost-ca.crt') -certstorelocation cert:\\currentuser\\root");
+    expect(portugueseInstall).toContain('sudo install -dm644 "$home/.local/share/pullturn/.local/localhost-ca.crt"');
+    expect(portugueseInstall).toContain("import-certificate -filepath (join-path $env:localappdata 'pullturn\\pullturn\\.local\\localhost-ca.crt') -certstorelocation cert:\\currentuser\\root");
     expect(portugueseInstall).toContain('security add-trusted-cert -r trustroot');
     expect(portugueseInstall).toContain('install -dm644');
   });

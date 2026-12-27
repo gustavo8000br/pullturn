@@ -31,4 +31,5 @@
 
 ## Open work
 
+- PullTurn rename implementation is in progress: current installer artifacts, data paths, Compose project, image, package and persistent keys use PullTurn identifiers. A clean reinstall is required; `/callback` remains unchanged. The new repo URL is `github.com/gustavo8000br/pullturn`. Plan and historical exceptions: [`rename-pullturn.md`](process/rename-pullturn.md).
 - Card state lives in Linear (team `RAI`): check `orca linear` and `gh pr list` before assuming what is open.

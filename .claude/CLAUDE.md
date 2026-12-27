@@ -2,7 +2,7 @@
 
 You are working with Synkra AIOX, an AI-Orchestrated System for Full Stack Development.
 
-> **Nota do projeto (SubaruShogun Twitch Bot): precedência do `AGENTS.md`.** Este arquivo é o texto do
+> **Nota do projeto (PullTurn): precedência do `AGENTS.md`.** Este arquivo é o texto do
 > framework; onde ele divergir de `AGENTS.md` e de `CLAUDE.md` da raiz, vale o `AGENTS.md`. Em especial:
 > criação e merge de PR, push, tag e release são **só do `@devops`** (tag e release ainda pedem o OK do
 > proprietário; o merge de PR de trabalho tem autorização permanente de 2026-12-23, com CI todo verde, veredito

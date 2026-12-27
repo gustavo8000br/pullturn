@@ -1,0 +1,49 @@
+schema: 1
+story: RAI-???
+gate: PASS
+score: 10.0/10
+status_reason: >-
+  The rename review covered active repository links, installer titles and generated
+  asset names, the private npm package identity, and the GitHub rename plan. Local
+  validation and disposable installation results are recorded in the bilingual plan;
+  remote GitHub and GHCR checks are correctly deferred until after merge and rename.
+reviewer: Quinn
+reviewed_revision: working-tree-diff (uncommitted PullTurn rename)
+updated: '2026-12-24'
+acceptance_criteria:
+  - id: rename-active-links
+    result: PASS
+    evidence: >-
+      Active README, installer, and current guide references use the new repository
+      URL and PullTurn names; legacy references remain in explicitly historical records.
+  - id: installer-identities
+    result: PASS
+    evidence: >-
+      Installer titles retain Twitch Queue Bot in supported languages and generated
+      Windows, macOS, and Linux asset names use pullturn-setup.
+  - id: npm-package
+    result: PASS
+    evidence: >-
+      package.json and lockfile identify the private workspace package as pullturn;
+      no npm registry publication or transfer is implied.
+  - id: github-plan
+    result: PASS
+    evidence: >-
+      The bilingual plan lists repository settings, secrets, webhooks, rulesets, Actions,
+      release assets, package association, and anonymous GHCR pull as post-merge checks.
+quality_gates:
+  - command: npm test, Node 24.24 image build, disposable install
+    result: REPORTED_PASS
+    details: >-
+      Reported by implementation record: 3,824 tests passed, image built with Node
+      24.24.0, disposable Compose install healthy. Not rerun during QA review.
+  - command: git diff --check
+    result: PASS
+    details: No whitespace errors; one line-ending warning only.
+top_issues: []
+post_merge_verification:
+  - Rename GitHub repository and verify redirect, branch/default settings and worktree remotes.
+  - Verify GitHub Actions secrets/variables, webhooks, rulesets, integrations and release permissions.
+  - Verify GHCR package association, public anonymous pull, expected tags/digest, and publish workflow.
+waiver:
+  active: false

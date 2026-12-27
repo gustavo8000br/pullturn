@@ -212,7 +212,7 @@ describe('OBS overlay renderer', () => {
     document.documentElement = { lang: 'pt-BR' };
     const fetch = vi.fn(async () => response(200, {
       sourceType: 'queue_state', value: 'open', fallbackText: '', style: {}, productLocale: 'en',
-      messages: { 'overlay.document.title': 'Local widget', 'overlay.state.open': 'Open', 'overlay.status.stale': 'Update delayed' },
+      messages: { 'overlay.document.title': 'PullTurn', 'overlay.state.open': 'Open', 'overlay.status.stale': 'Update delayed' },
     }));
     const renderer = mountOverlayWidget({ document, fetch, location: { hash: `#${'g'.repeat(43)}`, pathname: '/overlay', search: '' }, history: { replaceState() {} } });
     await renderer.pollNow();

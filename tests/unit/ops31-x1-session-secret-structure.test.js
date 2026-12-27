@@ -55,7 +55,7 @@ describe('OPS-31 X1 the session cookie value stays out of persisted data (struct
   });
 
   it('only local-session.mjs reads the cookie header or the session table, and `localSession` is touched only by the three route/session modules', () => {
-    const cookieReaders = files.filter((file) => file.lines.some((line) => /headers\.cookie|parseCookies|queuebot_session/.test(line))).map(({ name }) => name);
+    const cookieReaders = files.filter((file) => file.lines.some((line) => /headers\.cookie|parseCookies|pullturn_session/.test(line))).map(({ name }) => name);
     expect(cookieReaders).toEqual(['apps/api/src/http/local-session.mjs']);
     const sessionUsers = files.filter((file) => file.lines.some((line) => /\blocalSession\b/.test(line))).map(({ name }) => name).sort();
     expect(sessionUsers).toEqual([

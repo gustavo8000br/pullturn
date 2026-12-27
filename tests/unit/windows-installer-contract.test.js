@@ -36,12 +36,12 @@ const copyKeys = (locale) => {
 };
 
 beforeAll(async () => {
-  output = await mkdtemp(join(tmpdir(), 'queuebot-windows-contract-'));
+  output = await mkdtemp(join(tmpdir(), 'pullturn-windows-contract-'));
   const result = spawnSync(process.execPath, [
     packager, '--platform', 'windows', '--output', output, '--image-tag', IMAGE_TAG, '--product-version', IMAGE_TAG,
   ], { cwd: root, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
-  bat = await readFile(join(output, 'subarushogun_twich_bot_setup.bat'), 'latin1');
+  bat = await readFile(join(output, 'pullturn-setup.bat'), 'latin1');
   script = decodePayload(bat).replace(/\r\n/g, '\n');
   rawScript = decodePayload(bat);
 });
@@ -76,11 +76,11 @@ describe('Windows .bat artifact container', () => {
     expect(launch).toBeDefined();
     expect(launch.length).toBeLessThan(8191);
     expect(launch).toContain('-NoProfile');
-    expect(launch).toContain('ReadAllText($env:QUEUEBOT_SELF)');
-    expect(bat).toContain('set "QUEUEBOT_SELF=%~f0"');
+    expect(launch).toContain('ReadAllText($env:PULLTURN_SELF)');
+    expect(bat).toContain('set "PULLTURN_SELF=%~f0"');
     expect(launch).toContain('exit $LASTEXITCODE');
-    expect(bat).toContain('set "QUEUEBOT_INSTALLER_ARGS=%*"');
-    expect(bat.indexOf('set "QUEUEBOT_INSTALLER_ARGS=%*"')).toBeLessThan(bat.indexOf('powershell.exe'));
+    expect(bat).toContain('set "PULLTURN_INSTALLER_ARGS=%*"');
+    expect(bat.indexOf('set "PULLTURN_INSTALLER_ARGS=%*"')).toBeLessThan(bat.indexOf('powershell.exe'));
   });
 
   it('keeps the PowerShell source on CRLF so the embedded copy matches the repository policy', () => {
@@ -106,8 +106,8 @@ describe('Windows .bat artifact container', () => {
       expect(bat).not.toContain(fragment);
       expect(script).not.toContain(fragment);
     }
-    expect(script).toContain("Join-Path $env:LOCALAPPDATA 'SubaruShogun\\subarushogun-gi-twitch-bot'");
-    expect(script).toContain('$env:QUEUEBOT_INSTALL_HOME');
+    expect(script).toContain("Join-Path $env:LOCALAPPDATA 'PullTurn\\pullturn'");
+    expect(script).toContain('$env:PULLTURN_INSTALL_HOME');
   });
 
   it('embeds a runtime Compose file without local builds that keeps the data volumes', () => {

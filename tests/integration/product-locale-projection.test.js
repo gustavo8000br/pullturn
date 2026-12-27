@@ -7,7 +7,7 @@ import { readProductLocaleProjection, writeProductLocaleProjection } from '../..
 const roots = [];
 
 async function createStatePath() {
-  const root = await mkdtemp(join(tmpdir(), 'queuebot-locale-state-'));
+  const root = await mkdtemp(join(tmpdir(), 'pullturn-locale-state-'));
   roots.push(root);
   return join(root, '.local', 'product-locale.state');
 }

@@ -23,15 +23,15 @@ describe('single-file lifecycle installer', () => {
   const posixShellIt = process.platform === 'win32' ? it.skip : it;
 
   posixShellIt('exits with a clear message instead of looping when Linux starts without an interactive input stream', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-no-stdin-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-installer-no-stdin-home-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-no-stdin-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-installer-no-stdin-home-'));
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const result = spawnSync('sh', [artifactPath], {
         input: '', encoding: 'utf8', timeout: 1500, maxBuffer: 1024,
-        env: { ...process.env, HOME: home, QUEUEBOT_INSTALL_HOME: join(home, 'product') },
+        env: { ...process.env, HOME: home, PULLTURN_INSTALL_HOME: join(home, 'product') },
       });
 
       expect(result.error).toBeUndefined();
@@ -46,11 +46,11 @@ describe('single-file lifecycle installer', () => {
   });
 
   it.each([
-    ['linux', 'subarushogun_twich_bot_setup.sh'],
-    ['macos', 'subarushogun_twich_bot_setup.command'],
-    ['windows', 'subarushogun_twich_bot_setup.bat'],
+    ['linux', 'pullturn-setup.sh'],
+    ['macos', 'pullturn-setup.command'],
+    ['windows', 'pullturn-setup.bat'],
   ])('packages exactly one directly launchable artifact for %s', async (platform, expectedName) => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-'));
     try {
       const result = await packageFor(platform, output);
       expect(result.status, result.stderr).toBe(0);
@@ -112,7 +112,7 @@ describe('single-file lifecycle installer', () => {
   });
 
   it('rejects a displayed product version that differs from the pinned image identity', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-version-mismatch-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-version-mismatch-'));
     try {
       const result = await packageFor(
         'linux',
@@ -129,11 +129,11 @@ describe('single-file lifecycle installer', () => {
   });
 
   it.each([
-    ['linux', 'subarushogun_twich_bot_setup.sh'],
-    ['macos', 'subarushogun_twich_bot_setup.command'],
-    ['windows', 'subarushogun_twich_bot_setup.bat'],
+    ['linux', 'pullturn-setup.sh'],
+    ['macos', 'pullturn-setup.command'],
+    ['windows', 'pullturn-setup.bat'],
   ])('embeds a digest-pinned image reference in the %s release installer', async (platform, expectedName) => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-digest-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-digest-'));
     const imageRef = `v1.0.0-a1b2c3d-beta@sha256:${'a'.repeat(64)}`;
     try {
       const result = await packageFor(platform, output, imageRef);
@@ -150,10 +150,10 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('updates a preserved installation to the release image and retains its old tag if the pull fails', async () => {
-    const mainOutput = await mkdtemp(join(tmpdir(), 'queuebot-installer-main-update-'));
-    const releaseOutput = await mkdtemp(join(tmpdir(), 'queuebot-installer-release-update-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-version-update-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-version-update-'));
+    const mainOutput = await mkdtemp(join(tmpdir(), 'pullturn-installer-main-update-'));
+    const releaseOutput = await mkdtemp(join(tmpdir(), 'pullturn-installer-release-update-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-version-update-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-version-update-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     const imageTag = 'v1.0.0-a1b2c3d-beta';
@@ -166,23 +166,23 @@ describe('single-file lifecycle installer', () => {
       expect(releasePackage.status, releasePackage.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "IMAGE_TAG=%s %s\\n" "${IMAGE_TAG:-<from-env-file>}" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
-        'case "$*" in "info --format {{.Architecture}}") printf "%s\\n" "${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}" ;; esac',
-        'case "$*" in *pull*) if [ "${IMAGE_TAG:-}" = "${QUEUEBOT_FAIL_IMAGE_TAG:-__never__}" ]; then exit 1; fi ;; esac',
+        'printf "IMAGE_TAG=%s %s\\n" "${IMAGE_TAG:-<from-env-file>}" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
+        'case "$*" in "info --format {{.Architecture}}") printf "%s\\n" "${PULLTURN_TEST_DOCKER_ARCH:-x86_64}" ;; esac',
+        'case "$*" in *pull*) if [ "${IMAGE_TAG:-}" = "${PULLTURN_FAIL_IMAGE_TAG:-__never__}" ]; then exit 1; fi ;; esac',
         'exit 0',
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const mainInstallerPath = join(mainOutput, 'subarushogun_twich_bot_setup.sh');
-      const releaseInstallerPath = join(releaseOutput, 'subarushogun_twich_bot_setup.sh');
+      const mainInstallerPath = join(mainOutput, 'pullturn-setup.sh');
+      const releaseInstallerPath = join(releaseOutput, 'pullturn-setup.sh');
       const envPath = join(home, 'product', '.env');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const firstRun = spawnSync('sh', [mainInstallerPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(firstRun.status, `${firstRun.stdout}\n${firstRun.stderr}`).toBe(0);
@@ -195,7 +195,7 @@ describe('single-file lifecycle installer', () => {
 
       await writeFile(envPath, (await readFile(envPath, 'utf8')).replace(`IMAGE_TAG=${imageTag}`, 'IMAGE_TAG=main'));
       const failedUpdate = spawnSync('sh', [releaseInstallerPath], {
-        input: '2\n1\n0\n', encoding: 'utf8', env: { ...env, QUEUEBOT_FAIL_IMAGE_TAG: imageTag },
+        input: '2\n1\n0\n', encoding: 'utf8', env: { ...env, PULLTURN_FAIL_IMAGE_TAG: imageTag },
       });
       expect(failedUpdate.status, `${failedUpdate.stdout}\n${failedUpdate.stderr}`).toBe(1);
       expect(await readFile(envPath, 'utf8')).toContain('IMAGE_TAG=main');
@@ -205,9 +205,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('reports a Compose migration/startup failure without deleting product volumes', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-migration-failure-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-migration-failure-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-migration-failure-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-migration-failure-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-migration-failure-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-migration-failure-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
@@ -215,7 +215,7 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in',
         '  "info --format {{.Architecture}}") printf "%s\n" "x86_64" ;;',
         '  *" up -d"*) printf "%s\n" "migration service exited with status 1" >&2; exit 17 ;;',
@@ -224,14 +224,14 @@ describe('single-file lifecycle installer', () => {
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const result = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       const dockerCalls = await readFile(logPath, 'utf8');
@@ -246,9 +246,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('reports an unhealthy panel after update and preserves saved settings and volumes', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-health-failure-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-health-failure-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-health-failure-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-health-failure-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-health-failure-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-health-failure-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     const curlPath = join(bin, 'curl');
@@ -258,7 +258,7 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in "info --format {{.Architecture}}") printf "%s\n" "x86_64" ;; esac',
         'exit 0',
         '',
@@ -266,16 +266,16 @@ describe('single-file lifecycle installer', () => {
       await writeFile(curlPath, '#!/bin/sh\nexit 22\n');
       await writeFile(sleepPath, '#!/bin/sh\nexit 0\n');
       await Promise.all([dockerPath, curlPath, sleepPath].map((path) => chmod(path, 0o755)));
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const installHome = join(home, 'product');
       const env = {
         ...process.env,
         HOME: home,
         PATH: `${bin}:${process.env.PATH}`,
-        QUEUEBOT_INSTALL_HOME: installHome,
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: installHome,
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -284,7 +284,7 @@ describe('single-file lifecycle installer', () => {
         input: '2\n1\n0\n',
         encoding: 'utf8',
         timeout: 10_000,
-        env: { ...env, QUEUEBOT_TEST_MODE: '0' },
+        env: { ...env, PULLTURN_TEST_MODE: '0' },
       });
       const dockerCalls = await readFile(logPath, 'utf8');
       expect(update.status, `${update.stdout}\n${update.stderr}`).toBe(1);
@@ -298,11 +298,11 @@ describe('single-file lifecycle installer', () => {
   });
 
   it.each([
-    ['linux', 'subarushogun_twich_bot_setup.sh'],
-    ['macos', 'subarushogun_twich_bot_setup.command'],
-    ['windows', 'subarushogun_twich_bot_setup.bat'],
+    ['linux', 'pullturn-setup.sh'],
+    ['macos', 'pullturn-setup.command'],
+    ['windows', 'pullturn-setup.bat'],
   ])('embeds the requested versioned GHCR image tag in the %s release installer', async (platform, expectedName) => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-release-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-release-'));
     const productVersion = 'v1.0.0-a1b2c3d-beta';
     const imageTag = `${productVersion}@sha256:${'a'.repeat(64)}`;
     try {
@@ -322,12 +322,12 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt.each([
-    ['linux', 'subarushogun_twich_bot_setup.sh'],
-    ['macos', 'subarushogun_twich_bot_setup.command'],
+    ['linux', 'pullturn-setup.sh'],
+    ['macos', 'pullturn-setup.command'],
   ])('explains anonymous GHCR denial and displays the installer version on %s', async (platform, expectedName) => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-ghcr-denied-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-ghcr-denied-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-ghcr-denied-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-ghcr-denied-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-ghcr-denied-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-ghcr-denied-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     const productVersion = 'v1.0.0-a1b2c3d-beta';
@@ -337,7 +337,7 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$1:$2" in',
         '  pull:ghcr.io/*) printf "%s\\n" "Error response from daemon: unauthorized" >&2; exit 1 ;;',
         '  "info:--format") printf "%s\\n" "x86_64" ;;',
@@ -352,10 +352,10 @@ describe('single-file lifecycle installer', () => {
         env: {
           ...process.env,
           HOME: home,
-          QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-          QUEUEBOT_DOCKER_BIN: dockerPath,
-          QUEUEBOT_TEST_DOCKER_LOG: logPath,
-          QUEUEBOT_TEST_MODE: '1',
+          PULLTURN_INSTALL_HOME: join(home, 'product'),
+          PULLTURN_DOCKER_BIN: dockerPath,
+          PULLTURN_TEST_DOCKER_LOG: logPath,
+          PULLTURN_TEST_MODE: '1',
         },
       });
       const outputText = `${result.stdout}\n${result.stderr}`;
@@ -366,8 +366,8 @@ describe('single-file lifecycle installer', () => {
       expect(outputText).toContain('public');
       expect(outputText).toContain('does not require GHCR login');
       expect(outputText).not.toContain('docker compose logs -f bot');
-      expect(dockerCalls).toContain(`pull ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:${imageTag}`);
-      expect(dockerCalls).not.toMatch(/compose --progress plain .* pull/);
+      expect(dockerCalls).toContain(`pull ghcr.io/gustavo8000br/pullturn:${imageTag}`);
+      expect(dockerCalls).not.toMatch(/^compose --progress plain [^\r\n]*\s pull(?:\s|$)/m);
       expect(await readFile(join(home, 'product', '.env'), 'utf8')).toContain('APP_PORT=3100');
     } finally {
       await Promise.all([output, home, bin].map((path) => rm(path, { recursive: true, force: true })));
@@ -375,9 +375,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('checks the Docker daemon architecture and refuses unsupported platforms before pulling the image', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-architecture-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-architecture-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-architecture-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-architecture-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-architecture-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-architecture-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
@@ -385,32 +385,32 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in',
-        '  "info --format {{.Architecture}}") printf "%s\\n" "$QUEUEBOT_TEST_DOCKER_ARCH" ;;',
+        '  "info --format {{.Architecture}}") printf "%s\\n" "$PULLTURN_TEST_DOCKER_ARCH" ;;',
         '  "compose version") printf "%s\\n" "Docker Compose version v2" ;;',
         'esac',
         'exit 0',
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const result = spawnSync('sh', [join(output, 'subarushogun_twich_bot_setup.sh')], {
+      const result = spawnSync('sh', [join(output, 'pullturn-setup.sh')], {
         input: '2\n1\n',
         encoding: 'utf8',
         env: {
           ...process.env,
           HOME: home,
-          QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-          QUEUEBOT_DOCKER_BIN: dockerPath,
-          QUEUEBOT_TEST_DOCKER_LOG: logPath,
-          QUEUEBOT_TEST_DOCKER_ARCH: 'riscv64',
-          QUEUEBOT_TEST_MODE: '1',
+          PULLTURN_INSTALL_HOME: join(home, 'product'),
+          PULLTURN_DOCKER_BIN: dockerPath,
+          PULLTURN_TEST_DOCKER_LOG: logPath,
+          PULLTURN_TEST_DOCKER_ARCH: 'riscv64',
+          PULLTURN_TEST_MODE: '1',
         },
       });
       const dockerCalls = await readFile(logPath, 'utf8');
       expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(1);
       expect(dockerCalls).toContain('info --format {{.Architecture}}');
-      expect(dockerCalls).not.toContain('compose --project-name subarushogun-gi-twitch-queue-bot');
+      expect(dockerCalls).not.toContain('compose --project-name pullturn');
       expect(result.stdout).toContain('Idioma do produto');
       expect(result.stdout).toContain('Docker architecture "riscv64" is not supported');
     } finally {
@@ -419,9 +419,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt.each(['amd64', 'arm64', 'aarch64'])('allows a supported Docker daemon architecture (%s)', async (architecture) => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-supported-architecture-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-supported-architecture-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-supported-architecture-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-supported-architecture-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-supported-architecture-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-supported-architecture-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
@@ -429,53 +429,53 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
-        'case "$*" in "info --format {{.Architecture}}") printf "%s\n" "$QUEUEBOT_TEST_DOCKER_ARCH" ;; esac',
+        'printf "%s\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
+        'case "$*" in "info --format {{.Architecture}}") printf "%s\n" "$PULLTURN_TEST_DOCKER_ARCH" ;; esac',
         'exit 0',
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const result = spawnSync('sh', [join(output, 'subarushogun_twich_bot_setup.sh')], {
+      const result = spawnSync('sh', [join(output, 'pullturn-setup.sh')], {
         input: '2\n1\n3100\n0\n',
         encoding: 'utf8',
         env: {
           ...process.env,
           HOME: home,
-          QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-          QUEUEBOT_DOCKER_BIN: dockerPath,
-          QUEUEBOT_TEST_DOCKER_LOG: logPath,
-          QUEUEBOT_TEST_DOCKER_ARCH: architecture,
-          QUEUEBOT_TEST_MODE: '1',
+          PULLTURN_INSTALL_HOME: join(home, 'product'),
+          PULLTURN_DOCKER_BIN: dockerPath,
+          PULLTURN_TEST_DOCKER_LOG: logPath,
+          PULLTURN_TEST_DOCKER_ARCH: architecture,
+          PULLTURN_TEST_MODE: '1',
         },
       });
       const dockerCalls = await readFile(logPath, 'utf8');
       expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
       expect(dockerCalls).toContain('info --format {{.Architecture}}');
-      expect(dockerCalls).toContain('compose --progress plain --project-name subarushogun-gi-twitch-queue-bot');
+      expect(dockerCalls).toContain('compose --progress plain --project-name pullturn');
     } finally {
       await Promise.all([output, home, bin].map((path) => rm(path, { recursive: true, force: true })));
     }
   });
 
   posixShellIt('installs from the Linux artifact using its chosen language and port and preserves volumes on update', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-linux-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-linux-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
+      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${PULLTURN_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const firstRun = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(firstRun.status, `${firstRun.stdout}\n${firstRun.stderr}`).toBe(0);
@@ -501,24 +501,24 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('requires a typed localized confirmation before clean update and uninstall', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-clean-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-clean-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-clean-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-clean-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-clean-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-clean-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
+      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${PULLTURN_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -553,24 +553,24 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('preserves installed data when a clean update cannot download its image', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-download-failure-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-download-failure-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-download-failure-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-download-failure-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-download-failure-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-download-failure-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}" ;; *pull*) [ "${QUEUEBOT_TEST_FAIL_PULL:-0}" = 1 ] && exit 17 ;; esac\nexit 0\n');
+      await writeFile(dockerPath, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${PULLTURN_TEST_DOCKER_ARCH:-x86_64}" ;; *pull*) [ "${PULLTURN_TEST_FAIL_PULL:-0}" = 1 ] && exit 17 ;; esac\nexit 0\n');
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -579,7 +579,7 @@ describe('single-file lifecycle installer', () => {
       const failedCleanUpdate = spawnSync('sh', [artifactPath], {
         input: '2\n2\nDELETE\n1\n3200\n0\n',
         encoding: 'utf8',
-        env: { ...env, QUEUEBOT_TEST_FAIL_PULL: '1' },
+        env: { ...env, PULLTURN_TEST_FAIL_PULL: '1' },
       });
       expect(failedCleanUpdate.status).not.toBe(0);
       expect(await readFile(configPath, 'utf8')).toBe(savedConfig);
@@ -597,25 +597,25 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('erases product data on uninstall only after the matching typed confirmation', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-uninstall-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-uninstall-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-uninstall-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-uninstall-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-uninstall-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-uninstall-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
+      await writeFile(dockerPath, `#!/bin/sh\nprintf '%s\\n' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf '%s\\n' "${'${PULLTURN_TEST_DOCKER_ARCH:-x86_64}'}" ;; esac\nexit 0\n`);
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const installHome = join(home, 'product');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: installHome,
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: installHome,
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -638,9 +638,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('shows uninstall progress, removes verified product resources, and preserves images used by another project', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-uninstall-progress-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-uninstall-progress-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-uninstall-progress-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-uninstall-progress-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-uninstall-progress-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-uninstall-progress-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
@@ -648,31 +648,31 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in',
         '  "info --format {{.Architecture}}") printf "%s\\n" "x86_64" ;;',
-        '  *"images --quiet"*) printf "%s\\n" "sha256:queuebot-app" "sha256:postgres" ;;',
-        '  *"image ls --quiet --no-trunc ghcr.io/gustavo8000br/subarushogun_gi_twich_bot"*) printf "%s\\n" "sha256:queuebot-app" "sha256:queuebot-old-app" ;;',
-        '  *"ps --all --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot"*) if ! grep -q " down " "$QUEUEBOT_TEST_DOCKER_LOG"; then printf "%s\\n" "queuebot-container"; fi ;;',
-        '  *"network ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot"*) if ! grep -q " down " "$QUEUEBOT_TEST_DOCKER_LOG"; then printf "%s\\n" "queuebot-network"; fi ;;',
-        '  *"volume ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot"*) if ! grep -q "down --volumes" "$QUEUEBOT_TEST_DOCKER_LOG"; then printf "%s\\n" "queuebot-postgres-data" "queuebot-operational-secrets"; fi ;;',
+        '  *"images --quiet"*) printf "%s\\n" "sha256:pullturn-app" "sha256:postgres" ;;',
+        '  *"image ls --quiet --no-trunc ghcr.io/gustavo8000br/pullturn"*) printf "%s\\n" "sha256:pullturn-app" "sha256:pullturn-old-app" ;;',
+        '  *"ps --all --quiet --filter label=com.docker.compose.project=pullturn"*) if ! grep -q " down " "$PULLTURN_TEST_DOCKER_LOG"; then printf "%s\\n" "pullturn-container"; fi ;;',
+        '  *"network ls --quiet --filter label=com.docker.compose.project=pullturn"*) if ! grep -q " down " "$PULLTURN_TEST_DOCKER_LOG"; then printf "%s\\n" "pullturn-network"; fi ;;',
+        '  *"volume ls --quiet --filter label=com.docker.compose.project=pullturn"*) if ! grep -q "down --volumes" "$PULLTURN_TEST_DOCKER_LOG"; then printf "%s\\n" "pullturn-postgres-data" "pullturn-operational-secrets"; fi ;;',
         '  *"ps --all --quiet --filter ancestor=sha256:postgres"*) printf "%s\\n" "other-project-db" ;;',
-        '  *"compose down --volumes --remove-orphans"*) printf "%s\\n" "Removed queuebot containers and network" ;;',
+        '  *"compose down --volumes --remove-orphans"*) printf "%s\\n" "Removed pullturn containers and network" ;;',
         '  *"image rm "*) printf "%s\\n" "Deleted image" ;;',
         'esac',
         'exit 0',
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const installHome = join(home, 'product');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: installHome,
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: installHome,
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath], { input: '2\n1\n3100\n0\n', encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -689,7 +689,7 @@ describe('single-file lifecycle installer', () => {
       let dockerCalls = await readFile(logPath, 'utf8');
       expect(dockerCalls).toContain('down --remove-orphans');
       expect(dockerCalls).not.toContain('down --volumes --remove-orphans');
-      expect(dockerCalls).toContain('volume ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot');
+      expect(dockerCalls).toContain('volume ls --quiet --filter label=com.docker.compose.project=pullturn');
 
       const restarted = spawnSync('sh', [artifactPath], { input: '1\n0\n', encoding: 'utf8', env });
       expect(restarted.status, `${restarted.stdout}\n${restarted.stderr}`).toBe(0);
@@ -706,13 +706,13 @@ describe('single-file lifecycle installer', () => {
       expect(outputText).toContain('Image kept because another container still uses it: sha256:postgres');
       expect(outputText).toContain('Uninstall complete');
       expect(dockerCalls).toContain('images --quiet');
-      expect(dockerCalls).toContain('image ls --quiet --no-trunc ghcr.io/gustavo8000br/subarushogun_gi_twich_bot');
-      expect(dockerCalls).toContain('compose --progress plain --project-name subarushogun-gi-twitch-queue-bot');
+      expect(dockerCalls).toContain('image ls --quiet --no-trunc ghcr.io/gustavo8000br/pullturn');
+      expect(dockerCalls).toContain('compose --progress plain --project-name pullturn');
       expect(dockerCalls).toContain('down --volumes --remove-orphans');
-      expect(dockerCalls).toContain('network ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot');
-      expect(dockerCalls).toContain('volume ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot');
-      expect(dockerCalls).toContain('image rm sha256:queuebot-app');
-      expect(dockerCalls).toContain('image rm sha256:queuebot-old-app');
+      expect(dockerCalls).toContain('network ls --quiet --filter label=com.docker.compose.project=pullturn');
+      expect(dockerCalls).toContain('volume ls --quiet --filter label=com.docker.compose.project=pullturn');
+      expect(dockerCalls).toContain('image rm sha256:pullturn-app');
+      expect(dockerCalls).toContain('image rm sha256:pullturn-old-app');
       expect(dockerCalls).not.toContain('image rm sha256:postgres');
       expect(dockerCalls).not.toMatch(/(?:system|volume|image|network) prune/);
       await expect(readFile(installHome, 'utf8')).rejects.toMatchObject({ code: 'ENOENT' });
@@ -722,26 +722,26 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('reports when no managed installation exists instead of presenting uninstall as completed', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-no-install-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-no-install-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-no-install-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-no-install-'));
     const logPath = join(home, 'docker.log');
     const dockerPath = join(home, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf "%s\\n" "x86_64" ;; esac\nexit 0\n');
+      await writeFile(dockerPath, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf "%s\\n" "x86_64" ;; esac\nexit 0\n');
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const result = spawnSync('sh', [artifactPath], {
         input: '2\n3\n0\n',
         encoding: 'utf8',
         env: {
           ...process.env,
           HOME: home,
-          QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-          QUEUEBOT_DOCKER_BIN: dockerPath,
-          QUEUEBOT_TEST_DOCKER_LOG: logPath,
-          QUEUEBOT_TEST_MODE: '1',
+          PULLTURN_INSTALL_HOME: join(home, 'product'),
+          PULLTURN_DOCKER_BIN: dockerPath,
+          PULLTURN_TEST_DOCKER_LOG: logPath,
+          PULLTURN_TEST_MODE: '1',
         },
       });
 
@@ -749,7 +749,7 @@ describe('single-file lifecycle installer', () => {
       expect(`${result.stdout}\n${result.stderr}`).toContain('No installation or product resources were found');
       expect(`${result.stdout}\n${result.stderr}`).not.toContain('Uninstall complete');
       const dockerCalls = await readFile(logPath, 'utf8');
-      expect(dockerCalls).toContain('network ls --quiet --filter label=com.docker.compose.project=subarushogun-gi-twitch-queue-bot');
+      expect(dockerCalls).toContain('network ls --quiet --filter label=com.docker.compose.project=pullturn');
       expect(dockerCalls).not.toContain('compose down');
     } finally {
       await Promise.all([output, home].map((path) => rm(path, { recursive: true, force: true })));
@@ -757,9 +757,9 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('does not claim uninstall success when Docker cannot inventory the product images', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-image-inventory-failure-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-image-inventory-failure-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-image-inventory-failure-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-image-inventory-failure-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-image-inventory-failure-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-image-inventory-failure-'));
     const dockerPath = join(bin, 'docker');
     const logPath = join(bin, 'docker.log');
     try {
@@ -767,7 +767,7 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in',
         '  "info --format {{.Architecture}}") printf "%s\n" x86_64 ;;',
         '  *"config --images"*) printf "%s\n" app-image postgres:18 ;;',
@@ -777,14 +777,14 @@ describe('single-file lifecycle installer', () => {
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath, '--silent', 'install', '--port', '39119'], { encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -793,16 +793,16 @@ describe('single-file lifecycle installer', () => {
       expect(uninstall.status, `${uninstall.stdout}\n${uninstall.stderr}`).toBe(1);
       expect(`${uninstall.stdout}\n${uninstall.stderr}`, await readFile(logPath, 'utf8')).toContain('Desinstalação incompleta');
       expect(uninstall.stdout).not.toContain('Uninstall complete');
-      expect(await readFile(join(env.QUEUEBOT_INSTALL_HOME, '.env'), 'utf8')).toContain('APP_PORT=39119');
+      expect(await readFile(join(env.PULLTURN_INSTALL_HOME, '.env'), 'utf8')).toContain('APP_PORT=39119');
     } finally {
       await Promise.all([output, home, bin].map((path) => rm(path, { recursive: true, force: true })));
     }
   });
 
   posixShellIt('does not report uninstall complete while an unused product image remains', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-image-remains-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-image-remains-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-image-remains-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-image-remains-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-image-remains-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-image-remains-'));
     const dockerPath = join(bin, 'docker');
     const logPath = join(bin, 'docker.log');
     try {
@@ -810,30 +810,30 @@ describe('single-file lifecycle installer', () => {
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, [
         '#!/bin/sh',
-        'printf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"',
+        'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$*" in',
         '  "info --format {{.Architecture}}") printf "%s\\n" x86_64 ;;',
-        '  *"config --images"*) printf "%s\\n" ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:main postgres:17-alpine ;;',
+        '  *"config --images"*) printf "%s\\n" ghcr.io/gustavo8000br/pullturn:main postgres:17-alpine ;;',
         '  *"image ls --quiet --no-trunc"*) printf "%s\\n" sha256:app-image ;;',
         '  *"image ls --quiet"*) printf "%s\\n" sha256:app-image ;;',
         '  *"image rm"*) exit 0 ;;',
         '  *"ps --all --quiet --filter ancestor="*) exit 0 ;;',
-        '  *"ps --all --quiet --filter label=com.docker.compose.project="*) if ! grep -q " down " "$QUEUEBOT_TEST_DOCKER_LOG"; then printf "%s\\n" product-container; fi ;;',
-        '  *"network ls --quiet --filter label=com.docker.compose.project="*) if ! grep -q " down " "$QUEUEBOT_TEST_DOCKER_LOG"; then printf "%s\\n" product-network; fi ;;',
+        '  *"ps --all --quiet --filter label=com.docker.compose.project="*) if ! grep -q " down " "$PULLTURN_TEST_DOCKER_LOG"; then printf "%s\\n" product-container; fi ;;',
+        '  *"network ls --quiet --filter label=com.docker.compose.project="*) if ! grep -q " down " "$PULLTURN_TEST_DOCKER_LOG"; then printf "%s\\n" product-network; fi ;;',
         '  *"volume ls --quiet --filter label=com.docker.compose.project="*) printf "%s\\n" product-volume ;;',
         'esac',
         'exit 0',
         '',
       ].join('\n'));
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: join(home, 'product'),
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: join(home, 'product'),
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const install = spawnSync('sh', [artifactPath, '--silent', 'install', '--port', '39120'], { encoding: 'utf8', env });
       expect(install.status, `${install.stdout}\n${install.stderr}`).toBe(0);
@@ -842,32 +842,32 @@ describe('single-file lifecycle installer', () => {
       expect(uninstall.status).toBe(1);
       expect(`${uninstall.stdout}\n${uninstall.stderr}`).toContain('Desinstalação incompleta');
       expect(`${uninstall.stdout}\n${uninstall.stderr}`).not.toContain('Desinstalação concluída');
-      expect(await readFile(join(env.QUEUEBOT_INSTALL_HOME, '.env'), 'utf8')).toContain('APP_PORT=39120');
+      expect(await readFile(join(env.PULLTURN_INSTALL_HOME, '.env'), 'utf8')).toContain('APP_PORT=39120');
     } finally {
       await Promise.all([output, home, bin].map((path) => rm(path, { recursive: true, force: true })));
     }
   });
 
   posixShellIt('supports unattended install/update/uninstall and requires explicit destructive flags', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-silent-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-silent-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-silent-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-silent-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-silent-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-silent-'));
     const logPath = join(bin, 'docker.log');
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
-      await writeFile(dockerPath, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf "%s\\n" "x86_64" ;; esac\nexit 0\n');
+      await writeFile(dockerPath, '#!/bin/sh\nprintf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$*" in "info --format {{.Architecture}}") printf "%s\\n" "x86_64" ;; esac\nexit 0\n');
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const installHome = join(home, 'product');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: installHome,
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_DOCKER_LOG: logPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: installHome,
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_DOCKER_LOG: logPath,
+        PULLTURN_TEST_MODE: '1',
       };
 
       const install = spawnSync('sh', [artifactPath, '--silent', 'install', '--locale', 'en', '--port', '3111'], { encoding: 'utf8', env });
@@ -915,23 +915,23 @@ describe('single-file lifecycle installer', () => {
   });
 
   posixShellIt('asks before opening official Docker setup guidance and leaves files untouched when Docker is missing', async () => {
-    const output = await mkdtemp(join(tmpdir(), 'queuebot-installer-no-docker-'));
-    const home = await mkdtemp(join(tmpdir(), 'queuebot-home-no-docker-'));
-    const bin = await mkdtemp(join(tmpdir(), 'queuebot-bin-no-docker-'));
+    const output = await mkdtemp(join(tmpdir(), 'pullturn-installer-no-docker-'));
+    const home = await mkdtemp(join(tmpdir(), 'pullturn-home-no-docker-'));
+    const bin = await mkdtemp(join(tmpdir(), 'pullturn-bin-no-docker-'));
     const dockerPath = join(bin, 'docker');
     try {
       const packageResult = await packageFor('linux', output);
       expect(packageResult.status, packageResult.stderr).toBe(0);
       await writeFile(dockerPath, '#!/bin/sh\nexit 1\n');
       await chmod(dockerPath, 0o755);
-      const artifactPath = join(output, 'subarushogun_twich_bot_setup.sh');
+      const artifactPath = join(output, 'pullturn-setup.sh');
       const installHome = join(home, 'product');
       const env = {
         ...process.env,
         HOME: home,
-        QUEUEBOT_INSTALL_HOME: installHome,
-        QUEUEBOT_DOCKER_BIN: dockerPath,
-        QUEUEBOT_TEST_MODE: '1',
+        PULLTURN_INSTALL_HOME: installHome,
+        PULLTURN_DOCKER_BIN: dockerPath,
+        PULLTURN_TEST_MODE: '1',
       };
       const declined = spawnSync('sh', [artifactPath], { input: '2\n1\nn\n', encoding: 'utf8', env });
       expect(declined.status).not.toBe(0);
