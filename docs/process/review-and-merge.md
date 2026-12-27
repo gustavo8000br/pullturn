@@ -45,7 +45,7 @@ For a PR of rules, governance, workflows or permissions, the owner's sentence is
 1. the entry is in the PR head, with date, this PR number and scope;
 2. the sentence is identical to the one relayed to `@devops`;
 3. the PR body quotes the entry;
-4. every changed file is inside the scope.
+4. every changed file is inside the scope. Exempt from this item only, as the bookkeeping of the PR itself: `docs/human_decisions/done/relayed-authorizations.md`, `docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md`, `CHANGELOG*.md`, `docs/pt-BR/CHANGELOG*.md`, `docs/qa/gates/**`. In the two authorization files the exemption covers only the entry of this PR. No other file is exempt.
 
 No record that passes, no merge. An entry serves only its own PR; a file outside the scope needs a new sentence from the owner. Limit: the record makes the claim dated and auditable by the owner; it does not authenticate who typed it.
 

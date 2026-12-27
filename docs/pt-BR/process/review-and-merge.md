@@ -45,7 +45,7 @@ Em PR de regras, governança, workflows ou permissões, a frase do proprietário
 1. a entrada está no head do PR, com data, o número deste PR e o escopo;
 2. a frase é idêntica à repassada ao `@devops`;
 3. o corpo do PR cita a entrada;
-4. todo arquivo alterado está dentro do escopo.
+4. todo arquivo alterado está dentro do escopo. Isentos somente deste item, por serem a escrituração do próprio PR: `docs/human_decisions/done/relayed-authorizations.md`, `docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md`, `CHANGELOG*.md`, `docs/pt-BR/CHANGELOG*.md`, `docs/qa/gates/**`. Nos dois arquivos de autorização a isenção cobre só a entrada deste PR. Nenhum outro arquivo é isento.
 
 Sem registro que confira, não há merge. A entrada vale só para o próprio PR; arquivo fora do escopo exige nova frase do proprietário. Limite: o registro deixa a alegação datada e auditável pelo proprietário; não autentica quem a digitou.
 

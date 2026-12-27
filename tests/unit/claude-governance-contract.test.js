@@ -270,6 +270,30 @@ describe('project rules contract', () => {
     expect(read('docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md')).toContain('| Data | PR | Frase do proprietário (literal) | Escopo exato |');
   });
 
+  it('exempts only the bookkeeping files from the scope check', () => {
+    const exempt = [
+      'docs/human_decisions/done/relayed-authorizations.md', 'docs/decisoes_humanas/concluidas/autorizacoes-repassadas.md',
+      'CHANGELOG*.md', 'docs/pt-BR/CHANGELOG*.md', 'docs/qa/gates/**',
+    ];
+    const list = exempt.map((path) => `\`${path}\``).join(', ');
+    for (const file of ['.claude/agents/aiox-devops.md', 'docs/process/review-and-merge.md', 'docs/pt-BR/process/review-and-merge.md']) {
+      expect(read(file), file).toContain(list);
+    }
+    expect(read('.claude/agents/aiox-devops.md')).toContain('no other file is exempt');
+    expect(read('docs/process/review-and-merge.md')).toContain('No other file is exempt.');
+    expect(read('docs/pt-BR/process/review-and-merge.md')).toContain('Nenhum outro arquivo é isento.');
+  });
+
+  it('routes @po only to existing tasks and tells every new agent to use simple Bash', () => {
+    const rows = read('.claude/agents/aiox-po.md').match(/^\| `[^|]+\| `[\w-]+\.md` \|/gm) ?? [];
+    expect(rows.length).toBeGreaterThan(10);
+    for (const row of rows) {
+      const task = row.match(/`([\w-]+\.md)` \|$/)[1];
+      expect(existsSync(new URL(`.aiox-core/development/tasks/${task}`, root)), task).toBe(true);
+    }
+    expect(read('.claude/agents/aiox-squad-creator.md')).toContain('## Comandos de Bash');
+  });
+
   it('keeps the issue comment rule', () => {
     const agents = read('AGENTS.md');
     expect(agents).toContain('comentários só são publicados se forem necessários');

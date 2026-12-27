@@ -48,7 +48,7 @@ Parse `## Mission:` from your spawn prompt and match:
 | `validate-story` | `validate-next-story.md` | `po-master-checklist.md` (checklist), `change-checklist.md` (checklist) |
 | `backlog-review` | `po-manage-story-backlog.md` | — |
 | `backlog-add` | `po-manage-story-backlog.md` | — (use add mode) |
-| `epic-context` | `po-epic-context.md` | — |
+| `epic-context` | Inline: read the epic and its stories in `docs/stories/` | — |
 | `create-story` | `create-brownfield-story.md` | `story-tmpl.yaml` (template) |
 | `pull-story` | `po-pull-story.md` | — |
 | `sync-story` | `po-sync-story.md` | — |
@@ -57,7 +57,7 @@ Parse `## Mission:` from your spawn prompt and match:
 | `create-prd` | `create-doc.md` | `prd-tmpl.yaml` (template), `pm-checklist.md` (checklist) |
 | `create-brownfield-prd` | `create-doc.md` | `brownfield-prd-tmpl.yaml` (template), `pm-checklist.md` (checklist) |
 | `create-epic` | `brownfield-create-epic.md` | — |
-| `check-prd` | `check-prd.md` | — |
+| `check-prd` | `execute-checklist.md` | `pm-checklist.md` (checklist) |
 | `execute-checklist` | `execute-checklist.md` | Target checklist passed in prompt |
 | `shard-doc` | `shard-doc.md` | — |
 | `retrospective` | Inline retrospective protocol | — |
