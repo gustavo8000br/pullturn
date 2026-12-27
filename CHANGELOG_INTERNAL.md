@@ -2,6 +2,12 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## PullTurn product rename — 2026-12-24
+
+- **2026-12-24 — product/docs:** Rebranded the README, user/install guides, development container, and installer headers to PullTurn; aligned the npm package and lockfile names. Added the bilingual rename record and process index entry, updated both current-state files, and checked related active docs in en/pt-BR. Preserved legacy installer filenames, install/data paths, Compose project identity, GHCR image path, Twitch callback, and persisted storage keys for compatibility. GitHub repository rename remains a separate owner operation. UX review scope: static review of product naming and installation continuity, score 9.2/10; no browser, assistive-technology, or user research validation was performed.
+
+- **2026-12-26 — fix (UI brand):** The visual check found the old brand still displayed. Panel header/breadcrumb, brand mark, tab titles (without the "— Panel" suffix), the unused brand/footer catalog keys and the overlay title now read PullTurn in pt-BR/en/es. "Local queue" as a queue mode is unchanged.
+
 ## No more Bash confirmation prompts — 2026-12-26
 
 - **2026-12-26 — governance (owner):** Claude Code asks for confirmation, even in `bypassPermissions`, when it cannot parse a command. New `.claude/hooks/no-prompt-bash-guard.cjs`: `PreToolUse` denies the zsh constructs that reproduced the prompt, and `PermissionRequest` denies any remaining Bash prompt in bypass mode instead of asking. Simple-commands rule added to `AGENTS.md` and the agent definitions. Limits in `.claude/hooks/README.md`. Documentation checked: hooks README, `AGENTS.md`, both internal changelogs (en/pt-BR) updated; product docs: nothing to update, no product change.

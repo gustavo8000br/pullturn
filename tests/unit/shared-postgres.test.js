@@ -58,10 +58,10 @@ describe('shared PostgreSQL of a Vitest run', () => {
     expect(migrate).toHaveBeenCalledTimes(1);
     expect(first.database).toMatch(/^ops31_p0_[0-9a-f]{8}$/);
     expect(second.database).not.toBe(first.database);
-    expect(second.containerName).toBe('queuebot-shared-run');
-    expect(second.connectionString).toBe(`postgresql://queuebot:isolated-test-password@127.0.0.1:49999/${second.database}?schema=public`);
+    expect(second.containerName).toBe('pullturn-shared-run');
+    expect(second.connectionString).toBe(`postgresql://pullturn:isolated-test-password@127.0.0.1:49999/${second.database}?schema=public`);
     expect(docker.state.statements).toContain(`CREATE DATABASE ${second.database} TEMPLATE ${SHARED_POSTGRES_TEMPLATE}`);
-    expect(docker.state.calls.find((args) => args[0] === 'run')).toContain('queuebot.test=disposable');
+    expect(docker.state.calls.find((args) => args[0] === 'run')).toContain('pullturn.test=disposable');
   });
 
   it('creates an empty database for a file that applies the migrations itself', async () => {
@@ -75,10 +75,10 @@ describe('shared PostgreSQL of a Vitest run', () => {
   });
 
   it('waits while another file builds the template, without migrating twice', async () => {
-    const docker = fakeDocker({ containerExists: true, databases: ['queuebot_template_build'] });
+    const docker = fakeDocker({ containerExists: true, databases: ['pullturn_template_build'] });
     const migrate = vi.fn(() => ok());
     const sleep = vi.fn(async () => {
-      docker.state.databases.delete('queuebot_template_build');
+      docker.state.databases.delete('pullturn_template_build');
       docker.state.databases.add(SHARED_POSTGRES_TEMPLATE);
     });
 
@@ -126,7 +126,7 @@ describe('shared PostgreSQL global setup', () => {
 
     await teardown();
 
-    expect(docker.state.calls).toContainEqual(['rm', '--force', `queuebot-shared-${runId}`]);
+    expect(docker.state.calls).toContainEqual(['rm', '--force', `pullturn-shared-${runId}`]);
     expect(docker.state.containerExists).toBe(false);
   });
 

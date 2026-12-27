@@ -2,6 +2,12 @@
 
 [English](../../CHANGELOG_INTERNAL.md)
 
+## Renomeação da marca para PullTurn — 2026-12-24
+
+- **2026-12-24 — produto/documentação:** A marca do README, manuais/guias de instalação, contêiner de desenvolvimento e cabeçalhos dos instaladores passou a PullTurn; nome do pacote npm e lockfile alinhados. O registro bilíngue da renomeação e sua entrada no índice de processo foram incluídos; os dois arquivos de estado atual foram atualizados e os documentos ativos relacionados foram conferidos em en/pt-BR. Nomes legados dos instaladores, caminhos de instalação/dados, identidade do projeto Compose, caminho da imagem GHCR, callback Twitch e chaves persistidas foram preservados por compatibilidade. A renomeação do repositório GitHub continua sendo uma operação separada do proprietário. Escopo da revisão UX: revisão estática do nome do produto e continuidade da instalação, nota 9,2/10; não houve validação em navegador, tecnologia assistiva ou pesquisa com pessoas.
+
+- **2026-12-26 — correção (marca na interface):** O teste visual achou a marca antiga ainda exibida. Cabeçalho/breadcrumb do painel, símbolo da marca, títulos das abas (sem o sufixo "— Painel"), as chaves de catálogo de marca/rodapé ainda sem uso e o título do overlay agora mostram PullTurn em pt-BR/en/es. "Fila local" como modo de fila não muda.
+
 ## Fim das confirmações de Bash — 2026-12-26
 
 - **2026-12-26 — governança (proprietário):** o Claude Code pede confirmação, mesmo em `bypassPermissions`, quando não consegue analisar um comando. Novo `.claude/hooks/no-prompt-bash-guard.cjs`: o `PreToolUse` nega as construções do zsh que reproduziram o aviso, e o `PermissionRequest` nega em bypass qualquer confirmação de Bash restante em vez de perguntar. Regra de comandos simples no `AGENTS.md` e nas definições dos agentes. Limites em `.claude/hooks/README.md`. Documentação conferida: README dos hooks, `AGENTS.md` e os dois changelogs internos (en/pt-BR) atualizados; docs do produto: nada a atualizar, sem mudança de produto.

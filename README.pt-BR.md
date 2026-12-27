@@ -1,6 +1,6 @@
-# Bot de filas da Twitch para Genshin Impact
+# PullTurn — Bot de filas da Twitch para Genshin Impact
 
-[![CI](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/actions/workflows/ci.yml)
+[![CI](https://github.com/gustavo8000br/pullturn/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/gustavo8000br/pullturn/actions/workflows/ci.yml)
 [![Status: beta](https://img.shields.io/badge/status-beta-8a2be2)](VERSION)
 [![JavaScript ESM](https://img.shields.io/badge/JavaScript-ESM-f7df1e?logo=javascript&logoColor=222)](package.json)
 [![Docker Compose v2](https://img.shields.io/badge/Docker-Compose_v2-2496ed?logo=docker&logoColor=white)](compose.yaml)
@@ -15,8 +15,8 @@ Um **chatbot da Twitch com painel local para o streamer** organizar filas de Gen
 ## Início rápido
 
 1. Instale/inicie Docker Engine ou Docker Desktop com Compose v2; se necessário, o instalador oferece instruções oficiais do fornecedor.
-2. Baixe e execute o instalador para seu sistema em [GitHub Releases](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases) (as builds atuais são marcadas como pre-release). O app do usuário usa imagem pré-compilada; não exige Node.js, npm, clone do código nem build local. Consulte a [disponibilidade do instalador](docs/pt-BR/INSTALADORES.md).
-3. Escolha **Instalar / Iniciar**, confie no certificado local e abra a URL do painel mostrada pelo instalador, conforme [Instalação](docs/pt-BR/INSTALACAO.md).
+2. Baixe e execute o instalador para seu sistema em [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases) (as builds atuais são marcadas como pre-release). O app do usuário usa imagem pré-compilada; não exige Node.js, npm, clone do código nem build local. Consulte a [disponibilidade do instalador](docs/pt-BR/INSTALADORES.md).
+3. Escolha **Iniciar / Instalar**, confie no certificado local e abra a URL do painel mostrada pelo instalador, conforme [Instalação](docs/pt-BR/INSTALACAO.md).
 4. Conecte seu aplicativo Twitch em **Conexão do canal**. O [manual do usuário](docs/MANUAL_DE_USUARIO-pt_BR.md) explica filas, comandos, widgets OBS, recuperação, atualização e desinstalação.
 
 Desenvolvedores: consulte [Desenvolvimento](docs/pt-BR/DESENVOLVIMENTO.md): execute `npm ci` uma vez e depois `npm run dev` para HTTPS com hot reload e banco de desenvolvimento isolado.

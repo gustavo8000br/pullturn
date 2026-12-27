@@ -1,4 +1,4 @@
-const ACCEPTANCE_PROJECT_PATTERN = /^queuebot-accept-[0-9]+-[a-f0-9]{8}$/;
+const ACCEPTANCE_PROJECT_PATTERN = /^pullturn-accept-[0-9]+-[a-f0-9]{8}$/;
 
 function runDockerOrThrow(runDocker, args) {
   const result = runDocker(args);

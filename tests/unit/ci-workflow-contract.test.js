@@ -76,8 +76,8 @@ describe('GitHub Actions application CI contract', () => {
     expect(packageInstaller).toContain('--image-tag "${{ steps.installer-version.outputs.version }}"');
     expect(packageInstaller).toContain('--product-version "${{ steps.installer-version.outputs.version }}"');
     const nativeSmoke = installerSteps.find((step) => step.name === 'Launch the installer directly with isolated fake Docker');
-    expect(nativeSmoke.env.QUEUEBOT_EXPECTED_IMAGE_TAG).toBe('${{ steps.installer-version.outputs.version }}');
-    expect(nativeSmoke.env.QUEUEBOT_EXPECTED_PRODUCT_VERSION).toBe('${{ steps.installer-version.outputs.version }}');
+    expect(nativeSmoke.env.PULLTURN_EXPECTED_IMAGE_TAG).toBe('${{ steps.installer-version.outputs.version }}');
+    expect(nativeSmoke.env.PULLTURN_EXPECTED_PRODUCT_VERSION).toBe('${{ steps.installer-version.outputs.version }}');
     expect(installerSteps.some((step) => step.name === 'Upload Windows installer for owner QA')).toBe(false);
     expect(qualityWorkflow).toContain('Native ${{ matrix.platform }} installer smoke');
     const betaInstaller = parseWorkflow(mainWorkflow).jobs['beta-windows-installer'];
@@ -85,7 +85,7 @@ describe('GitHub Actions application CI contract', () => {
     expect(upload).toBeDefined();
     expect(upload.uses).toBe('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9');
     expect(upload.with.name).toBe('beta-windows-installer-${{ needs.publish-image.outputs.source_sha }}');
-    expect(upload.with.path).toBe('${{ runner.temp }}/queuebot-beta-installer/subarushogun_twich_bot_setup.bat');
+    expect(upload.with.path).toBe('${{ runner.temp }}/pullturn-beta-installer/pullturn-setup.bat');
     expect(upload.with['if-no-files-found']).toBe('error');
     expect(upload.with['retention-days']).toBe(14);
     expect(betaInstaller.steps.indexOf(upload)).toBeGreaterThan(betaInstaller.steps.findIndex((step) => step.name === 'Launch beta installer directly with isolated fake Docker'));
@@ -119,7 +119,7 @@ describe('GitHub Actions application CI contract', () => {
     const betaSteps = betaInstaller.steps;
     expect(betaSteps.find((step) => step.name === 'Package installer pinned to verified beta image digest').run).toContain('--image-tag "$env:BETA_IMAGE_REF"');
     expect(betaSteps.find((step) => step.name === 'Package installer pinned to verified beta image digest').run).toContain('--product-version "$env:BETA_PRODUCT_VERSION"');
-    expect(betaSteps.find((step) => step.name === 'Launch beta installer directly with isolated fake Docker').env.QUEUEBOT_EXPECTED_IMAGE_TAG).toBe('${{ needs.publish-image.outputs.image_ref }}');
+    expect(betaSteps.find((step) => step.name === 'Launch beta installer directly with isolated fake Docker').env.PULLTURN_EXPECTED_IMAGE_TAG).toBe('${{ needs.publish-image.outputs.image_ref }}');
     const betaUpload = betaSteps.find((step) => step.name === 'Upload beta installer for owner QA');
     expect(betaUpload.with.name).toBe('beta-windows-installer-${{ needs.publish-image.outputs.source_sha }}');
     expect(betaUpload.with['retention-days']).toBe(14);

@@ -4,7 +4,7 @@ import { buildDevRuntimeConfig, panelAddressLine, rewriteNextBannerLine } from '
 
 describe('combined local development runtime config', () => {
   it('starts the API and Next on separate ports with local-only API binding and a same-origin proxy', () => {
-    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot' }, '/repo');
+    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn' }, '/repo');
     expect(config.api.args).toEqual(['--watch', 'apps/api/src/server.mjs']);
     expect(config.api.env.APP_HOST).toBe('127.0.0.1');
     expect(config.api.env.PUBLIC_BASE_URL).toBe('https://localhost:3000');
@@ -23,14 +23,14 @@ describe('combined local development runtime config', () => {
   });
 
   it('sets no API_ONLY flag: the API serves no browser file at all (FT-43, AC-43-1)', () => {
-    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot' }, '/repo');
+    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn' }, '/repo');
     expect(Object.keys(config.api.env)).not.toContain('API_ONLY');
     expect(Object.keys(config.frontend.env)).not.toContain('API_ONLY');
   });
 
   it('allows explicit local ports, certificate paths, and an API origin', () => {
     const config = buildDevRuntimeConfig({
-      DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot', APP_PORT: '3109', NEXT_DEV_PORT: '3101',
+      DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn', APP_PORT: '3109', NEXT_DEV_PORT: '3101',
       TLS_KEY_FILE: '/tmp/api.key', TLS_CERT_FILE: '/tmp/api.crt', FASTIFY_DEV_ORIGIN: 'https://localhost:3109',
     }, '/repo');
     expect(config.api.env.APP_PORT).toBe('3109');
@@ -43,7 +43,7 @@ describe('combined local development runtime config', () => {
 
   it('uses the isolated development database URL by default', () => {
     const config = buildDevRuntimeConfig({}, '/repo');
-    expect(config.api.env.DATABASE_URL).toBe('postgresql://queuebot:dev-only@127.0.0.1:55432/queuebot?schema=public');
+    expect(config.api.env.DATABASE_URL).toBe('postgresql://pullturn:dev-only@127.0.0.1:55432/pullturn?schema=public');
     expect(config.api.env.PRODUCT_LOCALE_PROJECTION_FILE).toBe(resolve('/repo', '.local', 'dev', 'product-locale.state'));
   });
 
@@ -53,13 +53,13 @@ describe('combined local development runtime config', () => {
   });
 
   it('allows an explicit external development database URL', () => {
-    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot' }, '/repo');
-    expect(config.api.env.DATABASE_URL).toBe('postgresql://dev:dev@127.0.0.1:5432/queuebot');
+    const config = buildDevRuntimeConfig({ DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn' }, '/repo');
+    expect(config.api.env.DATABASE_URL).toBe('postgresql://dev:dev@127.0.0.1:5432/pullturn');
   });
 
   it('allows only the exact Codespaces forwarded panel origin in the local API session configuration', () => {
     const config = buildDevRuntimeConfig({
-      DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot',
+      DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn',
       CODESPACE_NAME: 'example',
       GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: 'app.github.dev',
     }, '/repo');
@@ -75,7 +75,7 @@ describe('combined local development runtime config', () => {
   });
 
   describe('panel address in the Next banner (LA-16 / FT-66)', () => {
-    const base = { DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/queuebot' };
+    const base = { DATABASE_URL: 'postgresql://dev:dev@127.0.0.1:5432/pullturn' };
 
     it('keeps the deterministic 127.0.0.1 bind and shows https://localhost:<port> in the Local and Network lines', () => {
       const config = buildDevRuntimeConfig({ ...base, NEXT_DEV_PORT: '3101' }, '/repo');

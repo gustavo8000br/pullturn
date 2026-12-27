@@ -165,12 +165,12 @@ describe('foundation operator documentation contract', () => {
   it('documents Linux and macOS executable permissions before first start in both languages', async () => {
     const [english, portuguese] = await Promise.all([read('docs/INSTALLATION.md'), read('docs/pt-BR/INSTALACAO.md')]);
     for (const document of [english, portuguese]) {
-      expect(document).toContain('sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"');
-      expect(document).toContain('chmod +x subarushogun_twich_bot_setup.sh');
+      expect(document).toContain('sh "$HOME/Downloads/pullturn-setup.sh"');
+      expect(document).toContain('chmod +x pullturn-setup.sh');
       expect(document).toMatch(/### macOS/);
-      expect(document).toContain('./subarushogun_twich_bot_setup.sh');
-      expect(document).toContain('subarushogun_twich_bot_setup.command');
-      expect(document).toContain('subarushogun_twich_bot_setup.bat');
+      expect(document).toContain('./pullturn-setup.sh');
+      expect(document).toContain('pullturn-setup.command');
+      expect(document).toContain('pullturn-setup.bat');
       expect(document).toContain('Docker Desktop');
       expect(document).toContain('security add-trusted-cert');
     }
@@ -178,10 +178,10 @@ describe('foundation operator documentation contract', () => {
 
   it('documents the single-file lifecycle menu and safe data choices in both languages', async () => {
     const [english, portuguese] = await Promise.all([read('docs/USER_GUIDE-en_US.md'), read('docs/MANUAL_DE_USUARIO-pt_BR.md')]);
-    for (const term of ['subarushogun_twich_bot_setup.bat', 'subarushogun_twich_bot_setup.command', 'subarushogun_twich_bot_setup.sh', 'Update', 'Uninstall', 'asks whether to keep or erase', 'shared host dependencies remain installed']) {
+    for (const term of ['pullturn-setup.bat', 'pullturn-setup.command', 'pullturn-setup.sh', 'Update', 'Uninstall', 'asks whether to keep or erase', 'shared host dependencies remain installed']) {
       expect(english.toLowerCase()).toContain(term.toLowerCase());
     }
-    for (const term of ['subarushogun_twich_bot_setup.bat', 'subarushogun_twich_bot_setup.command', 'subarushogun_twich_bot_setup.sh', 'atualizar', 'desinstalar', 'manter ou apagar', 'continuam instaladas']) {
+    for (const term of ['pullturn-setup.bat', 'pullturn-setup.command', 'pullturn-setup.sh', 'atualizar', 'desinstalar', 'manter ou apagar', 'continuam instaladas']) {
       expect(portuguese.toLowerCase()).toContain(term.toLowerCase());
     }
   });
@@ -195,12 +195,12 @@ describe('foundation operator documentation contract', () => {
     expect(portugueseReadme).toContain('docs/pt-BR/INSTALADORES.md');
     expect(englishInstallers).toContain('[Português brasileiro](pt-BR/INSTALADORES.md)');
     expect(portugueseInstallers).toContain('[English](../INSTALLERS.md)');
-    for (const name of ['subarushogun_twich_bot_setup.bat', 'subarushogun_twich_bot_setup.command', 'subarushogun_twich_bot_setup.sh']) {
+    for (const name of ['pullturn-setup.bat', 'pullturn-setup.command', 'pullturn-setup.sh']) {
       expect(englishInstallers).toContain(name);
       expect(portugueseInstallers).toContain(name);
     }
-    for (const term of ['Install / Start', 'Update', 'Uninstall']) expect(englishInstallers).toContain(term);
-    for (const term of ['Instalar / Iniciar', 'Atualizar', 'Desinstalar']) expect(portugueseInstallers).toContain(term);
+    for (const term of ['Start / Install', 'Update', 'Uninstall']) expect(englishInstallers).toContain(term);
+    for (const term of ['Iniciar / Instalar', 'Atualizar', 'Desinstalar']) expect(portugueseInstallers).toContain(term);
     expect(englishInstallers).toContain('image matching its release identity');
     expect(portugueseInstallers).toContain('imagem GHCR pré-compilada correspondente à release');
     expect(englishVersions).toContain('Each attached installer embeds the full release identity and the verified GHCR manifest digest');
@@ -218,8 +218,8 @@ describe('foundation operator documentation contract', () => {
       expect(guide).toContain('docs/pt-BR/CHANGELOG-<stage>.md');
     }
     for (const document of [englishReadme, portugueseReadme, englishInstallers, portugueseInstallers]) {
-      expect(document).not.toContain('subarushogun_twich_bot_installer');
-      expect(document).not.toContain('queue-bot-installer-');
+      expect(document).not.toContain('pullturn_installer');
+      expect(document).not.toContain('subarushogun_twich_bot');
     }
     for (const document of [englishReadme, portugueseReadme, englishInstallers, portugueseInstallers]) {
       expect(document.toLowerCase()).not.toContain('latest successful ci run');
@@ -253,14 +253,14 @@ describe('foundation operator documentation contract', () => {
     expect(portuguese.toLowerCase()).toContain('github releases');
     expect(portuguese.toLowerCase()).toContain('baixe e execute o instalador');
     expect(portuguese.toLowerCase()).toContain('guia de download do instalador');
-    expect(englishGuide).toContain('subarushogun_twich_bot_setup.sh');
-    expect(portugueseGuide).toContain('subarushogun_twich_bot_setup.sh');
+    expect(englishGuide).toContain('pullturn-setup.sh');
+    expect(portugueseGuide).toContain('pullturn-setup.sh');
     expect(englishGuide).toContain('GitHub Releases');
     expect(portugueseGuide).toContain('GitHub Releases');
-    expect(englishGuide).toContain('sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"');
-    expect(portugueseGuide).toContain('sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"');
+    expect(englishGuide).toContain('sh "$HOME/Downloads/pullturn-setup.sh"');
+    expect(portugueseGuide).toContain('sh "$HOME/Downloads/pullturn-setup.sh"');
     for (const guide of [englishInstallerGuide, portugueseInstallerGuide]) {
-      expect(guide).toContain('subarushogun_twich_bot_setup.sh');
+      expect(guide).toContain('pullturn-setup.sh');
       expect(guide.toLowerCase()).toMatch(/releases do github|github releases/);
     }
   });
@@ -272,11 +272,11 @@ describe('foundation operator documentation contract', () => {
       read('docs/MANUAL_DE_USUARIO-pt_BR.md'),
     ]);
     for (const document of documents) {
-      expect(document).toContain('subarushogun_twich_bot_setup.bat');
-      expect(document).toContain('subarushogun_twich_bot_setup.command');
-      expect(document).toContain('subarushogun_twich_bot_setup.sh');
-      expect(document).not.toContain('subarushogun_twich_bot_update');
-      expect(document).not.toContain('subarushogun_twich_bot_uninstall');
+      expect(document).toContain('pullturn-setup.bat');
+      expect(document).toContain('pullturn-setup.command');
+      expect(document).toContain('pullturn-setup.sh');
+      expect(document).not.toContain('pullturn_update');
+      expect(document).not.toContain('pullturn_uninstall');
     }
   });
 

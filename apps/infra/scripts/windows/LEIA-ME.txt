@@ -1,8 +1,8 @@
-﻿SubaruShogun - pacote de validacao no Windows 10
+﻿PullTurn Twitch Queue Bot - pacote de validacao no Windows 10
 
 1. Abra o Docker Desktop.
-2. Baixe o subarushogun_twich_bot_setup.bat da release v0.4.0-916b385-beta (https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases/tag/v0.4.0-916b385-beta); ele ja inclui a correcao de caminhos com acento/apostrofo.
-3. Clique direito em Validar-SubaruShogun.ps1 > Executar com PowerShell
-   (ou: powershell -ExecutionPolicy Bypass -File .\Validar-SubaruShogun.ps1 -InstaladorPath "%USERPROFILE%\Downloads\subarushogun_twich_bot_setup.bat")
+2. Baixe o pullturn-setup.bat da release v0.4.0-916b385-beta (https://github.com/gustavo8000br/pullturn/releases/tag/v0.4.0-916b385-beta); ele ja inclui a correcao de caminhos com acento/apostrofo.
+3. Clique direito em Validar-PullTurn.ps1 > Executar com PowerShell
+   (ou: powershell -ExecutionPolicy Bypass -File .\Validar-PullTurn.ps1 -InstaladorPath "%USERPROFILE%\Downloads\pullturn-setup.bat")
 4. Siga LEIA-ME-ROTEIRO.txt (passos com os mesmos IDs).
-5. Devolva ao Orion o .zip de Documentos\SubaruShogunTeste. NAO inclua segredos.
+5. Devolva ao Orion o .zip de Documentos\PullTurnTeste. NAO inclua segredos.

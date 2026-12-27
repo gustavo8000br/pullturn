@@ -13,10 +13,10 @@ import { openAcrossNetworkChanges } from '../helpers/open-across-network-changes
 
 // E2 (flow-and-chat-review.md), Layer C: /widgets create capability -> open the overlay URL -> revoke in the panel UI ->
 // the overlay stops rendering within the poll window. Real Next + Fastify + PostgreSQL in a throwaway Compose project
-// (queuebot-accept-<pid>-<hex>, so the existing cleanup guard applies) and real Chromium. NOT OBS/CEF (E8), not Twitch.
+// (pullturn-accept-<pid>-<hex>, so the existing cleanup guard applies) and real Chromium. NOT OBS/CEF (E8), not Twitch.
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const runId = `${process.pid}-${randomUUID().slice(0, 8)}`;
-const projectName = `queuebot-accept-${runId}`;
+const projectName = `pullturn-accept-${runId}`;
 const imageTag = `ops15-e2-${runId}`;
 const composeFile = `${root}/compose.yaml`;
 const buildComposeFile = `${root}/compose.build.yaml`;
@@ -88,7 +88,7 @@ describe('E2 widgets capability create -> overlay -> revoke (isolated Compose, r
         runDocker: (args) => spawnSync('docker', args, { cwd: root, encoding: 'utf8', timeout: 60_000 }),
       });
     }
-    spawnSync('docker', ['image', 'rm', `ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:${imageTag}`], { cwd: root, encoding: 'utf8', timeout: 60_000 });
+    spawnSync('docker', ['image', 'rm', `ghcr.io/gustavo8000br/pullturn:${imageTag}`], { cwd: root, encoding: 'utf8', timeout: 60_000 });
     for (const directory of [localCertDirectory, communityCatalogDirectory]) if (directory) rmSync(directory, { recursive: true, force: true });
   });
 

@@ -15,8 +15,8 @@ import {
 } from '../helpers/isolated-postgres-image.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const containerName = `queuebot-overlay-${process.pid}-${randomUUID().slice(0, 8)}`;
-const volumeName = `queuebot-overlay-data-${process.pid}-${randomUUID().slice(0, 8)}`;
+const containerName = `pullturn-overlay-${process.pid}-${randomUUID().slice(0, 8)}`;
+const volumeName = `pullturn-overlay-data-${process.pid}-${randomUUID().slice(0, 8)}`;
 let prisma;
 let repository;
 let connectionString;
@@ -31,7 +31,7 @@ function docker(args) {
 async function waitForPostgres() {
   for (let attempt = 0; attempt < 60; attempt += 1) {
     const probe = spawnSync('docker', [
-      'exec', containerName, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'queuebot', '-d', 'queuebot', '-Atqc', 'SELECT 1',
+      'exec', containerName, 'psql', '-X', '-v', 'ON_ERROR_STOP=1', '-U', 'pullturn', '-d', 'pullturn', '-Atqc', 'SELECT 1',
     ], {
       cwd: root, encoding: 'utf8', timeout: 3000,
     });
@@ -57,12 +57,12 @@ describe('PostgreSQL OBS widget persistence contract', () => {
   beforeAll(async () => {
     ensurePostgresImage();
     docker(['run', '--detach', '--rm', '--pull', 'never', '--label', ISOLATED_POSTGRES_LABEL, '--name', containerName,
-      '--env', 'POSTGRES_USER=queuebot', '--env', 'POSTGRES_PASSWORD=isolated-test-password', '--env', 'POSTGRES_DB=queuebot',
+      '--env', 'POSTGRES_USER=pullturn', '--env', 'POSTGRES_PASSWORD=isolated-test-password', '--env', 'POSTGRES_DB=pullturn',
       '--publish', '127.0.0.1::5432', '--volume', `${volumeName}:/var/lib/postgresql`,
       ISOLATED_POSTGRES_IMAGE]);
     publishedPort = Number(docker(['port', containerName, '5432/tcp']).split(':').at(-1));
     expect(Number.isInteger(publishedPort)).toBe(true);
-    connectionString = `postgresql://queuebot:isolated-test-password@127.0.0.1:${publishedPort}/queuebot?schema=public`;
+    connectionString = `postgresql://pullturn:isolated-test-password@127.0.0.1:${publishedPort}/pullturn?schema=public`;
     await waitForPostgres();
     const migration = spawnSync(process.execPath, ['node_modules/prisma/build/index.js', 'migrate', 'deploy'], {
       cwd: root, encoding: 'utf8', timeout: 60_000,
@@ -231,7 +231,7 @@ describe('PostgreSQL OBS widget persistence contract', () => {
     publishedPort = Number(docker(['port', containerName, '5432/tcp']).split(':').at(-1));
     expect(Number.isInteger(publishedPort)).toBe(true);
     await waitForPostgres();
-    connectionString = `postgresql://queuebot:isolated-test-password@127.0.0.1:${publishedPort}/queuebot?schema=public`;
+    connectionString = `postgresql://pullturn:isolated-test-password@127.0.0.1:${publishedPort}/pullturn?schema=public`;
     prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) });
     repository = createOverlayWidgetRepository(prisma);
     await expect(repository.getById(widget.id)).resolves.toMatchObject({

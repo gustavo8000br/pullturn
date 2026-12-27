@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { cleanupIsolatedComposeProject } from '../helpers/isolated-compose-cleanup.mjs';
 
-const projectName = 'queuebot-accept-12345-1234abcd';
+const projectName = 'pullturn-accept-12345-1234abcd';
 const composeFile = '/tmp/compose.yaml';
 
 function makeDocker() {
@@ -33,7 +33,7 @@ describe('isolated Compose test cleanup', () => {
     const runDocker = makeDocker();
     runDocker.mockImplementation((args) => {
       if (args[0] === 'compose' && args.includes('config')) {
-        return { status: 0, stdout: JSON.stringify({ volumes: { postgres_data: { name: 'subarushogun-gi-twitch-queue-bot_postgres_data' } } }) };
+        return { status: 0, stdout: JSON.stringify({ volumes: { postgres_data: { name: 'pullturn_postgres_data' } } }) };
       }
       return { status: 0, stdout: '' };
     });
@@ -46,7 +46,7 @@ describe('isolated Compose test cleanup', () => {
   it('refuses cleanup when the project name is not an isolated acceptance project', () => {
     const runDocker = makeDocker();
 
-    expect(() => cleanupIsolatedComposeProject({ projectName: 'subarushogun-gi-twitch-queue-bot', composeFile, runDocker }))
+    expect(() => cleanupIsolatedComposeProject({ projectName: 'pullturn', composeFile, runDocker }))
       .toThrow(/isolated acceptance project/i);
     expect(runDocker).not.toHaveBeenCalled();
   });

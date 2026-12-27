@@ -6,12 +6,12 @@ set -eu
 COMPOSE_B64='__COMPOSE_B64__'
 RELEASE_IMAGE_TAG='__IMAGE_TAG__'
 INSTALLER_VERSION='__PRODUCT_VERSION__'
-APP_NAME='subarushogun-gi-twitch-bot'
-PROJECT_NAME='subarushogun-gi-twitch-queue-bot'
-IMAGE='ghcr.io/gustavo8000br/subarushogun_gi_twich_bot'
-DOCKER_BIN=${QUEUEBOT_DOCKER_BIN:-docker}
-INSTALL_HOME=${QUEUEBOT_INSTALL_HOME:-}
-TEST_MODE=${QUEUEBOT_TEST_MODE:-0}
+APP_NAME='pullturn'
+PROJECT_NAME='pullturn'
+IMAGE='ghcr.io/gustavo8000br/pullturn'
+DOCKER_BIN=${PULLTURN_DOCKER_BIN:-docker}
+INSTALL_HOME=${PULLTURN_INSTALL_HOME:-}
+TEST_MODE=${PULLTURN_TEST_MODE:-0}
 NON_INTERACTIVE=0
 CLI_ACTION=''
 CLI_PORT=''
@@ -23,7 +23,7 @@ SAVED_PORT=''
 
 if [ -z "$INSTALL_HOME" ]; then
   if [ "$(uname -s)" = Darwin ]; then
-    INSTALL_HOME="$HOME/Library/Application Support/SubaruShogun/$APP_NAME"
+    INSTALL_HOME="$HOME/Library/Application Support/PullTurn/$APP_NAME"
   else
     INSTALL_HOME="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
   fi
@@ -41,9 +41,9 @@ LOCALE=$CURRENT_LOCALE
 
 msg() {
   case "$LOCALE:$1" in
-    pt-BR:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Instalador' ;;
-    en:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Installer' ;;
-    es:header) printf '%s\n' 'SubaruShogun Twitch Queue Bot — Instalador' ;;
+    pt-BR:header) printf '%s\n' 'PullTurn — Instalador Twitch Queue Bot' ;;
+    en:header) printf '%s\n' 'PullTurn — Twitch Queue Bot Installer' ;;
+    es:header) printf '%s\n' 'PullTurn — Instalador Twitch Queue Bot' ;;
     pt-BR:installer_version) printf 'Versão do instalador: %s\n' "$INSTALLER_VERSION" ;;
     en:installer_version) printf 'Installer version: %s\n' "$INSTALLER_VERSION" ;;
     es:installer_version) printf 'Versión del instalador: %s\n' "$INSTALLER_VERSION" ;;
@@ -53,9 +53,9 @@ msg() {
     pt-BR:state_not_installed) printf '%s\n' 'Nenhuma instalação local detectada.' ;;
     en:state_not_installed) printf '%s\n' 'No local installation detected.' ;;
     es:state_not_installed) printf '%s\n' 'No se detectó una instalación local.' ;;
-    pt-BR:menu) printf '%s\n' '1) Instalar / Iniciar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair' ;;
-    en:menu) printf '%s\n' '1) Install / Start   2) Update   3) Uninstall   4) Stop   0) Exit' ;;
-    es:menu) printf '%s\n' '1) Instalar / Iniciar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir' ;;
+    pt-BR:menu) printf '%s\n' '1) Iniciar / Instalar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair' ;;
+    en:menu) printf '%s\n' '1) Start / Install   2) Update   3) Uninstall   4) Stop   0) Exit' ;;
+    es:menu) printf '%s\n' '1) Iniciar / Instalar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir' ;;
     pt-BR:choice) printf 'Escolha uma opção: ' ;;
     en:choice) printf 'Choose an option: ' ;;
     es:choice) printf 'Elige una opción: ' ;;
@@ -180,12 +180,12 @@ msg() {
     pt-BR:stop_progress) printf '%s\n' 'Parando o bot e o banco de dados. Pode levar cerca de um minuto...' ;;
     en:stop_progress) printf '%s\n' 'Stopping the bot and the database. This can take about a minute...' ;;
     es:stop_progress) printf '%s\n' 'Deteniendo el bot y la base de datos. Puede tardar cerca de un minuto...' ;;
-    pt-BR:stop_done) printf '%s\n' 'Bot parado. Seus dados continuam salvos.' 'Ele continua parado mesmo depois de reiniciar o computador.' 'Para voltar, escolha 1) Instalar / Iniciar.' ;;
-    en:stop_done) printf '%s\n' 'Bot stopped. Your data is still saved.' 'It stays stopped even after you restart the computer.' 'To turn it back on, choose 1) Install / Start.' ;;
-    es:stop_done) printf '%s\n' 'Bot detenido. Tus datos siguen guardados.' 'Seguirá detenido incluso después de reiniciar el equipo.' 'Para volver, elige 1) Instalar / Iniciar.' ;;
-    pt-BR:stop_not_running) printf '%s\n' 'O bot não está ligado neste computador. Nada mudou.' 'Para ligar, escolha 1) Instalar / Iniciar.' ;;
-    en:stop_not_running) printf '%s\n' 'The bot is not running on this computer. Nothing changed.' 'To turn it on, choose 1) Install / Start.' ;;
-    es:stop_not_running) printf '%s\n' 'El bot no está encendido en este equipo. Nada cambió.' 'Para encenderlo, elige 1) Instalar / Iniciar.' ;;
+    pt-BR:stop_done) printf '%s\n' 'Bot parado. Seus dados continuam salvos.' 'Ele continua parado mesmo depois de reiniciar o computador.' 'Para voltar, escolha 1) Iniciar / Instalar.' ;;
+    en:stop_done) printf '%s\n' 'Bot stopped. Your data is still saved.' 'It stays stopped even after you restart the computer.' 'To turn it back on, choose 1) Start / Install.' ;;
+    es:stop_done) printf '%s\n' 'Bot detenido. Tus datos siguen guardados.' 'Seguirá detenido incluso después de reiniciar el equipo.' 'Para volver, elige 1) Iniciar / Instalar.' ;;
+    pt-BR:stop_not_running) printf '%s\n' 'O bot não está ligado neste computador. Nada mudou.' 'Para ligar, escolha 1) Iniciar / Instalar.' ;;
+    en:stop_not_running) printf '%s\n' 'The bot is not running on this computer. Nothing changed.' 'To turn it on, choose 1) Start / Install.' ;;
+    es:stop_not_running) printf '%s\n' 'El bot no está encendido en este equipo. Nada cambió.' 'Para encenderlo, elige 1) Iniciar / Instalar.' ;;
     pt-BR:stop_failed) printf '%s\n' 'Não foi possível confirmar que o bot parou. Seus dados não foram apagados.' 'Escolha 4) Parar de novo. Se continuar assim, reinicie o Docker e tente' 'outra vez.' ;;
     en:stop_failed) printf '%s\n' 'Could not confirm that the bot stopped. Your data was not erased.' 'Choose 4) Stop again. If this continues, restart Docker and try once more.' ;;
     es:stop_failed) printf '%s\n' 'No se pudo confirmar que el bot se detuvo. Tus datos no se borraron.' 'Elige 4) Detener de nuevo. Si continúa, reinicia Docker e inténtalo otra' 'vez.' ;;
@@ -411,7 +411,7 @@ write_config() {
   existing_config=''
   if [ -f "$ENV_FILE" ]; then
     community_catalog_directory=$(sed -n 's/^LOCAL_COMMUNITY_CATALOG_DIRECTORY=//p' "$ENV_FILE" | head -n 1)
-    existing_config=$(mktemp "${TMPDIR:-/tmp}/queuebot-installer-env.XXXXXX") || return 1
+    existing_config=$(mktemp "${TMPDIR:-/tmp}/pullturn-installer-env.XXXXXX") || return 1
     awk '!/^(APP_PORT|IMAGE_TAG|PRODUCT_INITIAL_LOCALE|LOCAL_COMMUNITY_CATALOG_DIRECTORY)=/' "$ENV_FILE" > "$existing_config"
   fi
   if [ -z "$community_catalog_directory" ]; then
@@ -477,7 +477,7 @@ install_or_start() {
       [ -n "$CLI_PORT" ] && PORT=$CLI_PORT
     else
       printf 'Current settings: locale=%s port=%s\n' "$LOCALE" "$PORT"
-      if [ "$TEST_MODE" != 1 ] || [ "${QUEUEBOT_TEST_ASK_KEEP:-0}" = 1 ]; then
+      if [ "$TEST_MODE" != 1 ] || [ "${PULLTURN_TEST_ASK_KEEP:-0}" = 1 ]; then
         case "$LOCALE" in pt-BR) printf 'Manter configurações? [S/n]: ' ;; en) printf 'Keep settings? [Y/n]: ' ;; es) printf '¿Mantener configuración? [S/n]: ' ;; esac
         IFS= read -r change || change=''
         case "$LOCALE:$change" in pt-BR:n|pt-BR:N|en:n|en:N|es:n|es:N) choose_language; ask_port ;; *) : ;; esac

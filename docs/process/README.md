@@ -2,12 +2,13 @@
 
 [Português brasileiro](../pt-BR/process/README.md)
 
-Marked on 2026-12-23. "History" documents describe their own date and are not instructions.
+Marked on 2026-12-24. "History" documents describe their own date and are not instructions.
 
 | Document | State |
 |---|---|
 | [linear-tracking](linear-tracking.md) | current |
 | [delivery-plan](delivery-plan.md) | current |
+| [rename-pullturn](rename-pullturn.md) | current (branding implementation record; GitHub rename pending) |
 | [autonomous-queue](autonomous-queue.md) | current |
 | [awaiting-human](awaiting-human.md) | current |
 | [linear-queue-actions](linear-queue-actions.md) | current |

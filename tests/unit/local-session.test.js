@@ -141,7 +141,7 @@ describe('local panel session and CSRF protection', () => {
     const cookie = first.cookies[0];
     const headers = { host: 'localhost:3000', cookie: `${cookie.name}=${cookie.value}` };
     const who = (await app.inject({ method: 'GET', url: '/api/who', headers })).json();
-    const expected = `panel_${createHash('sha256').update(`queuebot:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
+    const expected = `panel_${createHash('sha256').update(`pullturn:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
     expect(who.id).toBe(cookie.value);
     expect(who.actorId).toBe(expected);
     expect(who.actorId).toMatch(/^panel_[0-9a-f]{16}$/);

@@ -2,7 +2,7 @@
   "generatedAt": "2026-10-02T22:46:11Z",
   "generatedBy": "@devops environment-bootstrap preflight",
   "project": {
-    "name": "subarushogun_gi_twich_bot",
+    "name": "pullturn",
     "path": "<project checkout>",
     "applicationLayout": ["apps/web", "apps/api", "apps/infra", "apps/* as needed"],
     "frameworkEnvExampleIsProductConfig": false
@@ -18,7 +18,7 @@
   "repository": {
     "initialized": true,
     "branch": "main",
-    "remoteUrl": "https://github.com/gustavo8000br/subarushogun_gi_twich_bot.git",
+    "remoteUrl": "https://github.com/gustavo8000br/pullturn.git",
     "remoteVisibility": "private",
     "initialCommitCreated": false,
     "filesPushed": false

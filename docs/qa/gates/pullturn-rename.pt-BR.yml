@@ -1,0 +1,57 @@
+schema: 1
+story: RAI-???
+gate: PASS
+score: 10.0/10
+status_reason: >-
+  A revisão após o PASS 10 confirma PullTurn visível no painel e o ciclo de vida
+  Iniciar / Instalar e Parar nos menus localizados do instalador. A branch inclui o
+  comportamento correspondente do instalador e os merges das regras. A validação local
+  continua relatada, sem repetição; GitHub e GHCR ficam para depois do merge.
+reviewer: Quinn
+reviewed_revision: e0ef37b
+updated: '2026-12-26'
+acceptance_criteria:
+  - id: rename-active-links
+    result: PASS
+    evidence: >-
+      README, instaladores e guias ativos usam a nova URL do repositório e nomes PullTurn;
+      referências antigas permanecem em registros explicitamente históricos.
+  - id: installer-identities
+    result: PASS
+    evidence: >-
+      Os títulos dos instaladores mantêm Twitch Queue Bot nos idiomas suportados e os
+      nomes gerados para Windows, macOS e Linux usam pullturn-setup.
+  - id: npm-package
+    result: PASS
+    evidence: >-
+      package.json e lockfile identificam o pacote privado do workspace como pullturn;
+      isso não implica publicação nem transferência no registro npm.
+  - id: github-plan
+    result: PASS
+    evidence: >-
+      O plano bilíngue lista configurações do repositório, secrets, webhooks, rulesets,
+      Actions, assets de release, associação do pacote e pull anônimo do GHCR como
+      verificações pós-merge.
+  - id: visible-name-and-lifecycle
+    result: PASS
+    evidence: >-
+      O shell do painel e os metadados das páginas usam PullTurn. Os menus do instalador
+      expõem Iniciar / Instalar e Parar localizados; há explicações de parada e mensagens
+      de confirmação/conclusão nos idiomas suportados. As proteções de instalador e as
+      regras do projeto mescladas estão na branch revisada.
+quality_gates:
+  - command: npm test, build da imagem Node 24.24, instalação descartável
+    result: REPORTED_PASS
+    details: >-
+      Relatado pelo registro de implementação: 3.824 testes passaram, imagem compilada
+      com Node 24.24.0 e Compose descartável saudável. Não repetido na revisão QA.
+  - command: git diff --check
+    result: PASS
+    details: Sem erros de whitespace; apenas um aviso de finais de linha.
+top_issues: []
+post_merge_verification:
+  - Renomear o repositório GitHub e conferir redirecionamento, branch padrão e remotes das worktrees.
+  - Conferir secrets/variables do Actions, webhooks, rulesets, integrações e permissões de release.
+  - Conferir associação do pacote GHCR, pull público anônimo, tags/digest esperados e workflow de publicação.
+waiver:
+  active: false

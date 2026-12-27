@@ -5,7 +5,7 @@ import PanelShell from '../../apps/frontend/features/panel-shell/panel-shell.jsx
 import QueueSummaryCards from '../../apps/frontend/features/overview/queue-summary-cards.jsx';
 
 const catalog = {
-  'panel.brand.home': 'Fila Local início',
+  'panel.brand.home': 'PullTurn início',
   'panel.accessibility.skip_to_content': 'Pular para o conteúdo principal',
   'panel.sidebar.title': 'PAINEL DO STREAMER',
   'panel.navigation.label': 'Navegação principal',
@@ -50,7 +50,9 @@ describe('Next panel shell', () => {
     const markup = renderToStaticMarkup(React.createElement(PanelShell, { fallbackCatalog: { 'pt-BR': catalog } }));
     expect(markup).toContain('aria-label="Navegação principal"');
     expect(markup).toContain('<a class="brand" href="/">');
-    expect(markup).not.toContain('aria-label="Fila Local"');
+    expect(markup).toContain('<span class="brand-mark" aria-hidden="true">P</span><span>PullTurn</span>');
+    expect(markup).toContain('<div class="breadcrumb"><span>PullTurn</span>');
+    expect(markup).not.toContain('Fila Local');
     expect(markup).toContain('aria-current="page"');
     expect(markup).toContain('Visão geral');
     expect(markup).toContain('Filas e atendimentos');

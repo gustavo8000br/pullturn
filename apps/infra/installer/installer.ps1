@@ -2,18 +2,18 @@ $ErrorActionPreference = 'Stop'
 $ComposeBase64 = '__COMPOSE_B64__'
 $ReleaseImageTag = '__IMAGE_TAG__'
 $InstallerVersion = '__PRODUCT_VERSION__'
-$ProjectName = 'subarushogun-gi-twitch-queue-bot'
-$ImageName = 'ghcr.io/gustavo8000br/subarushogun_gi_twich_bot'
-$Docker = if ($env:QUEUEBOT_DOCKER_BIN) { $env:QUEUEBOT_DOCKER_BIN } else { 'docker' }
-$TestMode = $env:QUEUEBOT_TEST_MODE -eq '1'
-$InstallHome = if ($env:QUEUEBOT_INSTALL_HOME) { $env:QUEUEBOT_INSTALL_HOME } else { Join-Path $env:LOCALAPPDATA 'SubaruShogun\subarushogun-gi-twitch-bot' }
+$ProjectName = 'pullturn'
+$ImageName = 'ghcr.io/gustavo8000br/pullturn'
+$Docker = if ($env:PULLTURN_DOCKER_BIN) { $env:PULLTURN_DOCKER_BIN } else { 'docker' }
+$TestMode = $env:PULLTURN_TEST_MODE -eq '1'
+$InstallHome = if ($env:PULLTURN_INSTALL_HOME) { $env:PULLTURN_INSTALL_HOME } else { Join-Path $env:LOCALAPPDATA 'PullTurn\pullturn' }
 $EnvFile = Join-Path $InstallHome '.env'
 $ComposeFile = Join-Path $InstallHome 'compose.yaml'
 
 $Copy = @{
   'pt-BR' = @{
-    header='SubaruShogun Twitch Queue Bot — Instalador'; installerVersion='Versão do instalador: {0}'; stateInstalled='Instalação local detectada.'; stateMissing='Nenhuma instalação local detectada.'
-    menu='1) Instalar / Iniciar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair'; choice='Escolha uma opção: '
+    header='PullTurn — Instalador Twitch Queue Bot'; installerVersion='Versão do instalador: {0}'; stateInstalled='Instalação local detectada.'; stateMissing='Nenhuma instalação local detectada.'
+    menu='1) Iniciar / Instalar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair'; choice='Escolha uma opção: '
     language='Idioma do produto: 1) Português brasileiro  2) English  3) Español'; languagePrompt='Escolha o idioma (1-3): '
     inputUnavailable='Não foi possível ler a resposta. Execute o instalador em um terminal interativo.'
     port='Porta local do painel [3000]: '; portInvalid='Informe uma porta entre 1 e 65535.'
@@ -56,9 +56,9 @@ Antes de parar:
     stopProgress='Parando o bot e o banco de dados. Pode levar cerca de um minuto...'
     stopDone='Bot parado. Seus dados continuam salvos.
 Ele continua parado mesmo depois de reiniciar o computador.
-Para voltar, escolha 1) Instalar / Iniciar.'
+Para voltar, escolha 1) Iniciar / Instalar.'
     stopNotRunning='O bot não está ligado neste computador. Nada mudou.
-Para ligar, escolha 1) Instalar / Iniciar.'
+Para ligar, escolha 1) Iniciar / Instalar.'
     stopFailed='Não foi possível confirmar que o bot parou. Seus dados não foram apagados.
 Escolha 4) Parar de novo. Se continuar assim, reinicie o Docker e tente
 outra vez.'
@@ -82,8 +82,8 @@ Se o Docker estava fechado, o bot pode voltar sozinho quando ele abrir.
 Para mantê-lo parado, abra o Docker e escolha 4) Parar.'
   }
   en = @{
-    header='SubaruShogun Twitch Queue Bot — Installer'; installerVersion='Installer version: {0}'; stateInstalled='Local installation detected.'; stateMissing='No local installation detected.'
-    menu='1) Install / Start   2) Update   3) Uninstall   4) Stop   0) Exit'; choice='Choose an option: '
+    header='PullTurn — Twitch Queue Bot Installer'; installerVersion='Installer version: {0}'; stateInstalled='Local installation detected.'; stateMissing='No local installation detected.'
+    menu='1) Start / Install   2) Update   3) Uninstall   4) Stop   0) Exit'; choice='Choose an option: '
     language='Product language: 1) Português brasileiro  2) English  3) Español'; languagePrompt='Choose a language (1-3): '
     inputUnavailable='Input is unavailable. Run the installer from an interactive terminal.'
     port='Local panel port [3000]: '; portInvalid='Enter a port from 1 to 65535.'
@@ -126,9 +126,9 @@ Before stopping:
     stopProgress='Stopping the bot and the database. This can take about a minute...'
     stopDone='Bot stopped. Your data is still saved.
 It stays stopped even after you restart the computer.
-To turn it back on, choose 1) Install / Start.'
+To turn it back on, choose 1) Start / Install.'
     stopNotRunning='The bot is not running on this computer. Nothing changed.
-To turn it on, choose 1) Install / Start.'
+To turn it on, choose 1) Start / Install.'
     stopFailed='Could not confirm that the bot stopped. Your data was not erased.
 Choose 4) Stop again. If this continues, restart Docker and try once more.'
     startLocal='This version is already on this computer; no new download is needed.'
@@ -152,8 +152,8 @@ If Docker was closed, the bot may come back on its own when Docker opens.
 To keep it stopped, open Docker and choose 4) Stop.'
   }
   es = @{
-    header='SubaruShogun Twitch Queue Bot — Instalador'; installerVersion='Versión del instalador: {0}'; stateInstalled='Instalación local detectada.'; stateMissing='No se detectó una instalación local.'
-    menu='1) Instalar / Iniciar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir'; choice='Elige una opción: '
+    header='PullTurn — Instalador Twitch Queue Bot'; installerVersion='Versión del instalador: {0}'; stateInstalled='Instalación local detectada.'; stateMissing='No se detectó una instalación local.'
+    menu='1) Iniciar / Instalar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir'; choice='Elige una opción: '
     language='Idioma del producto: 1) Português brasileño  2) English  3) Español'; languagePrompt='Elige un idioma (1-3): '
     inputUnavailable='No se pudo leer la respuesta. Ejecuta el instalador desde un terminal interactivo.'
     port='Puerto local del panel [3000]: '; portInvalid='Indica un puerto entre 1 y 65535.'
@@ -197,9 +197,9 @@ Antes de detener:
     stopProgress='Deteniendo el bot y la base de datos. Puede tardar cerca de un minuto...'
     stopDone='Bot detenido. Tus datos siguen guardados.
 Seguirá detenido incluso después de reiniciar el equipo.
-Para volver, elige 1) Instalar / Iniciar.'
+Para volver, elige 1) Iniciar / Instalar.'
     stopNotRunning='El bot no está encendido en este equipo. Nada cambió.
-Para encenderlo, elige 1) Instalar / Iniciar.'
+Para encenderlo, elige 1) Iniciar / Instalar.'
     stopFailed='No se pudo confirmar que el bot se detuvo. Tus datos no se borraron.
 Elige 4) Detener de nuevo. Si continúa, reinicia Docker e inténtalo otra
 vez.'
@@ -238,8 +238,8 @@ $script:LastResult = 0
 $script:DockerNotResponding = $false
 $script:TestInputLines = @()
 $script:TestInputIndex = 0
-if ($TestMode -and $env:QUEUEBOT_TEST_INPUT_FILE -and (Test-Path -LiteralPath $env:QUEUEBOT_TEST_INPUT_FILE)) {
-  $script:TestInputLines = [IO.File]::ReadAllLines($env:QUEUEBOT_TEST_INPUT_FILE)
+if ($TestMode -and $env:PULLTURN_TEST_INPUT_FILE -and (Test-Path -LiteralPath $env:PULLTURN_TEST_INPUT_FILE)) {
+  $script:TestInputLines = [IO.File]::ReadAllLines($env:PULLTURN_TEST_INPUT_FILE)
 }
 if (Test-Path -LiteralPath $EnvFile) {
   $existing = (Get-Content -LiteralPath $EnvFile -Encoding UTF8 | Where-Object { $_ -match '^PRODUCT_INITIAL_LOCALE=(pt-BR|en|es)$' } | Select-Object -First 1) -replace '^PRODUCT_INITIAL_LOCALE=', ''
@@ -251,7 +251,7 @@ function T([string]$Key) {
 }
 function Read-Answer([string]$Prompt = '') {
   if ($Prompt) { Write-Host -NoNewline $Prompt }
-  if ($TestMode -and $env:QUEUEBOT_TEST_INPUT_FILE) {
+  if ($TestMode -and $env:PULLTURN_TEST_INPUT_FILE) {
     if ($script:TestInputIndex -ge $script:TestInputLines.Count) { return $null }
     $answer = $script:TestInputLines[$script:TestInputIndex]
     $script:TestInputIndex++
@@ -262,7 +262,7 @@ function Read-Answer([string]$Prompt = '') {
 }
 function Parse-CommandLine {
   $tokens = @()
-  if ($env:QUEUEBOT_INSTALLER_ARGS) { $tokens = @($env:QUEUEBOT_INSTALLER_ARGS -split '\s+' | Where-Object { $_ }) }
+  if ($env:PULLTURN_INSTALLER_ARGS) { $tokens = @($env:PULLTURN_INSTALLER_ARGS -split '\s+' | Where-Object { $_ }) }
   for ($index=0; $index -lt $tokens.Count; $index++) {
     $token = $tokens[$index]
     switch -Exact ($token) {

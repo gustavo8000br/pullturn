@@ -1,20 +1,24 @@
+**Clean install required:** this PullTurn release changes installer filenames, data directories, Compose project/volume names, persisted keys, and the GHCR image. Remove the old installation and install from scratch; old data and Twitch authorization are not migrated. The OAuth callback remains `https://localhost:<port>/callback`.
+
 # Download and use the installer
 
 [Português brasileiro](pt-BR/INSTALADORES.md) · [Back to README](../README.md)
 
-The project provides one unified installer file per supported operating system. It offers **Install / Start**, **Update**, **Uninstall**, and **Stop** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
+The project provides one unified installer file per supported operating system. It offers **Start / Install**, **Update**, **Uninstall**, and **Stop** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
+
+The product is branded **PullTurn**. Installer filenames, data directories, the current GHCR path, and the GitHub Releases URL retain their existing identifiers for compatibility; the repository rename is pending as a separate owner operation.
 
 ## Download a release
 
-Download the installer from the public [GitHub Releases page](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases). Choose the release for the version you want, read its notes, and download the single file for your system:
+Download the installer from the public [GitHub Releases page](https://github.com/gustavo8000br/pullturn/releases). Choose the release for the version you want, read its notes, and download the single file for your system:
 
-- Windows: `subarushogun_twich_bot_setup.bat`
-- macOS: `subarushogun_twich_bot_setup.command`
-- Linux: `subarushogun_twich_bot_setup.sh`
+- Windows: `pullturn-setup.bat`
+- macOS: `pullturn-setup.command`
+- Linux: `pullturn-setup.sh`
 
 Each release description contains the user-facing changes from the matching version sections in `CHANGELOG-<stage>.md` and `docs/pt-BR/CHANGELOG-<stage>.md`. The tag and title use the complete version identity. Only the repository owner can manually run the release workflow from `main`; it derives the version tag from that commit, builds and launches one installer on each native OS runner, then creates the tag and publishes the three installers and bilingual notes (a prerelease for `alpha`/`beta`/`rc`). A normal branch push never creates a release.
 
-**Release status:** the latest pre-release, [`v0.4.0-916b385-beta`](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/releases/tag/v0.4.0-916b385-beta), was published on 2026-12-24 with the three installers. It does not include work merged after that release. The first one was `v0.3.0-0d0b595-beta` (2026-11-06). The v1.0.0 beta timing is not scheduled: it depends on the launch goal in `AGENTS.md` (at least 80% of the planned features tested and functional), and FND-9's full acceptance and native Windows acceptance are still pending. GitHub Actions artifacts are temporary engineering/QA builds, not the end-user download path.
+**Release status:** the latest pre-release, [`v0.4.0-916b385-beta`](https://github.com/gustavo8000br/pullturn/releases/tag/v0.4.0-916b385-beta), was published on 2026-12-24 with the three installers. It does not include work merged after that release. The first one was `v0.3.0-0d0b595-beta` (2026-11-06). The v1.0.0 beta timing is not scheduled: it depends on the launch goal in `AGENTS.md` (at least 80% of the planned features tested and functional), and FND-9's full acceptance and native Windows acceptance are still pending. GitHub Actions artifacts are temporary engineering/QA builds, not the end-user download path.
 
 **GHCR status:** the source repository and the image package are public; an anonymous pull verified on 2026-12-23 answered for `main` and for the release tag. If an anonymous pull fails, see the [installation guide](INSTALLATION.md).
 
@@ -24,7 +28,7 @@ Each release description contains the user-facing changes from the matching vers
 
 1. Install and start Docker Desktop with Linux containers.
 2. Open the downloaded `.bat` file by double-clicking it or from Command Prompt/PowerShell. It supports paths containing spaces.
-3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
 
 If Windows blocks the file, verify it came from the project's GitHub Releases page before allowing it through the file security controls.
 
@@ -34,11 +38,11 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
 2. Open the downloaded `.command` file in Finder. If macOS blocks it, verify its source and allow it through **System Settings → Privacy & Security**. You can also open Terminal in the download folder and run:
 
    ```sh
-   chmod +x subarushogun_twich_bot_setup.command
-   ./subarushogun_twich_bot_setup.command
+   chmod +x pullturn-setup.command
+   ./pullturn-setup.command
    ```
 
-3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop** from the menu.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ### Linux
 
@@ -46,18 +50,18 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
 2. Open a terminal in the folder where you downloaded the `.sh` file. If it is in `Downloads`, run:
 
    ```sh
-   sh "$HOME/Downloads/subarushogun_twich_bot_setup.sh"
+   sh "$HOME/Downloads/pullturn-setup.sh"
    ```
 
-   Replace the path if you saved it elsewhere. This works even when the download does not preserve executable permission. For later launches, use `chmod +x subarushogun_twich_bot_setup.sh` once, then `./subarushogun_twich_bot_setup.sh`.
-3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop** from the menu.
+   Replace the path if you saved it elsewhere. This works even when the download does not preserve executable permission. For later launches, use `chmod +x pullturn-setup.sh` once, then `./pullturn-setup.sh`.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ## Data choices
 
 | Menu choice | Result |
 | --- | --- |
-| **Install / Start** | Creates or starts the local app. Existing installations can keep or change language and port. When this installer's image is already on the computer, nothing is downloaded; with an installer of another version it shows both versions and asks first. |
-| **Stop** | After a yes, stops the bot and the database. Nothing is erased, and they stay stopped after a computer restart until **Install / Start** (or **Update**) turns them on again. |
+| **Start / Install** | Creates or starts the local app. Existing installations can keep or change language and port. When this installer's image is already on the computer, nothing is downloaded; with an installer of another version it shows both versions and asks first. |
+| **Stop** | After a yes, stops the bot and the database. Nothing is erased, and they stay stopped after a computer restart until **Start / Install** (or **Update**) turns them on again. |
 | **Update → Keep data** | Updates the app while preserving database/secrets volumes and settings. A stopped bot is turned on at the end. |
 | **Update → Erase data and install cleanly** | Requires a typed confirmation, then removes this product's data and starts a clean setup. |
 | **Uninstall → Keep data** | Removes this project's containers/networks, unused product images, and embedded Compose file; keeps volumes, settings, and local certificate. Images still used elsewhere remain. |
@@ -69,19 +73,19 @@ The installer accepts command-line actions for scripts and managed deployments. 
 
 ```sh
 # Linux
-sh ./subarushogun_twich_bot_setup.sh --silent install --locale pt-BR --port 3000
-sh ./subarushogun_twich_bot_setup.sh --silent update
-sh ./subarushogun_twich_bot_setup.sh --silent stop
-sh ./subarushogun_twich_bot_setup.sh --silent uninstall --keep-data
-sh ./subarushogun_twich_bot_setup.sh --silent uninstall --erase-data --confirm-erase
+sh ./pullturn-setup.sh --silent install --locale pt-BR --port 3000
+sh ./pullturn-setup.sh --silent update
+sh ./pullturn-setup.sh --silent stop
+sh ./pullturn-setup.sh --silent uninstall --keep-data
+sh ./pullturn-setup.sh --silent uninstall --erase-data --confirm-erase
 
 # macOS
-./subarushogun_twich_bot_setup.command --silent install --locale en --port 3000
-./subarushogun_twich_bot_setup.command --silent update
+./pullturn-setup.command --silent install --locale en --port 3000
+./pullturn-setup.command --silent update
 
 # Windows PowerShell or Command Prompt
-.\subarushogun_twich_bot_setup.bat --silent install --locale en --port 3000
-.\subarushogun_twich_bot_setup.bat --silent update
+.\pullturn-setup.bat --silent install --locale en --port 3000
+.\pullturn-setup.bat --silent update
 ```
 
 `--silent stop` asks nothing and exits `0` when the bot is stopped (or already was), `1` on failure, and `2` for invalid options; `--locale`, `--port`, and `--erase-data` are refused. Use `--silent install` to turn it back on with the saved port and language; an installer of another version prints the version notice and goes on.

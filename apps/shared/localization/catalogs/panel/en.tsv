@@ -1,6 +1,6 @@
 translation.unavailable	Product text unavailable.
-panel.document.title	Local Queue · Twitch
-panel.brand.home	Local Queue home
+panel.document.title	PullTurn · Twitch
+panel.brand.home	PullTurn home
 panel.runtime.version	Local version
 panel.runtime.local_data	Data on this computer
 panel.sidebar.title	STREAMER PANEL
@@ -589,7 +589,7 @@ panel.connection.starting_state	DISCONNECTED
 panel.queue.loading	Preparing your queues
 panel.queue.loading_hint	They will appear here as you set up the panel.
 panel.locale.loading	Loading languages…
-panel.footer.brand	Local Queue · local-first operation
+panel.footer.brand	PullTurn · local-first operation
 panel.runtime.refreshing	Refreshing status
 panel.queue_settings.local_eyebrow	LOCAL SETTINGS
 panel.queue_settings.uid_policy_hint	Edit the UID policy and reward under “Edit reward”; changes are shown as synchronized only after Twitch confirms them.

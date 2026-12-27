@@ -3,8 +3,8 @@ import { describeDockerResult } from './isolated-postgres-cleanup.mjs';
 
 /** Single tag for every disposable PostgreSQL integration test (same image as Compose). */
 export const ISOLATED_POSTGRES_IMAGE = 'postgres:18.7-bookworm';
-/** Label applied to every disposable test container, for `docker ps -a --filter label=queuebot.test`. */
-export const ISOLATED_POSTGRES_LABEL = 'queuebot.test=disposable';
+/** Label applied to every disposable test container, for `docker ps -a --filter label=pullturn.test`. */
+export const ISOLATED_POSTGRES_LABEL = 'pullturn.test=disposable';
 /** Budget for a cold `docker pull` of the image (~630 MB). */
 export const ISOLATED_POSTGRES_PULL_TIMEOUT_MS = 600_000;
 const IMAGE_INSPECT_TIMEOUT_MS = 30_000;

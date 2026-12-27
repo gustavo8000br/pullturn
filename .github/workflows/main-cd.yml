@@ -166,17 +166,17 @@ jobs:
         env:
           BETA_IMAGE_REF: ${{ needs.publish-image.outputs.image_ref }}
           BETA_PRODUCT_VERSION: ${{ needs.publish-image.outputs.version }}
-        run: node apps/infra/scripts/package-installer.mjs --platform windows --output "${{ runner.temp }}/queuebot-beta-installer" --image-tag "$env:BETA_IMAGE_REF" --product-version "$env:BETA_PRODUCT_VERSION"
+        run: node apps/infra/scripts/package-installer.mjs --platform windows --output "${{ runner.temp }}/pullturn-beta-installer" --image-tag "$env:BETA_IMAGE_REF" --product-version "$env:BETA_PRODUCT_VERSION"
       - name: Launch beta installer directly with isolated fake Docker
         env:
-          QUEUEBOT_PREBUILT_INSTALLER: ${{ runner.temp }}/queuebot-beta-installer/subarushogun_twich_bot_setup.bat
-          QUEUEBOT_EXPECTED_IMAGE_TAG: ${{ needs.publish-image.outputs.image_ref }}
-          QUEUEBOT_EXPECTED_PRODUCT_VERSION: ${{ needs.publish-image.outputs.version }}
+          PULLTURN_PREBUILT_INSTALLER: ${{ runner.temp }}/pullturn-beta-installer/pullturn-setup.bat
+          PULLTURN_EXPECTED_IMAGE_TAG: ${{ needs.publish-image.outputs.image_ref }}
+          PULLTURN_EXPECTED_PRODUCT_VERSION: ${{ needs.publish-image.outputs.version }}
         run: node tests/platform/installer-native.mjs
       - name: Upload beta installer for owner QA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: beta-windows-installer-${{ needs.publish-image.outputs.source_sha }}
-          path: ${{ runner.temp }}/queuebot-beta-installer/subarushogun_twich_bot_setup.bat
+          path: ${{ runner.temp }}/pullturn-beta-installer/pullturn-setup.bat
           if-no-files-found: error
           retention-days: 14

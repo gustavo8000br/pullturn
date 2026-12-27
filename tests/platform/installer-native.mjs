@@ -6,20 +6,20 @@ import { fileURLToPath } from 'node:url';
 
 const platform = process.platform === 'win32' ? 'windows' : process.platform === 'darwin' ? 'macos' : 'linux';
 const extension = { windows: 'bat', macos: 'command', linux: 'sh' }[platform];
-const artifactName = `subarushogun_twich_bot_setup.${extension}`;
+const artifactName = `pullturn-setup.${extension}`;
 const root = new URL('../../', import.meta.url);
 const packager = fileURLToPath(new URL('../../apps/infra/scripts/package-installer.mjs', import.meta.url));
-const fixtureRoot = await mkdtemp(join(tmpdir(), 'queuebot native installer path '));
+const fixtureRoot = await mkdtemp(join(tmpdir(), 'pullturn native installer path '));
 const output = join(fixtureRoot, 'downloaded artifact');
 const installHome = join(fixtureRoot, 'application data', 'product');
 const bin = join(fixtureRoot, 'fake docker path');
 const log = join(fixtureRoot, 'docker calls.log');
 const inputFile = join(fixtureRoot, 'installer input.txt');
-const expectedImageTag = process.env.QUEUEBOT_EXPECTED_IMAGE_TAG ?? 'main';
-  const expectedProductVersion = process.env.QUEUEBOT_EXPECTED_PRODUCT_VERSION ?? expectedImageTag.split('@', 1)[0];
+const expectedImageTag = process.env.PULLTURN_EXPECTED_IMAGE_TAG ?? 'main';
+  const expectedProductVersion = process.env.PULLTURN_EXPECTED_PRODUCT_VERSION ?? expectedImageTag.split('@', 1)[0];
 
 try {
-  if (!process.env.QUEUEBOT_PREBUILT_INSTALLER) {
+  if (!process.env.PULLTURN_PREBUILT_INSTALLER) {
     const packageResult = spawnSync(process.execPath, [packager, '--platform', platform, '--output', output], { cwd: root, encoding: 'utf8' });
     if (packageResult.status !== 0) throw new Error(packageResult.stderr || 'Installer packaging failed');
   }
@@ -28,49 +28,49 @@ try {
   if (platform === 'windows') {
     await writeFile(fakeDocker, [
       '@echo off',
-      'echo %*>>"%QUEUEBOT_TEST_DOCKER_LOG%"',
-      'echo %*|findstr /C:" up -d" >nul && echo UP_IMAGE_TAG=%IMAGE_TAG%>>"%QUEUEBOT_TEST_DOCKER_LOG%"',
-      'if /I "%~1"=="pull" if defined QUEUEBOT_TEST_FAIL_PRODUCT_PULL (echo Error response from daemon: unauthorized 1>&2&exit /b 1)',
+      'echo %*>>"%PULLTURN_TEST_DOCKER_LOG%"',
+      'echo %*|findstr /C:" up -d" >nul && echo UP_IMAGE_TAG=%IMAGE_TAG%>>"%PULLTURN_TEST_DOCKER_LOG%"',
+      'if /I "%~1"=="pull" if defined PULLTURN_TEST_FAIL_PRODUCT_PULL (echo Error response from daemon: unauthorized 1>&2&exit /b 1)',
       'if /I "%~1"=="info" echo x86_64',
       'if /I "%~1"=="info" exit /b 0',
       // RAI-160: a denied product pull means this installer's image is not on the computer.
-      'if /I "%~1 %~2"=="image inspect" if defined QUEUEBOT_TEST_FAIL_PRODUCT_PULL exit /b 1',
-      'if /I "%~1"=="stop" (echo stopped>"%QUEUEBOT_TEST_DOCKER_LOG%.stopped"&exit /b 0)',
-      'echo %*|findstr /B /C:"ps --quiet" >nul && (if not exist "%QUEUEBOT_TEST_DOCKER_LOG%.stopped" (echo %*|findstr /C:"service=bot" >nul || echo queuebot-db&echo %*|findstr /C:"service=db" >nul || echo queuebot-bot)&exit /b 0)',
-      'echo %*|findstr /C:"config --images" >nul && (echo ghcr.io/gustavo8000br/subarushogun_gi_twich_bot:main&echo postgres:17-alpine&exit /b 0)',
-      'echo %*|findstr /C:"images --quiet" >nul && (echo sha256:queuebot-app&echo sha256:postgres&exit /b 0)',
-      'echo %*|findstr /C:"image ls --quiet --no-trunc ghcr.io/gustavo8000br/subarushogun_gi_twich_bot" >nul && (findstr /C:"image rm sha256:queuebot-app" "%QUEUEBOT_TEST_DOCKER_LOG%" >nul || echo sha256:queuebot-app&exit /b 0)',
+      'if /I "%~1 %~2"=="image inspect" if defined PULLTURN_TEST_FAIL_PRODUCT_PULL exit /b 1',
+      'if /I "%~1"=="stop" (echo stopped>"%PULLTURN_TEST_DOCKER_LOG%.stopped"&exit /b 0)',
+      'echo %*|findstr /B /C:"ps --quiet" >nul && (if not exist "%PULLTURN_TEST_DOCKER_LOG%.stopped" (echo %*|findstr /C:"service=bot" >nul || echo pullturn-db&echo %*|findstr /C:"service=db" >nul || echo pullturn-bot)&exit /b 0)',
+      'echo %*|findstr /C:"config --images" >nul && (echo ghcr.io/gustavo8000br/pullturn:main&echo postgres:17-alpine&exit /b 0)',
+      'echo %*|findstr /C:"images --quiet" >nul && (echo sha256:pullturn-app&echo sha256:postgres&exit /b 0)',
+      'echo %*|findstr /C:"image ls --quiet --no-trunc ghcr.io/gustavo8000br/pullturn" >nul && (findstr /C:"image rm sha256:pullturn-app" "%PULLTURN_TEST_DOCKER_LOG%" >nul || echo sha256:pullturn-app&exit /b 0)',
       'echo %*|findstr /C:"image ls --quiet --no-trunc postgres:17-alpine" >nul && (echo sha256:postgres&exit /b 0)',
-      'echo %*|findstr /C:"image ls --quiet --no-trunc" >nul && (findstr /C:"image rm sha256:queuebot-app" "%QUEUEBOT_TEST_DOCKER_LOG%" >nul && echo sha256:postgres&exit /b 0&echo sha256:queuebot-app&echo sha256:postgres&exit /b 0)',
-      'echo %*|findstr /C:"ps --all --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:" down" "%QUEUEBOT_TEST_DOCKER_LOG%" >nul || echo queuebot-container&exit /b 0)',
-      'echo %*|findstr /C:"network ls --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:" down" "%QUEUEBOT_TEST_DOCKER_LOG%" >nul || echo queuebot-network&exit /b 0)',
-      'echo %*|findstr /C:"volume ls --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:"down --volumes --remove-orphans" "%QUEUEBOT_TEST_DOCKER_LOG%" >nul || (echo queuebot-postgres-data&echo queuebot-operational-secrets)&exit /b 0)',
+      'echo %*|findstr /C:"image ls --quiet --no-trunc" >nul && (findstr /C:"image rm sha256:pullturn-app" "%PULLTURN_TEST_DOCKER_LOG%" >nul && echo sha256:postgres&exit /b 0&echo sha256:pullturn-app&echo sha256:postgres&exit /b 0)',
+      'echo %*|findstr /C:"ps --all --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:" down" "%PULLTURN_TEST_DOCKER_LOG%" >nul || echo pullturn-container&exit /b 0)',
+      'echo %*|findstr /C:"network ls --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:" down" "%PULLTURN_TEST_DOCKER_LOG%" >nul || echo pullturn-network&exit /b 0)',
+      'echo %*|findstr /C:"volume ls --quiet --filter label=com.docker.compose.project" >nul && (findstr /C:"down --volumes --remove-orphans" "%PULLTURN_TEST_DOCKER_LOG%" >nul || (echo pullturn-postgres-data&echo pullturn-operational-secrets)&exit /b 0)',
       'echo %*|findstr /C:"ps --all --quiet --filter ancestor=sha256:postgres" >nul && (echo other-project-db&exit /b 0)',
       'exit /b 0',
       '',
     ].join('\r\n'));
   } else {
-    await writeFile(fakeDocker, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$QUEUEBOT_TEST_DOCKER_LOG"\ncase "$1:$2" in image:inspect) [ "${QUEUEBOT_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ] && exit 1 ;; pull:ghcr.io/*) if [ "${QUEUEBOT_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ]; then printf \'%s\\n\' "Error response from daemon: unauthorized" >&2; exit 1; fi ;; esac\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${QUEUEBOT_TEST_DOCKER_ARCH:-x86_64}" ;; stop\\ *) : > "$QUEUEBOT_TEST_DOCKER_LOG.stopped" ;; "ps --quiet "*) if [ ! -f "$QUEUEBOT_TEST_DOCKER_LOG.stopped" ]; then case "$*" in *service=db) echo queuebot-db ;; *service=bot) echo queuebot-bot ;; *) echo queuebot-bot; echo queuebot-db ;; esac; fi ;; esac\nexit 0\n');
+    await writeFile(fakeDocker, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$1:$2" in image:inspect) [ "${PULLTURN_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ] && exit 1 ;; pull:ghcr.io/*) if [ "${PULLTURN_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ]; then printf \'%s\\n\' "Error response from daemon: unauthorized" >&2; exit 1; fi ;; esac\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${PULLTURN_TEST_DOCKER_ARCH:-x86_64}" ;; stop\\ *) : > "$PULLTURN_TEST_DOCKER_LOG.stopped" ;; "ps --quiet "*) if [ ! -f "$PULLTURN_TEST_DOCKER_LOG.stopped" ]; then case "$*" in *service=db) echo pullturn-db ;; *service=bot) echo pullturn-bot ;; *) echo pullturn-bot; echo pullturn-db ;; esac; fi ;; esac\nexit 0\n');
     await chmod(fakeDocker, 0o755);
   }
-  const artifact = process.env.QUEUEBOT_PREBUILT_INSTALLER ?? join(output, artifactName);
+  const artifact = process.env.PULLTURN_PREBUILT_INSTALLER ?? join(output, artifactName);
   await writeFile(inputFile, '2\n1\n3100\n0\n');
   const env = {
     ...process.env,
     HOME: fixtureRoot,
     LOCALAPPDATA: fixtureRoot,
     PATH: `${bin}${delimiter}${process.env.PATH}`,
-    QUEUEBOT_INSTALL_HOME: installHome,
-    QUEUEBOT_DOCKER_BIN: fakeDocker,
-    QUEUEBOT_TEST_DOCKER_LOG: log,
-    QUEUEBOT_TEST_MODE: '1',
-    QUEUEBOT_TEST_INPUT_FILE: inputFile,
-    QUEUEBOT_EXPECTED_IMAGE_TAG: expectedImageTag,
-    QUEUEBOT_EXPECTED_PRODUCT_VERSION: expectedProductVersion,
+    PULLTURN_INSTALL_HOME: installHome,
+    PULLTURN_DOCKER_BIN: fakeDocker,
+    PULLTURN_TEST_DOCKER_LOG: log,
+    PULLTURN_TEST_MODE: '1',
+    PULLTURN_TEST_INPUT_FILE: inputFile,
+    PULLTURN_EXPECTED_IMAGE_TAG: expectedImageTag,
+    PULLTURN_EXPECTED_PRODUCT_VERSION: expectedProductVersion,
   };
   if (platform === 'windows') {
     const architectureProbe = spawnSync('powershell.exe', [
-      '-NoLogo', '-NoProfile', '-Command', '& $env:QUEUEBOT_DOCKER_BIN info --format "{{.Architecture}}"; exit $LASTEXITCODE',
+      '-NoLogo', '-NoProfile', '-Command', '& $env:PULLTURN_DOCKER_BIN info --format "{{.Architecture}}"; exit $LASTEXITCODE',
     ], { encoding: 'utf8', env, timeout: 30_000 });
     if (architectureProbe.status !== 0 || architectureProbe.stdout.trim() !== 'x86_64') {
       throw new Error(`Windows fake Docker architecture fixture failed (${architectureProbe.status}):\n${architectureProbe.stdout}\n${architectureProbe.stderr}`);
@@ -80,9 +80,9 @@ try {
     if (platform === 'windows') {
       return spawnSync('powershell.exe', [
         '-NoLogo', '-NoProfile', '-Command',
-        '$installerArgs = @($env:QUEUEBOT_TEST_INSTALLER_ARGS -split "\\s+" | Where-Object { $_ }); & $env:QUEUEBOT_PREBUILT_INSTALLER @installerArgs; exit $LASTEXITCODE',
+        '$installerArgs = @($env:PULLTURN_TEST_INSTALLER_ARGS -split "\\s+" | Where-Object { $_ }); & $env:PULLTURN_PREBUILT_INSTALLER @installerArgs; exit $LASTEXITCODE',
       ], {
-        encoding: 'utf8', env: { ...launchEnv, QUEUEBOT_PREBUILT_INSTALLER: artifact, QUEUEBOT_TEST_INSTALLER_ARGS: installerArgs }, timeout: 30_000,
+        encoding: 'utf8', env: { ...launchEnv, PULLTURN_PREBUILT_INSTALLER: artifact, PULLTURN_TEST_INSTALLER_ARGS: installerArgs }, timeout: 30_000,
       });
     }
     return spawnSync(artifact, installerArgs ? installerArgs.split(/\s+/) : [], { input, encoding: 'utf8', env: launchEnv, timeout: 30_000 });
@@ -94,7 +94,7 @@ try {
   catch { throw new Error(`Native ${platform} installer did not create the community catalog directory: ${communityCatalogDirectory}`); }
   const customCommunityCatalogDirectory = join(fixtureRoot, 'custom community catalogs');
   const customInstallHome = join(fixtureRoot, 'custom install home');
-  const customDirectoryEnv = { ...env, QUEUEBOT_INSTALL_HOME: customInstallHome, LOCAL_COMMUNITY_CATALOG_DIRECTORY: customCommunityCatalogDirectory };
+  const customDirectoryEnv = { ...env, PULLTURN_INSTALL_HOME: customInstallHome, LOCAL_COMMUNITY_CATALOG_DIRECTORY: customCommunityCatalogDirectory };
   const customDirectoryInstall = launch('', '--silent install', customDirectoryEnv);
   if (customDirectoryInstall.status !== 0) throw new Error(`Native ${platform} installer failed with a custom catalog directory:\n${customDirectoryInstall.stdout}\n${customDirectoryInstall.stderr}`);
   try { await stat(customCommunityCatalogDirectory); }
@@ -106,7 +106,7 @@ try {
   if (!customConfig.includes(`LOCAL_COMMUNITY_CATALOG_DIRECTORY=${customCommunityCatalogDirectory}`)) {
     throw new Error(`Installer did not persist the configured community catalog directory:\n${customConfig}`);
   }
-  const cleanEnvironmentStart = launch('', '--silent install', { ...env, QUEUEBOT_INSTALL_HOME: customInstallHome });
+  const cleanEnvironmentStart = launch('', '--silent install', { ...env, PULLTURN_INSTALL_HOME: customInstallHome });
   if (cleanEnvironmentStart.status !== 0) throw new Error(`Native ${platform} installer could not restart with a clean environment:\n${cleanEnvironmentStart.stdout}\n${cleanEnvironmentStart.stderr}`);
   customConfig = await readFile(customConfigPath, 'utf8');
   if (!customConfig.includes(`LOCAL_COMMUNITY_CATALOG_DIRECTORY=${customCommunityCatalogDirectory}`)) {
@@ -168,7 +168,7 @@ try {
   }
   if ((await readFile(join(installHome, '.env'), 'utf8')) !== configBeforeStop) throw new Error('Stop and return changed the saved settings.');
   const savedConfigBeforeDeniedPull = await readFile(join(installHome, '.env'), 'utf8');
-  const deniedPull = launch('', '--silent install', { ...env, QUEUEBOT_TEST_FAIL_PRODUCT_PULL: '1' });
+  const deniedPull = launch('', '--silent install', { ...env, PULLTURN_TEST_FAIL_PRODUCT_PULL: '1' });
   const deniedPullOutput = `${deniedPull.stdout}\n${deniedPull.stderr}`;
   if (deniedPull.status !== 1 || !deniedPullOutput.includes('unauthorized') || !deniedPullOutput.includes('public') || !deniedPullOutput.includes('does not require GHCR login')) {
     throw new Error(`Installer did not explain anonymous GHCR denial:\n${deniedPullOutput}`);
@@ -212,9 +212,9 @@ try {
     }
   }
   await writeFile(inputFile, '');
-  const emptyInputEnv = { ...env, QUEUEBOT_INSTALL_HOME: join(fixtureRoot, 'empty input product') };
+  const emptyInputEnv = { ...env, PULLTURN_INSTALL_HOME: join(fixtureRoot, 'empty input product') };
   const emptyInputResult = platform === 'windows'
-      ? spawnSync('powershell.exe', ['-NoLogo', '-NoProfile', '-Command', '& $env:QUEUEBOT_PREBUILT_INSTALLER; exit $LASTEXITCODE'], { encoding: 'utf8', env: { ...emptyInputEnv, QUEUEBOT_PREBUILT_INSTALLER: artifact }, timeout: 30_000 })
+      ? spawnSync('powershell.exe', ['-NoLogo', '-NoProfile', '-Command', '& $env:PULLTURN_PREBUILT_INSTALLER; exit $LASTEXITCODE'], { encoding: 'utf8', env: { ...emptyInputEnv, PULLTURN_PREBUILT_INSTALLER: artifact }, timeout: 30_000 })
     : spawnSync(artifact, [], { input: '', encoding: 'utf8', env: emptyInputEnv, timeout: 30_000 });
   if (emptyInputResult.status !== 1 || !`${emptyInputResult.stdout}\n${emptyInputResult.stderr}`.includes('terminal')) {
     throw new Error(`Installer did not exit cleanly when no interactive input was available:\n${emptyInputResult.stdout}\n${emptyInputResult.stderr}`);

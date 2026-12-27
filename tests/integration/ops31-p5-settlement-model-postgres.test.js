@@ -31,7 +31,7 @@ const M2A = '20261118090000_settlement_model';
 const M2B = '20261118090100_settlement_validate';
 /** Runs SQL in one transaction (like a Prisma migration file); throws with the server message on error. */
 const psql = (sql) => {
-  const result = spawnSync('docker', ['exec', '-i', containerName, 'psql', '-U', 'queuebot', '-d', databaseName, '-v', 'ON_ERROR_STOP=1', '-At', '-1', '-f', '-'], { cwd: root, encoding: 'utf8', timeout: 60_000, input: sql });
+  const result = spawnSync('docker', ['exec', '-i', containerName, 'psql', '-U', 'pullturn', '-d', databaseName, '-v', 'ON_ERROR_STOP=1', '-At', '-1', '-f', '-'], { cwd: root, encoding: 'utf8', timeout: 60_000, input: sql });
   if (result.status !== 0) throw new Error(result.stderr || result.stdout);
   return result.stdout;
 };

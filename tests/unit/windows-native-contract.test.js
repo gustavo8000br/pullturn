@@ -8,7 +8,7 @@ const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), '
 describe('Windows native development contract', () => {
   it('derives a valid Compose project name from a Windows checkout path with spaces and drive letter', () => {
     const name = getDevelopmentComposeProject('C:\\Users\\Gustavo Rocha\\Projects\\Queue Bot');
-    expect(name).toMatch(/^queuebot-dev-[a-z0-9-]+$/);
+    expect(name).toMatch(/^pullturn-dev-[a-z0-9-]+$/);
     expect(name).not.toMatch(/[\\: ]/);
     expect(name).toBe(getDevelopmentComposeProject('C:\\Users\\Gustavo Rocha\\Projects\\Queue Bot'));
     expect(name).not.toBe(getDevelopmentComposeProject('C:\\Users\\Gustavo Rocha\\Projects\\Queue Bot Copy'));
@@ -34,19 +34,19 @@ describe('Windows native development contract', () => {
 
 describe('development Compose project override', () => {
   it('keeps the derived name when no override is set, so existing development databases stay linked', () => {
-    expect(getDevelopmentComposeProject('/home/a/queue-bot', {})).toBe(getDevelopmentComposeProject('/home/a/queue-bot'));
+    expect(getDevelopmentComposeProject('/home/a/pullturn', {})).toBe(getDevelopmentComposeProject('/home/a/pullturn'));
   });
 
   it('separates checkouts that share the same path tail when an override is provided', () => {
-    const first = '/home/a/subarushogun-twitch-queue-bot-checkout';
-    const second = '/srv/b/subarushogun-twitch-queue-bot-checkout';
+    const first = '/home/a/pullturn-project-checkout-with-long-suffix';
+    const second = '/srv/b/pullturn-project-checkout-with-long-suffix';
     expect(getDevelopmentComposeProject(first)).toBe(getDevelopmentComposeProject(second));
-    expect(getDevelopmentComposeProject(second, { DEV_COMPOSE_PROJECT: 'queuebot-dev-b' })).toBe('queuebot-dev-b');
+    expect(getDevelopmentComposeProject(second, { DEV_COMPOSE_PROJECT: 'pullturn-dev-b' })).toBe('pullturn-dev-b');
   });
 
   it('rejects names Compose would not accept', () => {
     for (const invalid of ['Has Space', 'UPPER', '-leading', 'a/b', 'x'.repeat(64)]) {
-      expect(() => getDevelopmentComposeProject('/home/a/queue-bot', { DEV_COMPOSE_PROJECT: invalid })).toThrow(/DEV_COMPOSE_PROJECT/);
+      expect(() => getDevelopmentComposeProject('/home/a/pullturn', { DEV_COMPOSE_PROJECT: invalid })).toThrow(/DEV_COMPOSE_PROJECT/);
     }
   });
 });

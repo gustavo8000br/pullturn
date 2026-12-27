@@ -1,6 +1,6 @@
 import '../../styles/panel.css';
 
-export const metadata = { title: 'Fila Local — Painel' };
+export const metadata = { title: 'PullTurn' };
 
 /** @param {{ children: import('react').ReactNode }} props */
 export default function PanelLayout({ children }) {

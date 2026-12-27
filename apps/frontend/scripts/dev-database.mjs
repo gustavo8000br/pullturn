@@ -61,7 +61,7 @@ export async function startDevelopmentDatabase({ root = repositoryRoot, env = pr
   const databasePort = env.DEV_DATABASE_PORT ?? '55432';
   const password = (await readFile(secretPath, 'utf8')).trim();
   return {
-    databaseUrl: `postgresql://queuebot:${encodeURIComponent(password)}@127.0.0.1:${databasePort}/queuebot?schema=public`,
+    databaseUrl: `postgresql://pullturn:${encodeURIComponent(password)}@127.0.0.1:${databasePort}/pullturn?schema=public`,
     projectName,
     composeFile,
     databasePort,
@@ -78,7 +78,7 @@ export function getDevelopmentComposeProject(root = repositoryRoot, env = proces
     return override;
   }
   const normalized = root.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(-28);
-  return `queuebot-dev-${normalized || 'workspace'}`;
+  return `pullturn-dev-${normalized || 'workspace'}`;
 }
 
 /** @param {{root?: string, env?: NodeJS.ProcessEnv, command?: string | ((args: string[], options: {cwd: string, env: NodeJS.ProcessEnv, stdio: string}) => Promise<{stdout?: Buffer, stderr?: string} | void>)}} [options] */
@@ -87,12 +87,12 @@ export async function stopDevelopmentDatabase({ root = repositoryRoot, env = pro
   await runCommand(command, ['compose', '-f', composeFile, '-p', getDevelopmentComposeProject(root, env), 'stop', 'db'], { cwd: root, env });
 }
 
-const DEVELOPMENT_PROJECT_PREFIX = 'queuebot-dev-';
+const DEVELOPMENT_PROJECT_PREFIX = 'pullturn-dev-';
 const DEVELOPMENT_VOLUME = 'next_dev_postgres_data';
 
 /**
  * Destructive operations accept only compose.dev.yaml at the repository root and the project
- * resolved by getDevelopmentComposeProject, which must use the queuebot-dev- naming.
+ * resolved by getDevelopmentComposeProject, which must use the pullturn-dev- naming.
  * @param {{root?: string, env?: NodeJS.ProcessEnv, composeFile?: string, projectName?: string}} [options]
  */
 export function assertDevelopmentComposeTarget({ root = repositoryRoot, env = process.env, composeFile = resolve(root, 'compose.dev.yaml'), projectName } = {}) {
@@ -176,7 +176,7 @@ async function createDevelopmentDatabaseSnapshot(databaseUrl, root, env, { comma
   const timestamp = new Date().toISOString().replaceAll(':', '-');
   const backupPath = resolve(backupDirectory, `pre-migrate-${timestamp}.dump`);
   try {
-    const dump = await runCommand(command, ['compose', '-f', composeFile, '-p', projectName, 'exec', '-T', 'db', 'pg_dump', '-U', 'queuebot', '-d', 'queuebot', '--format=custom', '--no-owner', '--no-acl'], { cwd: root, env, stdio: 'pipe' });
+    const dump = await runCommand(command, ['compose', '-f', composeFile, '-p', projectName, 'exec', '-T', 'db', 'pg_dump', '-U', 'pullturn', '-d', 'pullturn', '--format=custom', '--no-owner', '--no-acl'], { cwd: root, env, stdio: 'pipe' });
     if (!dump || !dump.stdout || dump.stdout.length === 0) throw new Error('Empty database snapshot.');
     await writeFile(backupPath, dump.stdout, { mode: 0o600, flag: 'wx' });
   } catch {

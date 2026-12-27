@@ -9,7 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 // RAI-160: "Stop" in the installer and the way back through item 1 (story OPS-5, ux-plan-stop.md).
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const packager = join(root, 'apps/infra/scripts/package-installer.mjs');
-const PROJECT = 'subarushogun-gi-twitch-queue-bot';
+const PROJECT = 'pullturn';
 const TAG = 'v1.0.0-a1b2c3d-beta';
 const filter = `--filter label=com.docker.compose.project=${PROJECT}`;
 
@@ -49,19 +49,19 @@ posix('installer Stop and return (RAI-160)', () => {
   const fixtures = [];
 
   beforeAll(async () => {
-    artifacts = await mkdtemp(join(tmpdir(), 'queuebot-stop-artifacts-'));
+    artifacts = await mkdtemp(join(tmpdir(), 'pullturn-stop-artifacts-'));
     for (const [name, tag] of [['same', TAG], ['other', 'v1.0.1-a1b2c3d-beta']]) {
       const result = spawnSync(process.execPath, [packager, '--platform', 'linux', '--output', join(artifacts, name), '--image-tag', `${tag}@sha256:${'a'.repeat(64)}`], { cwd: root, encoding: 'utf8' });
       expect(result.status, result.stderr).toBe(0);
     }
-    installer = join(artifacts, 'same', 'subarushogun_twich_bot_setup.sh');
-    otherInstaller = join(artifacts, 'other', 'subarushogun_twich_bot_setup.sh');
+    installer = join(artifacts, 'same', 'pullturn-setup.sh');
+    otherInstaller = join(artifacts, 'other', 'pullturn-setup.sh');
   });
   afterAll(async () => { await rm(artifacts, { recursive: true, force: true }); });
   afterEach(async () => { await Promise.all(fixtures.splice(0).map((path) => rm(path, { recursive: true, force: true }))); });
 
   async function fixture({ locale = 'en', install = true } = {}) {
-    const base = await mkdtemp(join(tmpdir(), 'queuebot-stop-'));
+    const base = await mkdtemp(join(tmpdir(), 'pullturn-stop-'));
     fixtures.push(base);
     const state = join(base, 'state');
     const bin = join(base, 'bin');
@@ -73,7 +73,7 @@ posix('installer Stop and return (RAI-160)', () => {
     await writeFile(join(state, 'running'), '');
     const env = {
       ...process.env, HOME: base, PATH: `${bin}:${process.env.PATH}`, FAKE_STATE: state,
-      QUEUEBOT_INSTALL_HOME: home, QUEUEBOT_DOCKER_BIN: join(bin, 'docker'), QUEUEBOT_TEST_MODE: '1',
+      PULLTURN_INSTALL_HOME: home, PULLTURN_DOCKER_BIN: join(bin, 'docker'), PULLTURN_TEST_MODE: '1',
     };
     const run = (input, { args = [], extra = {}, artifact = installer } = {}) => {
       const result = spawnSync('sh', [artifact, ...args], { input, encoding: 'utf8', env: { ...env, ...extra }, timeout: 15_000 });
@@ -211,7 +211,7 @@ posix('installer Stop and return (RAI-160)', () => {
     expect(result.text).toContain(`Installed version: ${TAG}\n`);
     expect(result.text).toContain("This installer's version: v1.0.1-a1b2c3d-beta\n");
     expect(result.text).toContain('Nothing changed.');
-    expect((await f.calls()).filter((call) => / up -d$|pull/.test(call))).toEqual([]);
+    expect((await f.calls()).filter((call) => / up -d$|^pull | pull$/.test(call))).toEqual([]);
     expect(await f.read('.env')).toBe(before);
   });
 
@@ -268,7 +268,7 @@ posix('installer Stop and return (RAI-160)', () => {
     const busy = { FAKE_BUSY_PORT: '3111' };
     expect(f.run('1\n0\n', { extra: busy }).status).toBe(0);
     expect(f.run('', { args: ['--silent', 'install', '--port', '3111'], extra: busy }).status).toBe(0);
-    const retyped = f.run('1\nn\n2\n3111\n0\n', { extra: { ...busy, QUEUEBOT_TEST_ASK_KEEP: '1' } });
+    const retyped = f.run('1\nn\n2\n3111\n0\n', { extra: { ...busy, PULLTURN_TEST_ASK_KEEP: '1' } });
     expect(retyped.status, retyped.text).toBe(0);
     expect(retyped.text).not.toContain('That port appears busy.');
   });

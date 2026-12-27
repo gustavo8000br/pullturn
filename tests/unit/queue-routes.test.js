@@ -53,7 +53,7 @@ async function createHarness({ domainService, resolveUser = async () => null, be
   const sessionHeaders = { host: 'localhost:3000', origin: 'https://localhost:3000', cookie: `${cookie.name}=${cookie.value}` };
   const headers = { ...sessionHeaders, 'x-csrf-token': session.json().csrfToken };
   // OPS-31 X1 (A0): routes hand the repository a derived actor reference, never the cookie value. Derived independently here.
-  const actorId = `panel_${createHash('sha256').update(`queuebot:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
+  const actorId = `panel_${createHash('sha256').update(`pullturn:panel-actor:v1:${cookie.value}`).digest('hex').slice(0, 16)}`;
   return { app, repository, integrations, headers, sessionHeaders, rawInject, actorId, sessionCookieValue: cookie.value };
 }
 
