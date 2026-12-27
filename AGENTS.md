@@ -151,6 +151,7 @@ O proprietário desenvolve pelo Orca. Numa sessão dentro do Orca, as regras des
 - **Pesquisa:** a etapa de pesquisa do `@analyst` é feita por um worker `antigravity`, que assume o papel do `@analyst` e entrega a mesma nota de pesquisa, com as fontes exigidas em "Pesquisa técnica obrigatória".
 - **Alternativa:** fora do Orca, ou se o worker não puder ser iniciado, use os subagentes como antes e avise o proprietário.
 - **Guarda-corpo:** desligado por completo desde 2026-12-23; nenhum agente nem as configurações do projeto o ligam. Não altere hooks nem permissões sem o proprietário.
+- **Comandos de Bash simples (proprietário, 2026-12-26):** um comando por chamada. Não use flags de expansão do zsh (`${(...)...}`), expansão dentro de `${...}` (`${${x}}`, `${$(cmd)}`) nem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. O Claude Code pede confirmação para o que não consegue analisar, mesmo em `bypassPermissions`; o `.claude/hooks/no-prompt-bash-guard.cjs` nega esses comandos, e em bypass nega qualquer confirmação de Bash em vez de perguntar (limites em `.claude/hooks/README.md`).
 - **Perguntas em pop-up:** toda pergunta que o proprietário precisa responder é apresentada com a ferramenta `AskUserQuestion`, em português, e nunca apenas no texto da resposta. Workers não perguntam direto ao proprietário: perguntam ao coordenador pela orquestração, e o coordenador abre o pop-up. Esta regra define como perguntar, não muda quando perguntar.
 
 ## Erros e diagnóstico

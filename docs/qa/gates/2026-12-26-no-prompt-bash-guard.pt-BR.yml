@@ -1,0 +1,32 @@
+schema: 1
+story: 'Proteção de Bash contra confirmações'
+gate: CONCERNS
+score: 8.0/10
+reviewer: Quinn (Arquiteto de Testes)
+reviewed_revision: 'working-tree:gustavo8000br/d3-noprompt (sem commit)'
+updated: '2026-12-26'
+status_reason: 'O hook nega formas reproduzidas de Bash não analisáveis antes da execução e nega toda PermissionRequest de Bash em modo bypass, portanto não aprova um comando perigoso. O fallback amplo pode interromper automação inofensiva, enquanto entrada inválida e falhas de inicialização/execução do hook falham abertas; esta revisão não validou o despacho real de hooks pelo Claude Code.'
+top_issues:
+  - id: FP-001
+    severity: medium
+    finding: 'PermissionRequest nega qualquer confirmação de Bash em bypassPermissions, inclusive comandos inofensivos que chegaram à confirmação por outro motivo. Isso pode interromper um worker sem supervisão, embora não execute o comando.'
+    suggested_action: 'Manter a política de negação se evitar perguntas ao proprietário for prioridade; acrescentar cenários representativos de confirmações benignas e documentar que o worker pode parar e exigir recuperação pelo coordenador.'
+  - id: SAFE-001
+    severity: medium
+    finding: 'JSON inválido, campo command ausente e falhas do hook não negam a execução. Isso preserva compatibilidade, mas deixa a confirmação do proprietário possível e faz a proteção falhar aberta.'
+    suggested_action: 'Manter explícito esse comportamento em falhas e verificar inicialização e despacho do hook numa sessão real do Claude Code antes de afirmar cobertura de runtime.'
+  - id: TEST-001
+    severity: medium
+    finding: 'A cobertura unitária exercita o detector e a resposta JSON do hook, mas não o despacho pelo Claude Code, a ordem dos eventos, timeout ou falha do processo Node.'
+    suggested_action: 'Tratar a evidência apenas como contrato unitário; executar esses cenários de runtime num ambiente Claude Code compatível quando disponível.'
+waiver: { active: false }
+quality_score: 80
+evidence:
+  tests_reviewed: 'tests/unit/no-prompt-bash-guard.test.js: inspecionado, não executado; CI existente não foi repetido'
+  files_reviewed: ['.claude/hooks/no-prompt-bash-guard.cjs', '.claude/settings.json', '.claude/hooks/README.md', 'tests/unit/no-prompt-bash-guard.test.js', 'tests/unit/claude-governance-contract.test.js']
+  relevant_findings: 'Há casos de teste para formas representativas detectadas, comandos comuns permitidos, negação PreToolUse com saída 2, negação PermissionRequest em bypass e passagem nos demais modos. A implementação não contém resposta allow. O README registra o escopo da reprodução e as lacunas conhecidas.'
+limitations:
+  - 'O despacho real pelo Claude Code não foi exercitado; as afirmações de integração do hook se baseiam na configuração e inspeção unitária.'
+  - 'A detecção PreToolUse é um analisador textual direcionado, não um parser completo de shell; formas não reconhecidas podem chegar à confirmação de fallback.'
+  - 'Entrada inválida e falhas do processo falham abertas. A negação PermissionRequest em bypass falha fechada para a chamada de ferramenta pendente.'
+  - 'O gerador de saudação não pôde executar porque falta execa neste checkout; CI e testes não foram executados novamente.'

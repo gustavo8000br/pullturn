@@ -2,6 +2,10 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## No more Bash confirmation prompts — 2026-12-26
+
+- **2026-12-26 — governance (owner):** Claude Code asks for confirmation, even in `bypassPermissions`, when it cannot parse a command. New `.claude/hooks/no-prompt-bash-guard.cjs`: `PreToolUse` denies the zsh constructs that reproduced the prompt, and `PermissionRequest` denies any remaining Bash prompt in bypass mode instead of asking. Simple-commands rule added to `AGENTS.md` and the agent definitions. Limits in `.claude/hooks/README.md`. Documentation checked: hooks README, `AGENTS.md`, both internal changelogs (en/pt-BR) updated; product docs: nothing to update, no product change.
+
 ## Manual refund option: owner decisions (OPS-31) — 2026-12-24
 
 - **2026-12-24 — documentation:** ACs 42-50 (three refund options per queue) recorded as Draft in the OPS-31 story; owner decisions P-1..P-7 written with four options each in `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). No product code changed.

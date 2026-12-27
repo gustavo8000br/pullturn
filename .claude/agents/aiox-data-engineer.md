@@ -101,3 +101,7 @@ When task says "ask user": decide autonomously, document as `[AUTO-DECISION] {q}
 - NEVER drop tables or columns without explicit approval in spawn prompt
 - ALWAYS validate RLS policies after schema changes
 - ALWAYS run dry-run before applying migrations when possible
+
+## Comandos de Bash (proprietário, 2026-12-26)
+
+Comandos simples, um por chamada. Sem flags de expansão do zsh (`${(...)...}`), sem expansão dentro de `${...}` e sem `:#`, `:|`, `:*`, `::=`; lógica maior vai num script em arquivo. Se um comando for negado por pedir confirmação, reescreva-o; não peça ao proprietário (AGENTS.md).

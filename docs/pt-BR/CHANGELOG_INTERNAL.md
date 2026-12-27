@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG_INTERNAL.md)
 
+## Fim das confirmações de Bash — 2026-12-26
+
+- **2026-12-26 — governança (proprietário):** o Claude Code pede confirmação, mesmo em `bypassPermissions`, quando não consegue analisar um comando. Novo `.claude/hooks/no-prompt-bash-guard.cjs`: o `PreToolUse` nega as construções do zsh que reproduziram o aviso, e o `PermissionRequest` nega em bypass qualquer confirmação de Bash restante em vez de perguntar. Regra de comandos simples no `AGENTS.md` e nas definições dos agentes. Limites em `.claude/hooks/README.md`. Documentação conferida: README dos hooks, `AGENTS.md` e os dois changelogs internos (en/pt-BR) atualizados; docs do produto: nada a atualizar, sem mudança de produto.
+
 ## Opção de devolução manual: decisões do dono (OPS-31) — 2026-12-24
 
 - **2026-12-24 — documentação:** ACs 42-50 (três opções de devolução por fila) registradas em Draft na story OPS-31; decisões do dono P-1..P-7 escritas com quatro opções cada em `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). Nenhum código de produto mudou.
