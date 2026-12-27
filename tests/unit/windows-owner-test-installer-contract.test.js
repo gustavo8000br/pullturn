@@ -215,7 +215,7 @@ describe('AC-T1/T3: guard placement and secrecy in the generated installer', () 
     expect(guardCall).toBeLessThan(end);
     // Inside the block, the definitions are followed by the single guard call; every main-flow action comes after it.
     const afterGuard = testScript.slice(end);
-    for (const marker of ['Prompt-Language)', 'Clear-InstallerScreen\n', 'Write-Host (T \'header\')', 'while ($true)', 'Setup-Product }']) {
+    for (const marker of ['Prompt-Language)', 'Clear-InstallerScreen\n', 'Write-Host (T \'header\')', 'while ($true)', "Invoke-Action 'Setup-Product' }"]) {
       expect(afterGuard.indexOf(marker), marker).toBeGreaterThan(0);
     }
     expect(testScript.match(/function Invoke-TestPasswordGuard/g)).toHaveLength(1);

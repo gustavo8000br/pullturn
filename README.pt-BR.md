@@ -16,7 +16,7 @@ Um **chatbot da Twitch com painel local para o streamer** organizar filas de Gen
 
 1. Instale/inicie Docker Engine ou Docker Desktop com Compose v2; se necessário, o instalador oferece instruções oficiais do fornecedor.
 2. Baixe e execute o instalador para seu sistema em [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases) (as builds atuais são marcadas como pre-release). O app do usuário usa imagem pré-compilada; não exige Node.js, npm, clone do código nem build local. Consulte a [disponibilidade do instalador](docs/pt-BR/INSTALADORES.md).
-3. Escolha **Instalar / Iniciar**, confie no certificado local e abra a URL do painel mostrada pelo instalador, conforme [Instalação](docs/pt-BR/INSTALACAO.md).
+3. Escolha **Iniciar / Instalar**, confie no certificado local e abra a URL do painel mostrada pelo instalador, conforme [Instalação](docs/pt-BR/INSTALACAO.md).
 4. Conecte seu aplicativo Twitch em **Conexão do canal**. O [manual do usuário](docs/MANUAL_DE_USUARIO-pt_BR.md) explica filas, comandos, widgets OBS, recuperação, atualização e desinstalação.
 
 Desenvolvedores: consulte [Desenvolvimento](docs/pt-BR/DESENVOLVIMENTO.md): execute `npm ci` uma vez e depois `npm run dev` para HTTPS com hot reload e banco de desenvolvimento isolado.

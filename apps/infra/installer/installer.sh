@@ -19,6 +19,7 @@ CLI_LOCALE=''
 DATA_POLICY='keep'
 ERASE_CONFIRMED=0
 DATA_POLICY_EXPLICIT=0
+SAVED_PORT=''
 
 if [ -z "$INSTALL_HOME" ]; then
   if [ "$(uname -s)" = Darwin ]; then
@@ -52,9 +53,9 @@ msg() {
     pt-BR:state_not_installed) printf '%s\n' 'Nenhuma instalação local detectada.' ;;
     en:state_not_installed) printf '%s\n' 'No local installation detected.' ;;
     es:state_not_installed) printf '%s\n' 'No se detectó una instalación local.' ;;
-    pt-BR:menu) printf '%s\n' '1) Instalar / Iniciar   2) Atualizar   3) Desinstalar   0) Sair' ;;
-    en:menu) printf '%s\n' '1) Install / Start   2) Update   3) Uninstall   0) Exit' ;;
-    es:menu) printf '%s\n' '1) Instalar / Iniciar   2) Actualizar   3) Desinstalar   0) Salir' ;;
+    pt-BR:menu) printf '%s\n' '1) Iniciar / Instalar   2) Atualizar   3) Desinstalar   4) Parar   0) Sair' ;;
+    en:menu) printf '%s\n' '1) Start / Install   2) Update   3) Uninstall   4) Stop   0) Exit' ;;
+    es:menu) printf '%s\n' '1) Iniciar / Instalar   2) Actualizar   3) Desinstalar   4) Detener   0) Salir' ;;
     pt-BR:choice) printf 'Escolha uma opção: ' ;;
     en:choice) printf 'Choose an option: ' ;;
     es:choice) printf 'Elige una opción: ' ;;
@@ -167,6 +168,48 @@ msg() {
     pt-BR:open_failed) printf '%s\n' 'O painel ainda não respondeu. Verifique os logs do bot e tente novamente.' ;;
     en:open_failed) printf '%s\n' 'The panel did not respond yet. Check bot logs and try again.' ;;
     es:open_failed) printf '%s\n' 'El panel todavía no respondió. Revisa los registros del bot e inténtalo de nuevo.' ;;
+    pt-BR:stop_explain) printf '%s\n' 'Parar desliga o bot e o painel neste computador.' 'Filas, histórico, conexão com a Twitch e configurações continuam salvos.' '' 'Enquanto estiver parado:' '- os comandos do chat não respondem e os widgets do OBS não atualizam;' '- resgates feitos na Twitch são conferidos quando o bot voltar.' '' 'Antes de parar:' '- para não receber resgates novos, feche as filas no painel;' '- atenda quem já foi chamado: se o prazo acabar com o bot parado, a' '  pessoa é marcada como ausente na volta.' ;;
+    en:stop_explain) printf '%s\n' 'Stopping turns off the bot and the panel on this computer.' 'Queues, history, Twitch connection, and settings stay saved.' '' 'While it is stopped:' '- chat commands do not answer and OBS widgets do not update;' '- redemptions made on Twitch are checked when the bot is back.' '' 'Before stopping:' '- to avoid new redemptions, close the queues in the panel;' '- serve anyone already called: if their time runs out while the bot is' '  stopped, they are marked absent when it is back.' ;;
+    es:stop_explain) printf '%s\n' 'Detener apaga el bot y el panel en este equipo.' 'Las colas, el historial, la conexión con Twitch y la configuración siguen' 'guardados.' '' 'Mientras esté detenido:' '- los comandos del chat no responden y los widgets de OBS no se actualizan;' '- los canjes hechos en Twitch se revisan cuando el bot vuelva.' '' 'Antes de detener:' '- para no recibir canjes nuevos, cierra las colas en el panel;' '- atiende a quien ya fue llamado: si el plazo termina con el bot detenido,' '  la persona queda marcada como ausente al volver.' ;;
+    pt-BR:stop_confirm) printf 'Parar agora? (s/N): ' ;;
+    en:stop_confirm) printf 'Stop now? (y/N): ' ;;
+    es:stop_confirm) printf '¿Detener ahora? (s/N): ' ;;
+    pt-BR:stop_cancelled) printf '%s\n' 'Nada mudou. O bot continua ligado.' ;;
+    en:stop_cancelled) printf '%s\n' 'Nothing changed. The bot is still running.' ;;
+    es:stop_cancelled) printf '%s\n' 'Nada cambió. El bot sigue encendido.' ;;
+    pt-BR:stop_progress) printf '%s\n' 'Parando o bot e o banco de dados. Pode levar cerca de um minuto...' ;;
+    en:stop_progress) printf '%s\n' 'Stopping the bot and the database. This can take about a minute...' ;;
+    es:stop_progress) printf '%s\n' 'Deteniendo el bot y la base de datos. Puede tardar cerca de un minuto...' ;;
+    pt-BR:stop_done) printf '%s\n' 'Bot parado. Seus dados continuam salvos.' 'Ele continua parado mesmo depois de reiniciar o computador.' 'Para voltar, escolha 1) Iniciar / Instalar.' ;;
+    en:stop_done) printf '%s\n' 'Bot stopped. Your data is still saved.' 'It stays stopped even after you restart the computer.' 'To turn it back on, choose 1) Start / Install.' ;;
+    es:stop_done) printf '%s\n' 'Bot detenido. Tus datos siguen guardados.' 'Seguirá detenido incluso después de reiniciar el equipo.' 'Para volver, elige 1) Iniciar / Instalar.' ;;
+    pt-BR:stop_not_running) printf '%s\n' 'O bot não está ligado neste computador. Nada mudou.' 'Para ligar, escolha 1) Iniciar / Instalar.' ;;
+    en:stop_not_running) printf '%s\n' 'The bot is not running on this computer. Nothing changed.' 'To turn it on, choose 1) Start / Install.' ;;
+    es:stop_not_running) printf '%s\n' 'El bot no está encendido en este equipo. Nada cambió.' 'Para encenderlo, elige 1) Iniciar / Instalar.' ;;
+    pt-BR:stop_failed) printf '%s\n' 'Não foi possível confirmar que o bot parou. Seus dados não foram apagados.' 'Escolha 4) Parar de novo. Se continuar assim, reinicie o Docker e tente' 'outra vez.' ;;
+    en:stop_failed) printf '%s\n' 'Could not confirm that the bot stopped. Your data was not erased.' 'Choose 4) Stop again. If this continues, restart Docker and try once more.' ;;
+    es:stop_failed) printf '%s\n' 'No se pudo confirmar que el bot se detuvo. Tus datos no se borraron.' 'Elige 4) Detener de nuevo. Si continúa, reinicia Docker e inténtalo otra' 'vez.' ;;
+    pt-BR:start_local) printf '%s\n' '[2/4] Esta versão já está no computador; não é preciso baixar de novo.' ;;
+    en:start_local) printf '%s\n' '[2/4] This version is already on this computer; no new download is needed.' ;;
+    es:start_local) printf '%s\n' '[2/4] Esta versión ya está en el equipo; no hace falta descargarla de nuevo.' ;;
+    pt-BR:start_other_version) printf 'Versão instalada: %s\nVersão deste instalador: %s\n' "$2" "$3"; printf '%s\n' 'O bot vai passar para a versão deste instalador, com os seus dados.' 'Se ela for mais antiga que a instalada, não continue: use o instalador' 'mais novo.' ;;
+    en:start_other_version) printf 'Installed version: %s\nThis installer'\''s version: %s\n' "$2" "$3"; printf '%s\n' 'The bot will move to this installer'\''s version, with your data.' 'If it is older than the installed one, do not continue: use the newest' 'installer.' ;;
+    es:start_other_version) printf 'Versión instalada: %s\nVersión de este instalador: %s\n' "$2" "$3"; printf '%s\n' 'El bot pasará a la versión de este instalador, con tus datos.' 'Si es más antigua que la instalada, no continúes: usa el instalador más' 'nuevo.' ;;
+    pt-BR:start_other_confirm) printf 'Continuar? (s/N): ' ;;
+    en:start_other_confirm) printf 'Continue? (y/N): ' ;;
+    es:start_other_confirm) printf '¿Continuar? (s/N): ' ;;
+    pt-BR:start_cancelled) printf '%s\n' 'Nada mudou.' ;;
+    en:start_cancelled) printf '%s\n' 'Nothing changed.' ;;
+    es:start_cancelled) printf '%s\n' 'Nada cambió.' ;;
+    pt-BR:start_port_busy) printf 'Outro programa está usando a porta %s. O bot não foi ligado e nada mudou.\n' "$PORT"; printf '%s\n' 'Feche esse programa e escolha 1) de novo.' 'Para usar outra porta, escolha 1), responda n em "Manter configurações?" e' 'atualize o endereço de callback na Twitch.' ;;
+    en:start_port_busy) printf 'Another program is using port %s. The bot was not turned on and nothing\nchanged.\n' "$PORT"; printf '%s\n' 'Close that program and choose 1) again.' 'To use another port, choose 1), answer n to "Keep settings?", and update' 'the callback address on Twitch.' ;;
+    es:start_port_busy) printf 'Otro programa está usando el puerto %s. El bot no se encendió y nada\ncambió.\n' "$PORT"; printf '%s\n' 'Cierra ese programa y elige 1) de nuevo.' 'Para usar otro puerto, elige 1), responde n en la pregunta de mantener la' 'configuración y actualiza la dirección de callback en Twitch.' ;;
+    pt-BR:docker_not_responding) printf '%s\n' 'O Docker está instalado, mas não respondeu.' 'Abra o Docker Desktop, espere ele ficar pronto e tente de novo.' 'No Linux, inicie o serviço do Docker e confira se o seu usuário pode usá-lo.' ;;
+    en:docker_not_responding) printf '%s\n' 'Docker is installed but did not respond.' 'Open Docker Desktop, wait until it is ready, and try again.' 'On Linux, start the Docker service and check that your user can use it.' ;;
+    es:docker_not_responding) printf '%s\n' 'Docker está instalado, pero no respondió.' 'Abre Docker Desktop, espera a que esté listo e inténtalo de nuevo.' 'En Linux, inicia el servicio de Docker y comprueba que tu usuario puede usarlo.' ;;
+    pt-BR:stop_unknown) printf '%s\n' 'Não foi possível verificar se o bot está ligado.' 'Se o Docker estava fechado, o bot pode voltar sozinho quando ele abrir.' 'Para mantê-lo parado, abra o Docker e escolha 4) Parar.' ;;
+    en:stop_unknown) printf '%s\n' 'Could not check whether the bot is running.' 'If Docker was closed, the bot may come back on its own when Docker opens.' 'To keep it stopped, open Docker and choose 4) Stop.' ;;
+    es:stop_unknown) printf '%s\n' 'No se pudo comprobar si el bot está encendido.' 'Si Docker estaba cerrado, el bot puede volver solo cuando se abra.' 'Para mantenerlo detenido, abre Docker y elige 4) Detener.' ;;
     *) printf '%s\n' "$1" ;;
   esac
 }
@@ -195,10 +238,12 @@ open_url() {
 
 ensure_docker() {
   if command -v "$DOCKER_BIN" >/dev/null 2>&1 && "$DOCKER_BIN" compose version >/dev/null 2>&1; then
-    if ! architecture=$("$DOCKER_BIN" info --format '{{.Architecture}}' 2>/dev/null); then msg architecture_unavailable; return 1; fi
+    # Status 2 tells Stop that the daemon did not answer, so it cannot know whether the bot is running.
+    if ! architecture=$("$DOCKER_BIN" info --format '{{.Architecture}}' 2>/dev/null); then msg docker_not_responding; return 2; fi
     architecture=$(printf '%s' "$architecture" | tr '[:upper:]' '[:lower:]')
     case "$architecture" in
       amd64|x86_64|arm64|aarch64) return 0 ;;
+      '') msg architecture_unavailable; return 1 ;;
       *) msg architecture_unsupported "$architecture"; return 1 ;;
     esac
   fi
@@ -311,11 +356,11 @@ verify_uninstall_resources() {
 decode_compose() {
   community_catalog_directory=${LOCAL_COMMUNITY_CATALOG_DIRECTORY:-.local/community-catalogs}
   case "$community_catalog_directory" in /*) ;; *) community_catalog_directory="$INSTALL_HOME/$community_catalog_directory" ;; esac
-  mkdir -p "$community_catalog_directory"
+  mkdir -p "$community_catalog_directory" || write_failed
   if printf '%s' "$COMPOSE_B64" | base64 -d >/dev/null 2>&1; then
-    printf '%s' "$COMPOSE_B64" | base64 -d > "$COMPOSE_FILE"
+    printf '%s' "$COMPOSE_B64" | base64 -d > "$COMPOSE_FILE" || write_failed
   else
-    printf '%s' "$COMPOSE_B64" | base64 -D > "$COMPOSE_FILE"
+    printf '%s' "$COMPOSE_B64" | base64 -D > "$COMPOSE_FILE" || write_failed
   fi
 }
 
@@ -327,23 +372,40 @@ port_busy() {
   return 1
 }
 
+bot_running() {
+  bot_ids=$("$DOCKER_BIN" ps --quiet --filter "label=com.docker.compose.project=$PROJECT_NAME" --filter 'label=com.docker.compose.service=bot') || return 1
+  [ -n "$bot_ids" ]
+}
+
+# A port held by our own running bot is not taken.
+port_taken() {
+  port_busy "$1" || return 1
+  if [ -n "$SAVED_PORT" ] && [ "$1" = "$SAVED_PORT" ] && bot_running; then return 1; fi
+  return 0
+}
+
 ask_port() {
   if [ "$NON_INTERACTIVE" = 1 ]; then
     PORT=${CLI_PORT:-${PORT:-3000}}
     if ! valid_port "$PORT"; then msg port_invalid; return 1; fi
-    if port_busy "$PORT"; then msg port_busy; return 1; fi
+    if port_taken "$PORT"; then msg port_busy; return 1; fi
     return 0
   fi
   while :; do
     msg port; IFS= read -r PORT || PORT=''
     [ -n "$PORT" ] || PORT=3000
     if ! valid_port "$PORT"; then msg port_invalid; continue; fi
-    if port_busy "$PORT"; then msg port_busy; continue; fi
+    if port_taken "$PORT"; then msg port_busy; continue; fi
     return 0
   done
 }
 
+# A failed file write ends the action at once; no success message may follow.
+write_failed() { msg failure; exit 1; }
+
+# $1: IMAGE_TAG to record; defaults to this installer's image.
 write_config() {
+  config_tag=${1:-$RELEASE_IMAGE_TAG}
   umask 077
   community_catalog_directory=''
   existing_config=''
@@ -357,10 +419,10 @@ write_config() {
     case "$community_catalog_directory" in /*) ;; *) community_catalog_directory="$INSTALL_HOME/$community_catalog_directory" ;; esac
   fi
   if [ -n "$existing_config" ]; then
-    { printf 'APP_PORT=%s\nIMAGE_TAG=%s\nPRODUCT_INITIAL_LOCALE=%s\nLOCAL_COMMUNITY_CATALOG_DIRECTORY=%s\n' "$PORT" "$RELEASE_IMAGE_TAG" "$LOCALE" "$community_catalog_directory"; cat "$existing_config"; } > "$ENV_FILE"
+    { printf 'APP_PORT=%s\nIMAGE_TAG=%s\nPRODUCT_INITIAL_LOCALE=%s\nLOCAL_COMMUNITY_CATALOG_DIRECTORY=%s\n' "$PORT" "$config_tag" "$LOCALE" "$community_catalog_directory"; cat "$existing_config"; } > "$ENV_FILE" || write_failed
     rm -f "$existing_config"
   else
-    printf 'APP_PORT=%s\nIMAGE_TAG=%s\nPRODUCT_INITIAL_LOCALE=%s\nLOCAL_COMMUNITY_CATALOG_DIRECTORY=%s\n' "$PORT" "$RELEASE_IMAGE_TAG" "$LOCALE" "$community_catalog_directory" > "$ENV_FILE"
+    printf 'APP_PORT=%s\nIMAGE_TAG=%s\nPRODUCT_INITIAL_LOCALE=%s\nLOCAL_COMMUNITY_CATALOG_DIRECTORY=%s\n' "$PORT" "$config_tag" "$LOCALE" "$community_catalog_directory" > "$ENV_FILE" || write_failed
   fi
   chmod 600 "$ENV_FILE"
   decode_compose
@@ -387,42 +449,123 @@ wait_for_panel() {
   return 1
 }
 
+# Accepts only an explicit yes in the current language.
+confirmed() {
+  case "$LOCALE:$1" in
+    pt-BR:[sS]|pt-BR:[sS][iI][mM]|en:[yY]|en:[yY][eE][sS]|es:[sS]|es:[sS][iI]|es:[sS]í|es:[sS]Í) return 0 ;;
+  esac
+  return 1
+}
+
 install_or_start() {
   msg progress_docker
   ensure_docker || return 1
   mkdir -p "$INSTALL_HOME"
+  existing_install=0
+  saved_tag=''
+  SAVED_PORT=''
   if [ -f "$ENV_FILE" ]; then
+    existing_install=1
+    saved_tag=$(sed -n 's/^IMAGE_TAG=//p' "$ENV_FILE" | head -n 1)
     PORT=$(sed -n 's/^APP_PORT=//p' "$ENV_FILE" | head -n 1)
+    valid_port "$PORT" || PORT=3000
+    SAVED_PORT=$PORT
     CURRENT_LOCALE=$(sed -n 's/^PRODUCT_INITIAL_LOCALE=//p' "$ENV_FILE" | head -n 1)
     case "$CURRENT_LOCALE" in pt-BR|en|es) LOCALE=$CURRENT_LOCALE ;; esac
     if [ "$NON_INTERACTIVE" = 1 ]; then
       [ -n "$CLI_LOCALE" ] && LOCALE=$CLI_LOCALE
       [ -n "$CLI_PORT" ] && PORT=$CLI_PORT
-      ask_port || return 1
     else
-    printf 'Current settings: locale=%s port=%s\n' "$LOCALE" "${PORT:-3000}"
-    if [ "$TEST_MODE" != 1 ]; then
-      case "$LOCALE" in pt-BR) printf 'Manter configurações? [S/n]: ' ;; en) printf 'Keep settings? [Y/n]: ' ;; es) printf '¿Mantener configuración? [S/n]: ' ;; esac
-      IFS= read -r change || change=''
-      case "$LOCALE:$change" in pt-BR:n|pt-BR:N|en:n|en:N|es:n|es:N) choose_language; ask_port ;; *) : ;; esac
-    fi
+      printf 'Current settings: locale=%s port=%s\n' "$LOCALE" "$PORT"
+      if [ "$TEST_MODE" != 1 ] || [ "${PULLTURN_TEST_ASK_KEEP:-0}" = 1 ]; then
+        case "$LOCALE" in pt-BR) printf 'Manter configurações? [S/n]: ' ;; en) printf 'Keep settings? [Y/n]: ' ;; es) printf '¿Mantener configuración? [S/n]: ' ;; esac
+        IFS= read -r change || change=''
+        case "$LOCALE:$change" in pt-BR:n|pt-BR:N|en:n|en:N|es:n|es:N) choose_language; ask_port ;; *) : ;; esac
+      fi
     fi
     valid_port "$PORT" || PORT=3000
   else
-    mkdir -p "$INSTALL_HOME"
     [ -n "$LOCALE" ] || choose_language || return 1
     ask_port || return 1
   fi
+
+  # Every check below runs before any file is written.
+  if [ "$existing_install" = 1 ]; then
+    if [ -n "$saved_tag" ] && [ "$saved_tag" != "$RELEASE_IMAGE_TAG" ]; then
+      if ! containers=$(project_resource_ids containers) || ! volumes=$(project_resource_ids volumes); then msg failure; return 1; fi
+      if [ -n "$containers$volumes" ]; then
+        msg start_other_version "${saved_tag%@*}" "${RELEASE_IMAGE_TAG%@*}"
+        if [ "$NON_INTERACTIVE" != 1 ]; then
+          msg start_other_confirm
+          IFS= read -r answer || answer=''
+          confirmed "$answer" || { msg start_cancelled; return 0; }
+        fi
+      fi
+    fi
+    if port_taken "$PORT"; then
+      if [ "$PORT" = "$SAVED_PORT" ]; then msg start_port_busy; else msg port_busy; fi
+      return 1
+    fi
+  fi
+  # Ask Docker, not the saved IMAGE_TAG: a failed download may have left a tag without its image.
+  image_is_local=0
+  if "$DOCKER_BIN" image inspect "$IMAGE:$RELEASE_IMAGE_TAG" >/dev/null 2>&1; then image_is_local=1; fi
+
   msg callback
-  write_config
-  msg progress_images
-  if ! compose config --images; then msg failure; return 1; fi
-  pull_product_image || return 1
-  msg progress_pull
-  if ! compose pull; then msg failure; return 1; fi
+  if [ "$existing_install" = 1 ] && [ "$image_is_local" = 0 ]; then write_config "$saved_tag"; else write_config; fi
+  if [ "$image_is_local" = 1 ]; then
+    msg start_local
+  else
+    msg progress_images
+    if ! IMAGE_TAG="$RELEASE_IMAGE_TAG" compose config --images; then msg failure; return 1; fi
+    pull_product_image || return 1
+    msg progress_pull
+    if ! IMAGE_TAG="$RELEASE_IMAGE_TAG" compose pull; then msg failure; return 1; fi
+    set_image_tag "$RELEASE_IMAGE_TAG" || { msg failure; return 1; }
+  fi
   msg progress_start
-  if ! compose up -d || ! wait_for_panel; then msg failure; return 1; fi
+  if ! IMAGE_TAG="$RELEASE_IMAGE_TAG" compose up -d || ! wait_for_panel; then msg failure; return 1; fi
   printf '%s\n' "https://localhost:$PORT"
+}
+
+# Stop works by the project label only, so a damaged folder cannot keep the bot running.
+running_ids() {
+  "$DOCKER_BIN" ps --quiet --filter "label=com.docker.compose.project=$PROJECT_NAME" "$@"
+}
+
+# Everything that uses the database goes first; nothing loses it before finishing.
+stop_project() {
+  all_ids=$(running_ids) || return 1
+  database_ids=$(running_ids --filter 'label=com.docker.compose.service=db') || return 1
+  other_ids=''
+  for id in $all_ids; do
+    case " $(printf '%s' "$database_ids" | tr '\n' ' ') " in *" $id "*) ;; *) other_ids="$other_ids $id" ;; esac
+  done
+  # Word splitting is intended: the values are container IDs.
+  if [ -n "$other_ids" ]; then "$DOCKER_BIN" stop $other_ids >/dev/null || return 1; fi
+  if [ -n "$database_ids" ]; then "$DOCKER_BIN" stop $database_ids >/dev/null || return 1; fi
+  remaining_ids=$(running_ids) || return 1
+  [ -z "$remaining_ids" ]
+}
+
+do_stop() {
+  [ -n "$LOCALE" ] || LOCALE=pt-BR
+  if ensure_docker; then :; else
+    docker_status=$?
+    [ "$docker_status" != 2 ] || msg stop_unknown
+    return 1
+  fi
+  running=$(running_ids) || { msg stop_failed; return 1; }
+  [ -n "$running" ] || { msg stop_not_running; return 0; }
+  if [ "$NON_INTERACTIVE" != 1 ]; then
+    msg stop_explain
+    msg stop_confirm
+    IFS= read -r answer || answer=''
+    confirmed "$answer" || { msg stop_cancelled; return 0; }
+  fi
+  msg stop_progress
+  stop_project || { msg stop_failed; return 1; }
+  msg stop_done
 }
 
 confirm_word() { case "$LOCALE" in pt-BR) CONFIRM_WORD=APAGAR ;; en) CONFIRM_WORD=DELETE ;; es) CONFIRM_WORD=ELIMINAR ;; esac; }
@@ -537,7 +680,7 @@ parse_args() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --silent|--non-interactive) NON_INTERACTIVE=1 ;;
-      install|update|uninstall)
+      install|update|uninstall|stop)
         [ -z "$CLI_ACTION" ] || { printf '%s\n' 'Choose only one action.' >&2; return 2; }
         CLI_ACTION=$1; NON_INTERACTIVE=1 ;;
       --locale|--port)
@@ -555,16 +698,17 @@ parse_args() {
         DATA_POLICY=erase; DATA_POLICY_EXPLICIT=1 ;;
       --confirm-erase) ERASE_CONFIRMED=1 ;;
       --help|-h)
-        printf '%s\n' 'Usage: installer.sh [--silent] [install|update|uninstall] [--locale pt-BR|en|es] [--port 1-65535] [--keep-data | --erase-data --confirm-erase]'
+        printf '%s\n' 'Usage: installer.sh [--silent] [install|update|uninstall|stop] [--locale pt-BR|en|es] [--port 1-65535] [--keep-data | --erase-data --confirm-erase]'
         return 3 ;;
       *) printf 'Unknown installer option: %s\n' "$1" >&2; return 2 ;;
     esac
     shift
   done
-  if [ "$NON_INTERACTIVE" = 1 ] && [ -z "$CLI_ACTION" ]; then printf '%s\n' 'A silent run requires install, update, or uninstall.' >&2; return 2; fi
+  if [ "$NON_INTERACTIVE" = 1 ] && [ -z "$CLI_ACTION" ]; then printf '%s\n' 'A silent run requires install, update, uninstall, or stop.' >&2; return 2; fi
   if [ "$ERASE_CONFIRMED" = 1 ] && [ "$DATA_POLICY" != erase ]; then printf '%s\n' '--confirm-erase requires --erase-data.' >&2; return 2; fi
   if [ "$DATA_POLICY" = erase ] && [ "$ERASE_CONFIRMED" != 1 ]; then printf '%s\n' 'Erasing data requires both --erase-data and --confirm-erase.' >&2; return 2; fi
   if [ -n "$CLI_PORT$CLI_LOCALE" ] && [ "$CLI_ACTION" != install ]; then printf '%s\n' '--locale and --port are supported only for install.' >&2; return 2; fi
+  if [ "$DATA_POLICY" = erase ] && [ "$CLI_ACTION" = stop ]; then printf '%s\n' 'Stop never erases data; remove --erase-data.' >&2; return 2; fi
   if [ "$DATA_POLICY" = erase ] && [ "$CLI_ACTION" = install ]; then printf '%s\n' 'Use update or uninstall with --erase-data.' >&2; return 2; fi
   return 0
 }
@@ -578,16 +722,26 @@ if [ "$NON_INTERACTIVE" = 1 ]; then
     install) install_or_start ;;
     update) do_update ;;
     uninstall) do_uninstall ;;
+    stop) do_stop ;;
   esac
   exit $?
 fi
+LAST_RESULT=0
 while :; do
   printf '\n'; msg menu; msg choice; IFS= read -r ACTION || ACTION=0
   case "$ACTION" in
-    1) install_or_start ;;
-    2) do_update ;;
-    3) do_uninstall ;;
-    0|'') exit 0 ;;
-    *) printf '%s\n' '1 / 2 / 3 / 0' ;;
+    1) action=install_or_start ;;
+    2) action=do_update ;;
+    3) action=do_uninstall ;;
+    4) action=do_stop ;;
+    0|'') exit "$LAST_RESULT" ;;
+    *) printf '%s\n' '1 / 2 / 3 / 4 / 0'; continue ;;
   esac
+  # A subshell keeps `set -e` effective inside the action while the menu survives its failure.
+  set +e
+  ( set -e; "$action" )
+  LAST_RESULT=$?
+  set -e
+  saved_locale=$(sed -n 's/^PRODUCT_INITIAL_LOCALE=//p' "$ENV_FILE" 2>/dev/null | head -n 1)
+  case "$saved_locale" in pt-BR|en|es) LOCALE=$saved_locale ;; esac
 done

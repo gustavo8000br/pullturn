@@ -8,6 +8,26 @@
 
 - **2026-12-26 — fix (UI brand):** The visual check found the old brand still displayed. Panel header/breadcrumb, brand mark, tab titles (without the "— Panel" suffix), the unused brand/footer catalog keys and the overlay title now read PullTurn in pt-BR/en/es. "Local queue" as a queue mode is unchanged.
 
+## Stop in the installer (OPS-5, RAI-160) — 2026-12-24
+
+- **2026-12-24 — feature:** Both installers gained `4) Stop` and `--silent stop`. Stop works by the Compose project label (`docker stop`, database last), never through `compose.yaml` or `.env`. Item 1 skips the downloads when `docker image inspect` finds this installer's image, records a new `IMAGE_TAG` only once the image is on the computer, warns before moving to another version, checks the saved port (the bot's own port is accepted), and the menu survives a failed action. Also fixed: on Windows, `--silent install --port/--locale` over an existing installation was not saved, and a failed health check was reported as success. Tests: POSIX with a fake Docker, the PowerShell script under PowerShell 7 on Linux, the native Linux smoke and one real Docker cycle on Linux in a disposable project. Not run: Windows, Windows PowerShell 5.1, macOS. Documentation checked: installer and installation guides, user guides, both public changelogs, the `.bat` header comment. [RAI-160]
+
+## Manual refund option: owner decisions (OPS-31) — 2026-12-24
+
+- **2026-12-24 — documentation:** ACs 42-50 (three refund options per queue) recorded as Draft in the OPS-31 story; owner decisions P-1..P-7 written with four options each in `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). No product code changed.
+
+## `@architect` gates: chat `status` sources and OpenGrep rules (C3) — 2026-12-26
+
+- **2026-12-26 — documentation:** OPS-26 slice B: the source of each `!fila status` field is fixed, with no new query. OPS-28: rule-test mechanism (Vitest running the real scanner, which needs OpenGrep in the CI `tests` job), six new rules, and the leak check as the only owner of literal secret families. Documentation checked: both stories and both changelogs (en/pt-BR) updated; story index checked, no change; README, manual, guides and `.env.example`: nothing to update, no product change. [RAI-126, RAI-56, RAI-57]
+
+## `@po` validation: chat `status`, error codes and OpenGrep rules (C3) — 2026-12-24
+
+- **2026-12-24 — documentation:** `@po` GO recorded for OPS-26 slice B (`!fila status`), OPS-21 slices 1-2 (re-check) and OPS-28, with what each still needs from other roles; story index updated. Documentation checked: the three stories, the story index and both changelogs (en/pt-BR) updated; README, manual, guides and `.env.example`: nothing to update, no product change. [RAI-126, RAI-34, RAI-56, RAI-57]
+
+## Secret reads from the terminal blocked (RAI-165) — 2026-12-24
+
+- **2026-12-24 — governance (owner, option A):** `permissions.deny` now also rejects common Bash reads (`cat`, `less`, `more`, `head`, `tail`, `xxd`, `strings`, `base64`, `grep`, `rg`, `sed`, `awk`, `cp` source, `git show`, `git diff`) of `.env`, `.env.local`, `.env.product.local`, `runtime-secrets/`, `*.pem` and `*.key`; the `.env` example files stay readable. Not a security boundary: other programs (`python`, `node`, `jq`, `source`, `git cat-file`...), other invocation forms (`/bin/cat`, `sh -c`, `git -C`), quoted, globbed or linked paths, recursive searches and other file names are not covered; details in `.claude/hooks/README.md`. No product change. [RAI-165]
+
 ## Default call message: logger safety and wiring test (OPS-14, RAI-163) — 2026-12-24
 
 - **2026-12-24 — fix:** A throwing logger no longer blocks the default call sentence. The `server.mjs` catalog wiring is now tested by running the module with stubbed edges instead of matching its source. No visible change. [RAI-163]

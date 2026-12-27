@@ -36,7 +36,7 @@ Windows figures also reflect Docker Desktop prerequisites. Check the current [Wi
 
 ## First startup
 
-OPS-5 provides **one unified installer file per operating system**. Each file opens a menu for **Install / Start**, **Update**, or **Uninstall**; there are no separate updater or uninstaller downloads. When available, download the platform file from the public [GitHub Releases page](https://github.com/gustavo8000br/pullturn/releases). Each release contains one installer for Windows, macOS, and Linux, with user-facing notes in English and pt-BR taken from the matching sections of both public changelogs. The latest pre-release, `v0.4.0-916b385-beta`, was published on 2026-12-24; native Windows/macOS operator acceptance is still pending. CI artifacts are temporary engineering/QA builds, not the end-user download path. The installer includes its Compose configuration, so end users do not clone the source repository. The GHCR image package allows anonymous pulls (checked on 2026-12-23), and the release workflow checks an anonymous pull before publishing. On Linux, run the downloaded `.sh` file from its saved location as shown under [Ubuntu/Linux](#ubuntulinux).
+OPS-5 provides **one unified installer file per operating system**. Each file opens a menu for **Start / Install**, **Update**, **Uninstall**, or **Stop**; there are no separate updater or uninstaller downloads. When available, download the platform file from the public [GitHub Releases page](https://github.com/gustavo8000br/pullturn/releases). Each release contains one installer for Windows, macOS, and Linux, with user-facing notes in English and pt-BR taken from the matching sections of both public changelogs. The latest pre-release, `v0.4.0-916b385-beta`, was published on 2026-12-24; native Windows/macOS operator acceptance is still pending. CI artifacts are temporary engineering/QA builds, not the end-user download path. The installer includes its Compose configuration, so end users do not clone the source repository. The GHCR image package allows anonymous pulls (checked on 2026-12-23), and the release workflow checks an anonymous pull before publishing. On Linux, run the downloaded `.sh` file from its saved location as shown under [Ubuntu/Linux](#ubuntulinux).
 
 The first launch asks for the product language (pt-BR, English, or Spanish) and host port (3000 by default), then shows the exact panel and Twitch callback addresses. The product language can later be changed in the panel. If port 3000 is occupied, choose another port; the installer never changes it silently.
 
@@ -53,7 +53,7 @@ If Docker/Compose is unavailable, the installer asks before opening the official
    ```
 
    Enter a classic GitHub token with `read:packages` at the password prompt. Do not put it in a file. Skip this step whenever an anonymous pull succeeds.
-3. Open the downloaded release file `pullturn-setup.bat` (double-click or run it from Command Prompt/PowerShell). Choose **Install / Start**, the language, and port. The file is self-contained and works from paths containing spaces.
+3. Open the downloaded release file `pullturn-setup.bat` (double-click or run it from Command Prompt/PowerShell). Choose **Start / Install**, the language, and port. The file is self-contained and works from paths containing spaces.
 4. The installer starts Compose, waits for health, and opens the panel. The public local CA is at `%LOCALAPPDATA%\PullTurn\pullturn\.local\localhost-ca.crt`. To trust it for the current Windows user:
 
    ```powershell
@@ -115,7 +115,7 @@ The installer keeps `compose.yaml`, `.env`, and the public CA in one installatio
 | Linux | `$HOME/.local/share/pullturn` (under `$XDG_DATA_HOME` when set) |
 | macOS | `$HOME/Library/Application Support/PullTurn/pullturn` |
 
-To use another folder, set `PULLTURN_INSTALL_HOME` to an absolute path **every time** you open the installer (install, update, and uninstall); the choice is not saved. Use a dedicated folder: **Uninstall → Erase all product data** deletes the whole folder, including any other files in it.
+To use another folder, set `PULLTURN_INSTALL_HOME` to an absolute path **every time** you open the installer (install, update, uninstall, and stop); the choice is not saved. Use a dedicated folder: **Uninstall → Erase all product data** deletes the whole folder, including any other files in it.
 
 ```sh
 # Linux/macOS
@@ -130,7 +130,7 @@ $env:PULLTURN_INSTALL_HOME = 'D:\pullturn'
 
 The CA path changes with it, to `<folder>/.local/localhost-ca.crt`; use that path in the trust commands above. Changing the folder does not create a second, separate installation: the Docker project name and volumes stay the same.
 
-To stop the app and start it again without removing data, run Compose **inside the installation folder** (replace the path if you chose another one):
+To stop the app without removing data, open the installer and choose **4) Stop**; to turn it back on, choose **1) Start / Install**. As an alternative, run Compose **inside the installation folder** (replace the path if you chose another one):
 
 ```sh
 # Linux (on macOS, use the folder from the table)
@@ -159,4 +159,4 @@ The local CA is private to this installation, not a public certificate authority
 
 ## Advanced host port
 
-Port `3000` is not changed automatically when occupied. Open the installer, choose **Install / Start**, and decline to keep the current settings when prompted. Select the product language and new port; the installer prints the matching panel and callback URLs. Register that exact callback with Twitch. For daily operation, updates, and uninstall choices, see the [user guide](USER_GUIDE-en_US.md).
+Port `3000` is not changed automatically when occupied. Open the installer, choose **Start / Install**, and decline to keep the current settings when prompted. Select the product language and new port; the installer prints the matching panel and callback URLs. Register that exact callback with Twitch. For daily operation, updates, and uninstall choices, see the [user guide](USER_GUIDE-en_US.md).

@@ -305,10 +305,10 @@ if ($script:Bat) {
 }
 
 Invoke-Passo 'OWN-01' (D 'Instalacao nova: idioma, porta, callback, health' 'Fresh install: language, port, callback, health') {
-  Say (D '  No instalador: escolha o idioma, 1) Instalar/Iniciar, e a porta (Enter = 3000). Teste uma porta ocupada: ele deve pedir outra. Anote a URL de callback https://localhost:<porta>/callback. Se o SmartScreen/antivirus avisar, anote.' '  In the installer: pick the language, 1) Install/Start, and the port (Enter = 3000). Try a busy port: it must ask for another. Note the callback URL. Note any SmartScreen/antivirus warning.')
+  Say (D '  No instalador: escolha o idioma, 1) Iniciar/Instalar, e a porta (Enter = 3000). Teste uma porta ocupada: ele deve pedir outra. Anote a URL de callback https://localhost:<porta>/callback. Se o SmartScreen/antivirus avisar, anote.' '  In the installer: pick the language, 1) Start/Install, and the port (Enter = 3000). Try a busy port: it must ask for another. Note the callback URL. Note any SmartScreen/antivirus warning.')
   if (-not (Pode-Rodar (D 'instala o produto (2 containers e 2 volumes novos); nao apaga dados existentes.' 'installs the product (2 new containers and 2 volumes); does not delete existing data.'))) { return }
   if (-not (Resolve-Instalador)) { $script:Cur.Nota = 'instalador ausente'; return }
-  $code = Invoke-Instalador 'instalador: 1) Instalar/Iniciar'
+  $code = Invoke-Instalador 'instalador: 1) Iniciar/Instalar'
   $h = Test-Saude
   $c = Get-Containers; $v = Get-Volumes
   $sug = 'FAIL'; if ($code -eq 0 -and $h.Ok -and (Count-Lines $c) -ge 2 -and (Count-Lines $v) -ge 2) { $sug = 'PASS' }
@@ -332,14 +332,14 @@ Invoke-Passo 'OWN-02' (D 'Atualizar no lugar mantem os dados' 'Update in place k
 }
 
 Invoke-Passo 'OWN-03' (D 'Desinstalar mantendo dados e reinstalar' 'Uninstall keeping data, then reinstall') {
-  Say (D '  Rode o instalador: 3) Desinstalar, opcao 1 (remove containers/redes/imagens; MANTEM os volumes). Depois rode de novo 1) Instalar/Iniciar.' '  Run the installer: 3) Uninstall, option 1 (removes containers/networks/images; KEEPS volumes). Then run 1) Install/Start again.')
+  Say (D '  Rode o instalador: 3) Desinstalar, opcao 1 (remove containers/redes/imagens; MANTEM os volumes). Depois rode de novo 1) Iniciar/Instalar.' '  Run the installer: 3) Uninstall, option 1 (removes containers/networks/images; KEEPS volumes). Then run 1) Start/Install again.')
   if (-not (Pode-Rodar (D 'remove containers, redes e imagens do produto; os volumes (banco e segredos) sao PRESERVADOS e a reinstalacao os reaproveita.' 'removes product containers, networks and images; volumes (database and secrets) are PRESERVED and the reinstall reuses them.'))) { return }
   if (-not (Resolve-Instalador)) { $script:Cur.Nota = 'instalador ausente'; return }
   $vBefore = Get-Volumes
   [void](Invoke-Instalador 'instalador: 3) Desinstalar / 1) manter dados')
   $cMid = Get-Containers; $vMid = Get-Volumes
   Say ("  apos desinstalar: containers=$(Count-Lines $cMid) (esperado 0); volumes=$(Count-Lines $vMid) (esperado $(Count-Lines $vBefore))")
-  [void](Invoke-Instalador 'instalador: 1) Instalar/Iniciar (reinstalacao)')
+  [void](Invoke-Instalador 'instalador: 1) Iniciar/Instalar (reinstalacao)')
   $h = Test-Saude
   $sug = 'FAIL'; if ((Count-Lines $cMid) -eq 0 -and $vMid -eq $vBefore -and (Count-Lines $vMid) -ge 2 -and $h.Ok) { $sug = 'PASS' }
   Say (D '  Confira: a fila e a entrada do OWN-02 voltaram e o Docker Desktop continua instalado.' '  Check: the queue and entry from OWN-02 are back and Docker Desktop is untouched.')

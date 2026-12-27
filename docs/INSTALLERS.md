@@ -4,7 +4,7 @@
 
 [Português brasileiro](pt-BR/INSTALADORES.md) · [Back to README](../README.md)
 
-The project provides one unified installer file per supported operating system. It offers **Install / Start**, **Update**, and **Uninstall** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
+The project provides one unified installer file per supported operating system. It offers **Start / Install**, **Update**, **Uninstall**, and **Stop** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
 
 The product is branded **PullTurn**. Installer filenames, data directories, the current GHCR path, and the GitHub Releases URL retain their existing identifiers for compatibility; the repository rename is pending as a separate owner operation.
 
@@ -28,7 +28,7 @@ Each release description contains the user-facing changes from the matching vers
 
 1. Install and start Docker Desktop with Linux containers.
 2. Open the downloaded `.bat` file by double-clicking it or from Command Prompt/PowerShell. It supports paths containing spaces.
-3. Choose **Install / Start**, **Update**, or **Uninstall**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
 
 If Windows blocks the file, verify it came from the project's GitHub Releases page before allowing it through the file security controls.
 
@@ -42,7 +42,7 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
    ./pullturn-setup.command
    ```
 
-3. Choose **Install / Start**, **Update**, or **Uninstall** from the menu.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ### Linux
 
@@ -54,14 +54,15 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
    ```
 
    Replace the path if you saved it elsewhere. This works even when the download does not preserve executable permission. For later launches, use `chmod +x pullturn-setup.sh` once, then `./pullturn-setup.sh`.
-3. Choose **Install / Start**, **Update**, or **Uninstall** from the menu.
+3. Choose **Start / Install**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ## Data choices
 
 | Menu choice | Result |
 | --- | --- |
-| **Install / Start** | Creates or starts the local app. Existing installations can keep or change language and port. |
-| **Update → Keep data** | Updates the app while preserving database/secrets volumes and settings. |
+| **Start / Install** | Creates or starts the local app. Existing installations can keep or change language and port. When this installer's image is already on the computer, nothing is downloaded; with an installer of another version it shows both versions and asks first. |
+| **Stop** | After a yes, stops the bot and the database. Nothing is erased, and they stay stopped after a computer restart until **Start / Install** (or **Update**) turns them on again. |
+| **Update → Keep data** | Updates the app while preserving database/secrets volumes and settings. A stopped bot is turned on at the end. |
 | **Update → Erase data and install cleanly** | Requires a typed confirmation, then removes this product's data and starts a clean setup. |
 | **Uninstall → Keep data** | Removes this project's containers/networks, unused product images, and embedded Compose file; keeps volumes, settings, and local certificate. Images still used elsewhere remain. |
 | **Uninstall → Erase all product data** | Requires a typed confirmation, then removes this project's containers/networks, unused images, volumes, settings, secrets, and local certificate. |
@@ -74,6 +75,7 @@ The installer accepts command-line actions for scripts and managed deployments. 
 # Linux
 sh ./pullturn-setup.sh --silent install --locale pt-BR --port 3000
 sh ./pullturn-setup.sh --silent update
+sh ./pullturn-setup.sh --silent stop
 sh ./pullturn-setup.sh --silent uninstall --keep-data
 sh ./pullturn-setup.sh --silent uninstall --erase-data --confirm-erase
 
@@ -85,6 +87,8 @@ sh ./pullturn-setup.sh --silent uninstall --erase-data --confirm-erase
 .\pullturn-setup.bat --silent install --locale en --port 3000
 .\pullturn-setup.bat --silent update
 ```
+
+`--silent stop` asks nothing and exits `0` when the bot is stopped (or already was), `1` on failure, and `2` for invalid options; `--locale`, `--port`, and `--erase-data` are refused. Use `--silent install` to turn it back on with the saved port and language; an installer of another version prints the version notice and goes on.
 
 For a clean update, use `--silent update --erase-data --confirm-erase`. The confirmation flags must be explicit; invalid or contradictory options exit before changing Docker resources. `--help` lists the supported syntax.
 

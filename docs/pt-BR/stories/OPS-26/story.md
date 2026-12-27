@@ -2,7 +2,7 @@
 
 [English](../../../stories/OPS-26/story.md)
 
-**Status:** Draft (redigida pelo `@sm` em 2026-10-27; ainda não validada pelo `@po`). **Issue:** pendente (o `@devops` cria quando a story ficar pronta; sem comentários em issues).
+**Status:** Pronta para a fatia B, `!fila status` (GO do `@po` em 2026-12-24, 9/10); gate do `@architect` concluído em 2026-12-26; gates do `@ux-design-expert` e `@qa` pendentes antes do `@dev`. **Card:** Linear RAI-126 (antiga issue #108).
 
 > **Conferido em 2026-12-23:** o card RAI-126 está em Backlog. A fatia A (`ping` real, D-8) está na `main` (`e4c8fef`, PR #101); a parte do `status` continua aberta.
 
@@ -94,7 +94,7 @@ O streamer vê uma latência verdadeira e o status completo do bot dentro do cha
 
 - [ ] Validação do `@po` (10 pontos) e GO; forma exata da versão fixada.
 - [ ] O `@devops` cria a issue.
-- [ ] `@architect`: método de medição, cache/limite, fonte de dados do `status`.
+- [x] `@architect`: método de medição, cache/limite, fonte de dados do `status`.
 - [ ] `@ux-design-expert`: textos e formatos do chat, nota >= 9,0.
 - [ ] Plano de testes do `@qa`.
 - [ ] Nota do `@analyst` só se houver LACUNA (endpoint leve da Helix); `docs/research-index.md` consultado antes.
@@ -115,6 +115,64 @@ O streamer vê uma latência verdadeira e o status completo do bot dentro do cha
 6. Análise estática: `npm run review:static` nos gates. PASS.
 - Resultado: pronta para o `@po`. A lista de campos do `status` é uma proposta marcada como tal; nada além disso foi inventado.
 
+## Validação do PO, fatia B (2026-12-24)
+
+**GO 9/10** para a fatia B (`status`; AC 5-9, e AC 7-8 quanto ao `status`). A fatia A está na `main` (PR #101); o AC 9 (ao vivo) continua com o proprietário. O GO de 2026-10-28 ([po-validation.md](po-validation.md)) é mantido; esta validação confere o que mudou.
+
+- Atendido: ST-01 (o painel Next está na `main`); o card existe; o parser só precisa da palavra `status` sob `!fila` e de uma entrada `global:queue:status` no catálogo, com a permissão `fixed('streamer')` já existente.
+- Pontos perdidos: dependências (a fonte de cada campo não está definida até o `@architect`); alinhamento (a story ainda cita a `0.4.0-beta`, já versionada sem o `status`; ele sai na próxima versão).
+- **Falta antes do `@dev`:** `@architect` (fonte de cada campo: recompensas, uptime, conexões, latência pela sondagem compartilhada, filas, pendências e `needs_review`); `@ux-design-expert` (texto e formato, >= 9,0, três idiomas, limite de 500 caracteres); plano de testes do `@qa`. `@data-engineer`: só se o `@architect` precisar de consulta nova.
+- Nenhuma decisão do proprietário pendente.
+
+## Parecer do arquiteto, fatia B (`status`, 2026-12-26)
+
+`@architect` (Aria). Decidido pela leitura do código na `main` (`6e32806`); nada foi executado ao vivo. **Sem consulta, schema, endpoint da Twitch ou campo do `/health` novos**, então não há gate do `@data-engineer`.
+
+**Fonte de cada campo**
+
+| Campo | Fonte | Regra |
+| --- | --- | --- |
+| Versão | `productVersion` por `formatPingVersion` (`commands/help.mjs`) | Mesma forma do `ping`; sem segunda constante |
+| Uptime | `process.uptime()`, injetado pelo `server.mjs` como `getUptimeSeconds` | Tempo do processo da API: recomeça com o container e não é a duração da live |
+| API e tempo de resposta | `sharedApiProbe.read()` (já é o `probeTwitchApi` do handler) | Mesmo valor e cache do `ping` e do `/health` (sucesso 30 s, falha 5 s, limite 5 s); nunca uma segunda chamada Helix |
+| Integração | `runtime.twitchStatus` | Lida na hora do comando, nunca copiada na partida |
+| Chat | `runtime.integration.chatStatus` | Idem |
+| Filas | `repository.listQueueProjection()`, com o filtro do `!fila filas` (não arquivada, não `deleting`) | Ativas = linhas restantes; abertas = `isOpen` |
+| Recompensa de cada fila | `queueMode`, `isOpen` e `remoteSyncStatus` das mesmas linhas | Tabela abaixo |
+| Operações pendentes e `needs_review` | `repository.getFinancialOperationSummary()` → `{ total, needsReview }` | Mesmos números da visão geral do painel; `total` **inclui** `needsReview` |
+
+**Estado da recompensa** (vale a primeira linha que casar)
+
+| Condição | Estado |
+| --- | --- |
+| `queueMode` é `manual_only` | `none` (conta como fila, não como recompensa) |
+| `remoteSyncStatus` começa com `pending` | `syncing` |
+| `synced` ou `synced_manual` | `open` se `isOpen`, senão `paused` |
+| Qualquer outro valor, inclusive um que ainda não exista | `attention` |
+
+**Estado das conexões** (integração e chat, mesmo mapeamento): `connected` e `reconciling` → conectada; `not_configured`, `reconnect_required` e `stopped` → desconectada; o resto → degradada. Na API: `ok` → conectada, `failed` → degradada, `not_connected` → desconectada.
+
+**Forma.** Novo `apps/api/src/commands/status-snapshot.mjs`, `createStatusReader({ ... }).read()`, que devolve exatamente estas chaves:
+
+```js
+{ version, uptimeSeconds,
+  twitch: { api, latencyMs, integration, chat },
+  queues: { active, open, items: [{ slug, reward }] } | null,
+  operations: { total, needsReview } | null }
+```
+
+- A projeção de filas também traz logins, UID e entradas. O leitor copia só os campos acima, um a um (sem spread); o teste confere as chaves exatas com uma projeção cheia de dados pessoais.
+- As três leituras rodam em paralelo e falham separadamente. Leitura com falha devolve `null` (ou `latencyMs: null`) e o texto diz "desconhecido", **nunca zero**; a falha vai ao `onError` com código fixo.
+- O `renderStatusResponse` no `help.mjs` é puro e devolve uma ou duas mensagens de até 500 caracteres, cortadas entre campos, nunca dentro de um. Se as filas não couberem, as em `attention` vêm primeiro e o resto vira contagem. A segunda mensagem só sai depois que a primeira terminar, o que mantém a ordem.
+
+**Permissão (CA 6).** Entrada `global:queue:status` com `fixed('streamer')`. Hoje um comando negado não recebe resposta (`if (!authorized.allowed) return`), então o CA 6 exige um ramo novo só para este comando: recusa curta pela mesma reserva do `followerNotice` (papel `viewer`), que aplica o cooldown de 5 s também a moderadores. Os outros comandos só do streamer continuam em silêncio.
+
+**Arquivos.** `commands/{catalog,chat-handler,help,status-snapshot}.mjs`, `server.mjs`, `apps/shared/panel/chat-command-words.mjs` (linha `global_status`; palavras propostas `status`, `status`, `estado`, a confirmar por UX), `discover-catalog-module.mjs`, os catálogos de chat e a descrição no painel nos três idiomas, e a lista de comandos dos manuais.
+
+**Para o plano do `@qa`:** cada linha de recompensa e de conexão, inclusive valor desconhecido; cada leitura falhando sozinha; chaves exatas; uma só sondagem dividida com o `ping`; recusa a espectador e a moderador com cooldown; 0, 1 e muitas filas no limite de 500 nos três idiomas; contagens em PostgreSQL isolado.
+
+**Limites.** Com a conexão do chat caída o comando não chega: o `status` não consegue relatar esse caso, o painel sim. Escolhas à espera de decisão (`pendingDecisions`) não estão na lista do proprietário e ficam fora. Falta antes do `@dev`: `@ux-design-expert` e `@qa`.
+
 ## File List
 
 - `docs/stories/OPS-26/story.md` (nova)
@@ -132,3 +190,5 @@ O streamer vê uma latência verdadeira e o status completo do bot dentro do cha
 - 2026-10-30 — `@sm` (River): registrado que os itens TS-13 e TS-14 do inventário fazem parte desta story (fusão aprovada pelo proprietário); sem mudança de CA, escopo nem status.
 - 2026-11-05 — `@po` (Pax): por decisão do dono o defeito D-8 entra antes do bump 0.3.0-beta como **fatia A (só o `ping`)**; a dependência da ST-01 é suspensa para esta fatia; o `status` (CA 5-6) continua Rascunho depois do bump. Causa da D-8 achada lendo o código (o chat lê um retrato passivo do `/health` que é `null` após 60 s sem consulta ao `/health`); medição, CAs CA-D8-1..9 e ordem em [`po-validation-bugs-pre-bump.md`](../../../pt-BR/stories/OPS-15/po-validation-bugs-pre-bump.md). GO 9,0/10. Status continua Rascunho (ainda sem issue).
 - 2026-11-05 — `@dev` (Dex): fatia A (D-8 `ping`) implementada test-first com a sonda compartilhada (30 s sucesso, 5 s falha, limite de 5 s, `performance.now()`); `status` continua Draft. Status inalterado.
+- 2026-12-24 — `@po` (Pax): fatia B validada (ver "Validação do PO, fatia B"). Status Draft → Ready.
+- 2026-12-26 — `@architect` (Aria): gate da fatia B concluído, fonte de cada campo do `status` fixada (ver "Parecer do arquiteto, fatia B"). Sem mudança de CA nem de status.

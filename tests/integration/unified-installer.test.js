@@ -59,7 +59,7 @@ describe('single-file lifecycle installer', () => {
       const executableSource = platform === 'windows'
         ? Buffer.from(artifact.match(/:payload\r?\n([\s\S]*?)\r?\n:endpayload/)?.[1]?.replace(/\s/g, '') ?? '', 'base64').toString('utf16le')
         : artifact;
-      expect(artifact).toContain('Install / Start');
+      expect(artifact).toContain('Start / Install');
       expect(artifact).toContain('Update');
       expect(artifact).toContain('Uninstall');
       expect(artifact).toContain('Erase data and install cleanly');
@@ -339,6 +339,7 @@ describe('single-file lifecycle installer', () => {
         '#!/bin/sh',
         'printf "%s\\n" "$*" >> "$PULLTURN_TEST_DOCKER_LOG"',
         'case "$1:$2" in',
+        '  image:inspect) exit 1 ;;',
         '  pull:ghcr.io/*) printf "%s\\n" "Error response from daemon: unauthorized" >&2; exit 1 ;;',
         '  "info:--format") printf "%s\\n" "x86_64" ;;',
         'esac',
@@ -577,7 +578,7 @@ describe('single-file lifecycle installer', () => {
       const configPath = join(home, 'product', '.env');
       const savedConfig = await readFile(configPath, 'utf8');
       const failedCleanUpdate = spawnSync('sh', [artifactPath], {
-        input: '2\n2\nDELETE\n1\n3200\n0\n',
+        input: '2\n2\nDELETE\n0\n',
         encoding: 'utf8',
         env: { ...env, PULLTURN_TEST_FAIL_PULL: '1' },
       });

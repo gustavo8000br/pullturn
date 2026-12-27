@@ -198,8 +198,8 @@ describe('foundation operator documentation contract', () => {
       expect(englishInstallers).toContain(name);
       expect(portugueseInstallers).toContain(name);
     }
-    for (const term of ['Install / Start', 'Update', 'Uninstall']) expect(englishInstallers).toContain(term);
-    for (const term of ['Instalar / Iniciar', 'Atualizar', 'Desinstalar']) expect(portugueseInstallers).toContain(term);
+    for (const term of ['Start / Install', 'Update', 'Uninstall']) expect(englishInstallers).toContain(term);
+    for (const term of ['Iniciar / Instalar', 'Atualizar', 'Desinstalar']) expect(portugueseInstallers).toContain(term);
     expect(englishInstallers).toContain('image matching its release identity');
     expect(portugueseInstallers).toContain('imagem GHCR pré-compilada correspondente à release');
     expect(englishVersions).toContain('Each attached installer embeds the full release identity and the verified GHCR manifest digest');

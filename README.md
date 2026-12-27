@@ -16,7 +16,7 @@ A local-first **Twitch chat bot with a streamer control panel** for Genshin Impa
 
 1. Install/start Docker Engine or Docker Desktop with Compose v2; the installer offers the vendor's official setup instructions if needed.
 2. Download and run the platform installer from [GitHub Releases](https://github.com/gustavo8000br/pullturn/releases) (current builds are marked pre-release). The end-user app uses a prebuilt image; no Node.js, npm, source checkout, or local build is required. See [installer availability](docs/INSTALLERS.md).
-3. Choose **Install / Start**, then trust the local certificate and open the panel URL shown by the installer as described in [Installation](docs/INSTALLATION.md).
+3. Choose **Start / Install**, then trust the local certificate and open the panel URL shown by the installer as described in [Installation](docs/INSTALLATION.md).
 4. Connect your Twitch app in **Channel connection**. The [user guide](docs/USER_GUIDE-en_US.md) covers queues, chat commands, OBS widgets, recovery, updates, and uninstall.
 
 Developers: use [Development](docs/DEVELOPMENT.md): run `npm ci` once, then `npm run dev` for HTTPS hot reload and an isolated development database.

@@ -33,6 +33,10 @@ try {
       'if /I "%~1"=="pull" if defined PULLTURN_TEST_FAIL_PRODUCT_PULL (echo Error response from daemon: unauthorized 1>&2&exit /b 1)',
       'if /I "%~1"=="info" echo x86_64',
       'if /I "%~1"=="info" exit /b 0',
+      // RAI-160: a denied product pull means this installer's image is not on the computer.
+      'if /I "%~1 %~2"=="image inspect" if defined PULLTURN_TEST_FAIL_PRODUCT_PULL exit /b 1',
+      'if /I "%~1"=="stop" (echo stopped>"%PULLTURN_TEST_DOCKER_LOG%.stopped"&exit /b 0)',
+      'echo %*|findstr /B /C:"ps --quiet" >nul && (if not exist "%PULLTURN_TEST_DOCKER_LOG%.stopped" (echo %*|findstr /C:"service=bot" >nul || echo pullturn-db&echo %*|findstr /C:"service=db" >nul || echo pullturn-bot)&exit /b 0)',
       'echo %*|findstr /C:"config --images" >nul && (echo ghcr.io/gustavo8000br/pullturn:main&echo postgres:17-alpine&exit /b 0)',
       'echo %*|findstr /C:"images --quiet" >nul && (echo sha256:pullturn-app&echo sha256:postgres&exit /b 0)',
       'echo %*|findstr /C:"image ls --quiet --no-trunc ghcr.io/gustavo8000br/pullturn" >nul && (findstr /C:"image rm sha256:pullturn-app" "%PULLTURN_TEST_DOCKER_LOG%" >nul || echo sha256:pullturn-app&exit /b 0)',
@@ -46,7 +50,7 @@ try {
       '',
     ].join('\r\n'));
   } else {
-    await writeFile(fakeDocker, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$1:$2" in pull:ghcr.io/*) if [ "${PULLTURN_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ]; then printf \'%s\\n\' "Error response from daemon: unauthorized" >&2; exit 1; fi ;; esac\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${PULLTURN_TEST_DOCKER_ARCH:-x86_64}" ;; esac\nexit 0\n');
+    await writeFile(fakeDocker, '#!/bin/sh\nprintf \'%s\\n\' "$*" >> "$PULLTURN_TEST_DOCKER_LOG"\ncase "$1:$2" in image:inspect) [ "${PULLTURN_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ] && exit 1 ;; pull:ghcr.io/*) if [ "${PULLTURN_TEST_FAIL_PRODUCT_PULL:-0}" = 1 ]; then printf \'%s\\n\' "Error response from daemon: unauthorized" >&2; exit 1; fi ;; esac\ncase "$*" in "info --format {{.Architecture}}") printf \'%s\\n\' "${PULLTURN_TEST_DOCKER_ARCH:-x86_64}" ;; stop\\ *) : > "$PULLTURN_TEST_DOCKER_LOG.stopped" ;; "ps --quiet "*) if [ ! -f "$PULLTURN_TEST_DOCKER_LOG.stopped" ]; then case "$*" in *service=db) echo pullturn-db ;; *service=bot) echo pullturn-bot ;; *) echo pullturn-bot; echo pullturn-db ;; esac; fi ;; esac\nexit 0\n');
     await chmod(fakeDocker, 0o755);
   }
   const artifact = process.env.PULLTURN_PREBUILT_INSTALLER ?? join(output, artifactName);
@@ -152,6 +156,17 @@ try {
   if (!result.stdout.includes(`Installer version: ${expectedProductVersion}`)) {
     throw new Error(`Installer did not show the exact product version:\n${result.stdout}`);
   }
+  // RAI-160: Stop keeps every file, and the same version comes back without a download.
+  const configBeforeStop = await readFile(join(installHome, '.env'), 'utf8');
+  const stopped = launch('', '--silent stop');
+  if (stopped.status !== 0 || !stopped.stdout.includes('Bot stopped.')) throw new Error(`Native ${platform} stop failed:\n${stopped.stdout}\n${stopped.stderr}`);
+  const callsBeforeReturn = (await readFile(log, 'utf8')).length;
+  const returned = launch('', '--silent install');
+  const returnCalls = (await readFile(log, 'utf8')).slice(callsBeforeReturn);
+  if (returned.status !== 0 || !returned.stdout.includes('already on this computer') || /^pull | pull\s*$/m.test(returnCalls)) {
+    throw new Error(`Native ${platform} return after stop downloaded again or failed:\n${returned.stdout}\n${returnCalls}`);
+  }
+  if ((await readFile(join(installHome, '.env'), 'utf8')) !== configBeforeStop) throw new Error('Stop and return changed the saved settings.');
   const savedConfigBeforeDeniedPull = await readFile(join(installHome, '.env'), 'utf8');
   const deniedPull = launch('', '--silent install', { ...env, PULLTURN_TEST_FAIL_PRODUCT_PULL: '1' });
   const deniedPullOutput = `${deniedPull.stdout}\n${deniedPull.stderr}`;

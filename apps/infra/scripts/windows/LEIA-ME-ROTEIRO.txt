@@ -13,7 +13,7 @@ O script pergunta S/N antes de instalar, atualizar ou desinstalar (e diz o efeit
 
 Passos (mesmos IDs do script)
 - PRE-01..10 (automatico, 1 min): Windows, PowerShell, Docker/WSL2, portas, Node, OBS, disco, internet, caminho do usuario (PRE-10, informativo). FAIL no Docker: abra o Docker Desktop e rode de novo.
-- OWN-01 Instalacao nova: a janela preta do instalador abre. Escolha o idioma, 1) Instalar/Iniciar, a porta (Enter = 3000); teste uma porta ocupada (deve pedir outra). Anote/print a URL de callback. O script confere health e 2 containers + 2 volumes. Se falhar: guarde a mensagem exata da tela.
+- OWN-01 Instalacao nova: a janela preta do instalador abre. Escolha o idioma, 1) Iniciar/Instalar, a porta (Enter = 3000); teste uma porta ocupada (deve pedir outra). Anote/print a URL de callback. O script confere health e 2 containers + 2 volumes. Se falhar: guarde a mensagem exata da tela.
 - OWN-02 Atualizar mantem dados: crie uma fila e uma entrada no painel, depois 2) Atualizar > 1) Manter dados. Esperado: "Update complete", mesma URL, dados presentes, volumes identicos.
 - OWN-03 Desinstalar mantendo dados: 3) Desinstalar > 1. Esperado: containers somem, volumes ficam; reinstale (1) e a fila volta.
 - OWN-04 Desinstalar apagando dados (DESTRUTIVO, so em instalacao de teste): o script cria o container other-check, voce roda 3) Desinstalar > 2 e digita APAGAR (palavra errada cancela). Esperado: produto sem containers/volumes/pasta e other-check ainda rodando. Depois reinstale (OWN-01).

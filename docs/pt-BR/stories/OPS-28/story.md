@@ -2,7 +2,7 @@
 
 [English](../../../stories/OPS-28/story.md)
 
-**Status:** Draft (redigida pelo `@sm` em 2026-11-04; ainda não validada pelo `@po`). **Issue:** [#107](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/issues/107) (criada pelo `@devops` antes de 2026-11-05 a partir de [improvement-issue-bodies-2026-11-04.md](../../process/improvement-issue-bodies-2026-11-04.md); sem comentários em issues).
+**Status:** Pronta (GO do `@po` em 2026-12-24, 9/10); gate do `@architect` concluído em 2026-12-26; gate do `@qa` pendente antes do `@dev`. Redigida pelo `@sm` em 2026-11-04. **Issue:** [#107](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/issues/107) (criada pelo `@devops` antes de 2026-11-05 a partir de [improvement-issue-bodies-2026-11-04.md](../../process/improvement-issue-bodies-2026-11-04.md); sem comentários em issues).
 
 > **Conferido em 2026-12-23:** o card RAI-55 está em Backlog; `.opengrep/rules.yml` tem três regras.
 
@@ -92,7 +92,7 @@ Nota atual (estimativa do Orion): **4,0**. Meta: **9,5**. O `@qa` atesta a nota 
 
 - [ ] Validação do `@po` (10 pontos) e GO.
 - [ ] O `@devops` cria a issue no GitHub.
-- [ ] `@architect`: mecanismo de teste das regras, lista de regras contra as construções que o produto realmente usa, divisão de responsabilidade sobre segredos (com a OPS-27), ordem em relação à FT-30 da OPS-24 em `.opengrep/rules.yml`.
+- [x] `@architect`: mecanismo de teste das regras, lista de regras contra as construções que o produto realmente usa, divisão de responsabilidade sobre segredos (com a OPS-27), ordem em relação à FT-30 da OPS-24 em `.opengrep/rules.yml`.
 - [ ] Plano de testes do `@qa` (fixtures, variantes de evasão, mutações à mão, tratamento da varredura-base).
 - [ ] Nota do `@analyst` só se houver LACUNA; [research-index.md](../../research-index.md) consultado antes.
 - [ ] Gate de UX: não se aplica; o `@po` confirma na validação.
@@ -112,6 +112,70 @@ Nota atual (estimativa do Orion): **4,0**. Meta: **9,5**. O `@qa` atesta a nota 
 6. Análise estática: `npm run review:static` é o assunto e um gate. PASS.
 - Resultado: pronta para o `@po`. Nenhum texto de regra foi inventado; os padrões das regras são para o `@dev` escrever test-first.
 
+## Validação do PO (2026-12-24, RAI-56 e RAI-57)
+
+**GO 9/10.** Pontos 1-4 e 6-9 atendidos. Meio ponto a menos em dependências (dono da lista de famílias de segredo não nomeado) e em alinhamento (a seção Problema conta duas regras; há três, incluindo `financial-intent-single-writer`, que não ganha fixtures novas nesta story).
+
+- Ordem: FT-47 (RAI-56) antes da FT-48 (RAI-57). O núcleo da OPS-27 (`apps/infra/src/leak-check.mjs`) está na `main`.
+- Árvore atual: `apps/api` e `apps/worker` usam consultas raw do Prisma em vários pontos, então a regra de SQL raw precisa aceitar o template marcado parametrizado (fixture negativa, AC 1). Nenhum JSX do produto usa `dangerouslySetInnerHTML`.
+- UX e `@data-engineer`: não se aplicam (confirmado). O card existe, então o gate "`@devops` cria a issue" está atendido.
+- **Falta antes do `@dev`:** `@architect` (mecanismo de teste das regras, lista de regras contra o que o código usa, dono das famílias de segredo, compartilhadas com a OPS-27); plano de testes do `@qa`.
+- Nenhuma decisão do proprietário pendente.
+
+## Parecer do arquiteto (2026-12-26, RAI-56 e RAI-57)
+
+`@architect` (Aria). As formas de regra abaixo foram prototipadas fora do repositório com o OpenGrep 1.30.0 (a versão fixada no CI), contra fixtures pequenas e a árvore atual de `apps`. Isso prova só a viabilidade: não é evidência Red-first, e o `@dev` ainda escreve cada regra test-first.
+
+### 1. Mecanismo de teste das regras
+
+**Decisão: um teste do Vitest que roda o scanner real**, `tests/unit/opengrep-rules.test.js`. O modo `test` do próprio scanner não foi escolhido porque o CA 1 trata do código de saída da varredura do projeto.
+
+- **Fixtures:** `.opengrep/fixtures/<id-da-regra>/{unsafe,safe}.<ext>`, em `.mjs` e `.ts` (`.jsx` e `.tsx` na regra de JSX). O `review:static` varre só `apps`, então elas nunca viram achado do projeto, e o ESLint não lê essa pasta.
+- **Nunca em `tests/`:** rodando da raiz, o OpenGrep ignora por padrão qualquer pasta `tests`, mesmo com `--no-git-ignore`, e sai com zero e 0 arquivos varridos. Seria um verde falso. O mesmo vale para um futuro `apps/**/tests` (hoje não existe): o teste falha se surgir um.
+- **Anotação:** `// ruleid: <id>` na linha anterior a cada achado esperado.
+- **Uma varredura** com a configuração do projeto e `--no-git-ignore --error --json`. Ela confere: saída diferente de zero; `errors` vazio; **todas** as fixtures em `paths.scanned`; e o conjunto (arquivo, linha, regra) igual ao das anotações, de modo que achado faltando ou sobrando falha. Uma segunda varredura, só dos arquivos `safe`, sai com zero. Compare o último segmento do `check_id` (o scanner acrescenta um prefixo de caminho).
+- **Guarda de cobertura:** regra em `rules.yml` sem fixtures falha, exceto `no-credential-logging` e `financial-intent-single-writer`, listadas pelo nome.
+- **Sem o scanner:** com `CI` definido, o teste **falha**; em máquina pessoal ele é pulado com o motivo à vista.
+
+**CI (muda a expectativa da story de não mexer em workflow).** O job `tests` roda `npm test` sem o OpenGrep; só o `static-analysis` o instala. Para cumprir o CA 7, mova os passos do Cosign e do OpenGrep, com os mesmos pins e a mesma conferência de assinatura, para uma composite action `.github/actions/setup-opengrep`, usada pelos dois jobs. O `ci-workflow-contract.test.js` muda junto. O `@devops` revisa; serialize com os outros cards que editam workflows (RAI-53, RAI-54).
+
+### 2. Lista de regras
+
+| Fatia | Regra | Pega | Precisa aceitar |
+| --- | --- | --- | --- |
+| FT-47 | `no-unsafe-raw-sql` | `$queryRawUnsafe`, `$executeRawUnsafe` (também por `['...']` e desestruturado), `Prisma.raw`, `.query()` com concatenação ou template interpolado, direto ou por variável | `$queryRaw` e `$executeRaw` como template marcado (33 usos hoje), `.query('... $1', [x])` |
+| FT-47 | `no-dynamic-code` | `eval`, `new Function`, `Function()`, alias de um deles, texto passado a `setTimeout` ou `setInterval` | Timers com função |
+| FT-47 | `no-request-controlled-url` (taint) | `body`, `query`, `params` ou `headers` da requisição chegando à URL de `fetch`, `fetchImpl`, `http(s).request` ou `.get`, também desestruturado | URL fixa com dado da requisição no corpo |
+| FT-48 | `no-dangerous-jsx-html` | Atributo JSX, propriedade de objeto e spread | Comentários e texto comum |
+| FT-48 | `no-credential-literal` | Literal não vazio em propriedade com nome de credencial, ou como alternativa `??` ou `\|\|` de uma variável de `process.env` com esse nome | `process.env.X`, texto vazio, caminhos como `TLS_KEY_FILE` |
+| FT-48 | `session-cookie-flags` | `set-cookie` sem `HttpOnly`, `SameSite=Lax` ou `Strict`, ou `Secure`; também um valor que a regra não consegue ler | O cookie atual em `local-session.mjs` |
+
+- **Varredura-base:** nenhuma regra acusa nada nos 186 arquivos da árvore, então não se espera correção no produto.
+- **Sem regra de CORS:** a API não define nenhum cabeçalho `Access-Control-*`, e o escopo cobre só construções que existem. Ela entra junto com o primeiro cabeçalho de CORS.
+- **`no-unsafe-html-sink`:** a FT-48 remove o casamento por texto e cria as fixtures dela (hoje não há nenhuma). As outras duas regras existentes não mudam.
+- **Regra de cookie: use `metavariable-regex` sobre o valor.** A versão com `pattern-not-regex` deixou passar o cookie inseguro e estourou 60 s na árvore; a escolhida levou 10 s.
+- **Correção:** não existe `apps/worker`; as consultas raw estão todas em `apps/api`.
+
+**Limites conhecidos (para a página de documentação):** o taint não atravessa funções; `Secure` é reconhecido pela palavra, então o teste unitário do cookie de sessão continua sendo a prova real; valores padrão em `const { DB_PASSWORD = 'x' } = process.env` não são pegos.
+
+### 3. Dono das famílias de segredo
+
+Confirma a divisão já fixada na OPS-27 (FT-45): **nenhuma lista de famílias é copiada**.
+
+| Camada | É dona de | Não faz |
+| --- | --- | --- |
+| `apps/infra/src/leak-check.mjs` (OPS-27) | **Única dona** das 13 famílias literais (tokens, chaves, connection strings, links de sessão, `assigned-secret`), em arquivos, commits e corpos | Não analisa código |
+| OpenGrep (OPS-28) | Construções de código: onde o valor está (`no-credential-literal`) e para onde vai (`no-credential-logging`) | Nenhuma regra por prefixo ou formato de token; a mensagem nunca cita o valor |
+| `permissions.deny` em `.claude/settings.json` | Impedir o agente de abrir arquivos locais de segredo, pela ferramenta `Read` e, desde a RAI-165, por comandos comuns do terminal (`.env`, `runtime-secrets/`, `*.pem`, `*.key`; lista e lacunas em `.claude/hooks/README.md`) | Casa o texto do comando, não é fronteira de segurança, não procura segredos nem roda no CI: nunca serve de evidência para um CA |
+
+- **Sobreposição aceita:** `clientSecret: '<literal longo>'` pode falhar nas duas ferramentas. Elas olham coisas diferentes (nome e posição; formato), e uma não substitui a outra.
+- **Os "literais com formato de token" do escopo da FT-48** são atendidos pelo leak check, não por regra nova. Hoje ele só tem o núcleo, sem comando, hook nem job no CI (FT-46, RAI-47): até lá a documentação não pode dizer que formatos de token são bloqueados. A FT-48 não espera por ele.
+- **Fixtures:** valores falsos curtos e sem dígitos (`'hunter'`), para não precisarem de entrada na allowlist do leak check; nenhum nome coberto pelas regras deny ou pelo `.gitignore` (`.env*`, `*.key`, `*.pem`, `data/`).
+
+### 4. Ordem e tamanho
+
+FT-47 (com o mecanismo e o CI) → FT-48, uma por vez em `.opengrep/rules.yml`. A FT-30 da OPS-24 entra em qualquer outra janela e muda só o `languages` das regras existentes; as novas já declaram as duas linguagens. Complexidade confirmada em 11 (STANDARD); a FT-47 é a fatia maior por causa do CI. Nenhum CA mudou. Falta antes do `@dev`: o plano de testes do `@qa`.
+
 ## File List
 
 - `docs/stories/OPS-28/story.md` (novo)
@@ -124,3 +188,5 @@ Os arquivos de implementação serão listados aqui pelo `@dev` depois dos gates
 ## Change Log
 
 - 2026-11-04 — `@sm` (River): story redigida a partir da ideia nº 4 do levantamento de melhorias. Status Draft. Fatias FT-47 e FT-48 registradas.
+- 2026-12-24 — `@po` (Pax): validada, GO 9/10. Status Draft → Ready.
+- 2026-12-26 — `@architect` (Aria): gate concluído: mecanismo de teste, lista de regras e dono das famílias de segredo (ver "Parecer do arquiteto"). Exige mudança no CI. Sem mudança de CA nem de status.
