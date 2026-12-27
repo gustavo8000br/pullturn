@@ -2,6 +2,10 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## Stop in the installer (OPS-5, RAI-160) — 2026-12-24
+
+- **2026-12-24 — feature:** Both installers gained `4) Stop` and `--silent stop`. Stop works by the Compose project label (`docker stop`, database last), never through `compose.yaml` or `.env`. Item 1 skips the downloads when `docker image inspect` finds this installer's image, records a new `IMAGE_TAG` only once the image is on the computer, warns before moving to another version, checks the saved port (the bot's own port is accepted), and the menu survives a failed action. Also fixed: on Windows, `--silent install --port/--locale` over an existing installation was not saved, and a failed health check was reported as success. Tests: POSIX with a fake Docker, the PowerShell script under PowerShell 7 on Linux, the native Linux smoke and one real Docker cycle on Linux in a disposable project. Not run: Windows, Windows PowerShell 5.1, macOS. Documentation checked: installer and installation guides, user guides, both public changelogs, the `.bat` header comment. [RAI-160]
+
 ## Default call message: logger safety and wiring test (OPS-14, RAI-163) — 2026-12-24
 
 - **2026-12-24 — fix:** A throwing logger no longer blocks the default call sentence. The `server.mjs` catalog wiring is now tested by running the module with stubbed edges instead of matching its source. No visible change. [RAI-163]

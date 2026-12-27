@@ -2,6 +2,10 @@
 
 [English](../../CHANGELOG_INTERNAL.md)
 
+## Parar no instalador (OPS-5, RAI-160) — 2026-12-24
+
+- **2026-12-24 — funcionalidade:** Os dois instaladores ganharam `4) Parar` e `--silent stop`. Parar funciona pelo rótulo do projeto Compose (`docker stop`, banco por último), sem usar `compose.yaml` nem `.env`. O item 1 pula os downloads quando o `docker image inspect` acha a imagem deste instalador, só grava a `IMAGE_TAG` nova com a imagem no computador, avisa antes de mudar de versão, confere a porta salva (a porta do próprio bot é aceita), e o menu sobrevive a uma ação que falha. Também corrigidos: no Windows, `--silent install --port/--locale` sobre uma instalação existente não era salvo, e uma verificação de saúde com falha era informada como sucesso. Testes: POSIX com Docker falso, o script PowerShell no PowerShell 7 em Linux, o smoke nativo Linux e um ciclo com Docker real no Linux em projeto descartável. Não executados: Windows, Windows PowerShell 5.1, macOS. Documentação conferida: guias de instalador e de instalação, manuais de usuário, os dois changelogs públicos, o comentário do cabeçalho do `.bat`. [RAI-160]
+
 ## Frase padrão da chamada: logger protegido e teste da ligação (OPS-14, RAI-163) — 2026-12-24
 
 - **2026-12-24 — correção:** Uma falha do logger não impede mais a frase padrão da chamada. A ligação do catálogo em `server.mjs` agora é testada executando o módulo com as bordas simuladas, em vez de comparar o código-fonte. Sem mudança visível. [RAI-163]

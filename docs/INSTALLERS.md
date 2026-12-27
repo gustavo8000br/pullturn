@@ -2,7 +2,7 @@
 
 [Português brasileiro](pt-BR/INSTALADORES.md) · [Back to README](../README.md)
 
-The project provides one unified installer file per supported operating system. It offers **Install / Start**, **Update**, and **Uninstall** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
+The project provides one unified installer file per supported operating system. It offers **Install / Start**, **Update**, **Uninstall**, and **Stop** in one menu. You do not need to install Node.js/npm, clone the source repository, or build the app image: the installer pulls a prebuilt GHCR image matching its release identity. The `main` image is for CI/maintainer builds, not a user installation default.
 
 ## Download a release
 
@@ -24,7 +24,7 @@ Each release description contains the user-facing changes from the matching vers
 
 1. Install and start Docker Desktop with Linux containers.
 2. Open the downloaded `.bat` file by double-clicking it or from Command Prompt/PowerShell. It supports paths containing spaces.
-3. Choose **Install / Start**, **Update**, or **Uninstall**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
+3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop**. On first install, choose the product language and port; the defaults are pt-BR and `3000`.
 
 If Windows blocks the file, verify it came from the project's GitHub Releases page before allowing it through the file security controls.
 
@@ -38,7 +38,7 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
    ./subarushogun_twich_bot_setup.command
    ```
 
-3. Choose **Install / Start**, **Update**, or **Uninstall** from the menu.
+3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ### Linux
 
@@ -50,14 +50,15 @@ If Windows blocks the file, verify it came from the project's GitHub Releases pa
    ```
 
    Replace the path if you saved it elsewhere. This works even when the download does not preserve executable permission. For later launches, use `chmod +x subarushogun_twich_bot_setup.sh` once, then `./subarushogun_twich_bot_setup.sh`.
-3. Choose **Install / Start**, **Update**, or **Uninstall** from the menu.
+3. Choose **Install / Start**, **Update**, **Uninstall**, or **Stop** from the menu.
 
 ## Data choices
 
 | Menu choice | Result |
 | --- | --- |
-| **Install / Start** | Creates or starts the local app. Existing installations can keep or change language and port. |
-| **Update → Keep data** | Updates the app while preserving database/secrets volumes and settings. |
+| **Install / Start** | Creates or starts the local app. Existing installations can keep or change language and port. When this installer's image is already on the computer, nothing is downloaded; with an installer of another version it shows both versions and asks first. |
+| **Stop** | After a yes, stops the bot and the database. Nothing is erased, and they stay stopped after a computer restart until **Install / Start** (or **Update**) turns them on again. |
+| **Update → Keep data** | Updates the app while preserving database/secrets volumes and settings. A stopped bot is turned on at the end. |
 | **Update → Erase data and install cleanly** | Requires a typed confirmation, then removes this product's data and starts a clean setup. |
 | **Uninstall → Keep data** | Removes this project's containers/networks, unused product images, and embedded Compose file; keeps volumes, settings, and local certificate. Images still used elsewhere remain. |
 | **Uninstall → Erase all product data** | Requires a typed confirmation, then removes this project's containers/networks, unused images, volumes, settings, secrets, and local certificate. |
@@ -70,6 +71,7 @@ The installer accepts command-line actions for scripts and managed deployments. 
 # Linux
 sh ./subarushogun_twich_bot_setup.sh --silent install --locale pt-BR --port 3000
 sh ./subarushogun_twich_bot_setup.sh --silent update
+sh ./subarushogun_twich_bot_setup.sh --silent stop
 sh ./subarushogun_twich_bot_setup.sh --silent uninstall --keep-data
 sh ./subarushogun_twich_bot_setup.sh --silent uninstall --erase-data --confirm-erase
 
@@ -81,6 +83,8 @@ sh ./subarushogun_twich_bot_setup.sh --silent uninstall --erase-data --confirm-e
 .\subarushogun_twich_bot_setup.bat --silent install --locale en --port 3000
 .\subarushogun_twich_bot_setup.bat --silent update
 ```
+
+`--silent stop` asks nothing and exits `0` when the bot is stopped (or already was), `1` on failure, and `2` for invalid options; `--locale`, `--port`, and `--erase-data` are refused. Use `--silent install` to turn it back on with the saved port and language; an installer of another version prints the version notice and goes on.
 
 For a clean update, use `--silent update --erase-data --confirm-erase`. The confirmation flags must be explicit; invalid or contradictory options exit before changing Docker resources. `--help` lists the supported syntax.
 

@@ -6,10 +6,21 @@ Types: 🟧 Security · 🟩 Added · 🟦 Changed · 🟨 Deprecated · 🟥 Re
 
 ## v0.4.1-beta
 
-**Not validated yet.** Live Twitch refusals and rate limits were not tested.
+**Not validated yet.** Live Twitch refusals and rate limits were not tested. The installer's Stop option was not tested on Windows, macOS, Docker Desktop or across a computer restart.
+
+### 🟩 Added
+
+- The installer has a new option, **4) Stop** (`--silent stop`): it turns the bot and the database off and keeps your data. **1) Install / Start** turns them back on without downloading again.
+
+### 🟦 Changed
+
+- Starting with an installer of another version now shows both versions and asks before going on.
 
 ### 🟪 Fixed
 
+- A closed Docker now says that Docker did not respond, instead of an architecture error.
+- The installer menu stays open after a failed action.
+- The installer no longer refuses the port your own bot is using.
 - A call message that cannot be delivered is no longer retried forever: the bot stops after 8 attempts. The panel does not show this failure yet; if the call did not appear in chat, use "Resend call".
 - A long chat help now ends with "full catalog in the panel" in the panel language instead of Portuguese.
 

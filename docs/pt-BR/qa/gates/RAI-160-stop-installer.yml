@@ -1,0 +1,30 @@
+schema: 1
+story: RAI-160
+gate: PASS
+score: 9.0/10
+status_reason: >-
+  A revisão estática confirmou que os caminhos de Parar usam o rótulo exato do projeto Compose, param os serviços que
+  não são o banco antes do banco, verificam se não restou contêiner do projeto e evitam alterar arquivos do instalador
+  ou recursos Docker. A volta ao início preserva a tag salva até os pulls terminarem e reutiliza uma imagem local.
+  Os testes revisados cobrem os principais caminhos de falha, cancelamento, idioma e versão. Não restou achado
+  bloqueante; asserções diretas sobre preservar .local e um projeto Compose alheio reforçariam a regressão.
+reviewer: Quinn
+reviewed_revision: '6e328061ac3477365467f84d97bb6e1474872077'
+updated: '2026-12-26'
+top_issues: []
+waiver: { active: false }
+evidence:
+  review: >-
+    Revisão estática do diff não commitado de RAI-160, P1-P14, plano de UX, implementações dos instaladores e fontes dos
+    testes alterados. QA não editou nem executou código ou testes.
+  tests: >-
+    Foram revisados os novos testes de integração POSIX e as mudanças nos testes de contrato/nativos do Windows. A story
+    registra testes executados pelo desenvolvedor e um ciclo Docker no Linux; QA não repetiu esses resultados. Os
+    caminhos implementados não alteram .local durante Parar ou Iniciar na mesma versão, embora nenhuma asserção direta
+    com arquivo marcador cubra essa invariável.
+  ci: 'Não repetido, conforme as instruções da tarefa.'
+limitations:
+  - 'QA não executou Windows PowerShell 5.1, macOS, Docker Desktop nem teste em máquina física.'
+  - 'O gerador de saudação do QA não iniciou porque falta a dependência execa neste checkout.'
+  - 'Os testes não afirmam explicitamente que um projeto Compose alheio continua ativo nem que .local permanece byte a byte igual.'
+  - 'Status da story e seção QA Results não foram alterados; foi solicitado um artefato de gate separado.'

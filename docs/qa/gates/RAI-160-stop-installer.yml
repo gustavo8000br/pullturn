@@ -1,0 +1,29 @@
+schema: 1
+story: RAI-160
+gate: PASS
+score: 9.0/10
+status_reason: >-
+  Static review found the Stop paths scoped to the exact Compose project label, stopping non-database services before
+  the database, verifying that no project container remains, and avoiding installer-file or Docker resource mutation.
+  Return-to-start preserves the saved tag until image pulls succeed and reuses a local image. The reviewed tests cover
+  the key failure, cancellation, locale, and version paths. No blocking finding remains; additional direct assertions
+  for .local preservation and an unrelated running Compose project would strengthen regression coverage.
+reviewer: Quinn
+reviewed_revision: '6e328061ac3477365467f84d97bb6e1474872077'
+updated: '2026-12-26'
+top_issues: []
+waiver: { active: false }
+evidence:
+  review: >-
+    Static review of the uncommitted RAI-160 diff, P1-P14, UX plan, installer implementations, and changed test sources.
+    No code or tests were edited or executed by QA.
+  tests: >-
+    Reviewed the new POSIX integration tests and Windows native/contract test changes. The story records developer-run
+    installer tests and a Linux Docker cycle; those results were not independently rerun. The implementation paths do
+    not mutate .local during Stop or same-version Start, although no direct sentinel assertion covers that invariant.
+  ci: 'Not rerun, per task instructions.'
+limitations:
+  - 'No Windows PowerShell 5.1, macOS, Docker Desktop, or physical-host run was performed by QA.'
+  - 'The QA greeting generator could not run because the checkout is missing the execa dependency.'
+  - 'The tests do not explicitly assert that an unrelated Compose project remains running or that .local is byte-identical.'
+  - 'The story status and QA Results section were not changed; this gate was requested as a separate artifact.'
