@@ -2,6 +2,10 @@
 
 [Português brasileiro](docs/pt-BR/CHANGELOG_INTERNAL.md)
 
+## `@po` validation: chat `status`, error codes and OpenGrep rules (C3) — 2026-12-24
+
+- **2026-12-24 — documentation:** `@po` GO recorded for OPS-26 slice B (`!fila status`), OPS-21 slices 1-2 (re-check) and OPS-28, with what each still needs from other roles; story index updated. Documentation checked: the three stories, the story index and both changelogs (en/pt-BR) updated; README, manual, guides and `.env.example`: nothing to update, no product change. [RAI-126, RAI-34, RAI-56, RAI-57]
+
 ## Secret reads from the terminal blocked (RAI-165) — 2026-12-24
 
 - **2026-12-24 — governance (owner, option A):** `permissions.deny` now also rejects common Bash reads (`cat`, `less`, `more`, `head`, `tail`, `xxd`, `strings`, `base64`, `grep`, `rg`, `sed`, `awk`, `cp` source, `git show`, `git diff`) of `.env`, `.env.local`, `.env.product.local`, `runtime-secrets/`, `*.pem` and `*.key`; the `.env` example files stay readable. Not a security boundary: other programs (`python`, `node`, `jq`, `source`, `git cat-file`...), other invocation forms (`/bin/cat`, `sh -c`, `git -C`), quoted, globbed or linked paths, recursive searches and other file names are not covered; details in `.claude/hooks/README.md`. No product change. [RAI-165]
