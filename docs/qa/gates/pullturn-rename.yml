@@ -3,13 +3,13 @@ story: RAI-???
 gate: PASS
 score: 10.0/10
 status_reason: >-
-  The rename review covered active repository links, installer titles and generated
-  asset names, the private npm package identity, and the GitHub rename plan. Local
-  validation and disposable installation results are recorded in the bilingual plan;
-  remote GitHub and GHCR checks are correctly deferred until after merge and rename.
+  Re-review after PASS 10 confirms PullTurn is visible in the panel and the installer
+  exposes the merged Start / Install and Stop lifecycle in its localized menus. The
+  branch includes the related installer behavior and rules merges. Existing local
+  validation remains reported, not rerun; post-merge GitHub and GHCR checks are deferred.
 reviewer: Quinn
-reviewed_revision: working-tree-diff (uncommitted PullTurn rename)
-updated: '2026-12-24'
+reviewed_revision: e0ef37b
+updated: '2026-12-26'
 acceptance_criteria:
   - id: rename-active-links
     result: PASS
@@ -31,6 +31,13 @@ acceptance_criteria:
     evidence: >-
       The bilingual plan lists repository settings, secrets, webhooks, rulesets, Actions,
       release assets, package association, and anonymous GHCR pull as post-merge checks.
+  - id: visible-name-and-lifecycle
+    result: PASS
+    evidence: >-
+      Panel shell and page metadata use PullTurn. Installer menus expose localized
+      Start / Install and Stop actions; stop explanations and confirmation/completion
+      messages are present in supported languages. Merged installer safeguards and
+      project rules are included in the reviewed branch.
 quality_gates:
   - command: npm test, Node 24.24 image build, disposable install
     result: REPORTED_PASS

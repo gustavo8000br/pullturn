@@ -3,13 +3,13 @@ story: RAI-???
 gate: PASS
 score: 10.0/10
 status_reason: >-
-  A revisão da renomeação cobriu links ativos do repositório, títulos e nomes de assets
-  dos instaladores, identidade do pacote npm privado e plano de renomeação no GitHub.
-  Os resultados de validação local e instalação descartável estão registrados no plano
-  bilíngue; as verificações remotas do GitHub e GHCR ficam corretamente para depois do merge.
+  A revisão após o PASS 10 confirma PullTurn visível no painel e o ciclo de vida
+  Iniciar / Instalar e Parar nos menus localizados do instalador. A branch inclui o
+  comportamento correspondente do instalador e os merges das regras. A validação local
+  continua relatada, sem repetição; GitHub e GHCR ficam para depois do merge.
 reviewer: Quinn
-reviewed_revision: diff-da-worktree (renomeação PullTurn sem commit)
-updated: '2026-12-24'
+reviewed_revision: e0ef37b
+updated: '2026-12-26'
 acceptance_criteria:
   - id: rename-active-links
     result: PASS
@@ -32,6 +32,13 @@ acceptance_criteria:
       O plano bilíngue lista configurações do repositório, secrets, webhooks, rulesets,
       Actions, assets de release, associação do pacote e pull anônimo do GHCR como
       verificações pós-merge.
+  - id: visible-name-and-lifecycle
+    result: PASS
+    evidence: >-
+      O shell do painel e os metadados das páginas usam PullTurn. Os menus do instalador
+      expõem Iniciar / Instalar e Parar localizados; há explicações de parada e mensagens
+      de confirmação/conclusão nos idiomas suportados. As proteções de instalador e as
+      regras do projeto mescladas estão na branch revisada.
 quality_gates:
   - command: npm test, build da imagem Node 24.24, instalação descartável
     result: REPORTED_PASS
