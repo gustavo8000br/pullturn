@@ -13,7 +13,7 @@ describe('Windows installer first-run language prompt', () => {
   });
 
   it('checks supported Docker daemon architectures before product operations', () => {
-    expect(installer).toContain("info --format '{{.Architecture}}'");
+    expect(installer).toContain("Get-DockerResult @('info','--format','{{.Architecture}}')");
     expect(installer).toContain('amd64');
     expect(installer).toContain('x86_64');
     expect(installer).toContain('arm64');
@@ -41,9 +41,14 @@ describe('Windows installer first-run language prompt', () => {
   });
 
   it('captures the Docker architecture command exit code before selecting its output', () => {
-    expect(installer).toContain("$architectureOutput = @(& $Docker info --format '{{.Architecture}}' 2>$null)");
-    expect(installer).toContain('$architectureExitCode = $LASTEXITCODE');
-    expect(installer).toContain('if ($architectureExitCode -ne 0)');
+    const helper = installer.slice(installer.indexOf('function Get-DockerResult'), installer.indexOf('function Ensure-Docker'));
+    expect(helper).toMatch(/\$output = @\(& \$Docker @Arguments 2>\$null\)\s+\$code = \$LASTEXITCODE\s/);
+    expect(helper).toContain('return @{ Code = $code;');
+    const ensure = installer.slice(installer.indexOf('function Ensure-Docker'), installer.indexOf('function Invoke-Docker('));
+    const exitCheck = ensure.indexOf('if ($info.Code -ne 0)');
+    expect(ensure.indexOf("$info = Get-DockerResult @('info','--format','{{.Architecture}}')")).toBeGreaterThan(-1);
+    expect(exitCheck).toBeGreaterThan(ensure.indexOf('$info = Get-DockerResult'));
+    expect(ensure.indexOf('$info.Lines | Select-Object -First 1')).toBeGreaterThan(exitCheck);
   });
 
   it('reads a deterministic input file in native test mode and shows one prompt interactively', () => {

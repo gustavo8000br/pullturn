@@ -86,7 +86,7 @@ if (platform === 'windows') {
     '@echo off',
     'setlocal',
     'goto :run',
-    'rem One directly launchable Windows installer: Install / Start, Update, Uninstall.',
+    'rem One directly launchable Windows installer: Install / Start, Update, Uninstall, Stop.',
     'rem Update choices: Keep data and update; Erase data and install cleanly.',
     'rem Offers clean erase only after typed APAGAR, DELETE, or ELIMINAR confirmation.',
     'rem Docker and shared host dependencies remain installed after product removal.',
