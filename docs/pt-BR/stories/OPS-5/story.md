@@ -5,6 +5,7 @@
 > **Registro histórico (2026-11-14, D-09).** Esta story Done descreve a época em que foi entregue (painel vanilla / `apps/web`, contratos e planos de versão que depois foram substituídos). A evidência abaixo está intacta e não foi reescrita. Não a leia como o desenho atual: veja [`docs/pt-BR/current-state.md`](../../current-state.md), o `AGENTS.md` e as stories atuais (OPS-15 em diante).
 
 **Status:** Done — regressão de inicialização beta no Windows reportada pelo proprietário corrigida; runner nativo Windows passou e o gate QA formal aprovou com 10/10. Não alegamos desinstalação física no host.
+**Incremento em aberto (2026-12-24):** RAI-160, "Parar" no instalador, InReview (seção própria abaixo).
 **Origem do planejamento:** solicitação do proprietário em 2026-10-06.
 **Issue GitHub:** [#30](https://github.com/gustavo8000br/subarushogun_gi_twich_bot/issues/30), reaberta em 2026-10-07 para o incremento corretivo após a PR #36.
 
@@ -240,6 +241,110 @@ A instalação de dependências não pode ser garantida como silenciosa ou total
 
 Substituir Docker Compose, remover Docker ao desinstalar o produto, provisionar virtualização de host silenciosamente, mudar política de retenção de dados, serviços de instalação hospedados ou assumir compromisso com fornecedor de instalador pago.
 
+## Incremento — Parar o bot pelo instalador (RAI-160)
+
+**Status do incremento:** InReview (implementado em 2026-12-24, GO do `@po` em 2026-12-24) (a story segue Done; os registros anteriores são históricos).
+**Card:** RAI-160. **Plano de UX (9,1/10, revisão estática):** [`ux-plan-stop.md`](ux-plan-stop.md). O plano é a fonte dos textos (seção 6), dos fluxos (seções 3 a 5) e da linha de comando (seção 9).
+
+Como streamer que instalou o bot, quero parar e voltar pelo mesmo arquivo do instalador, com os dados mantidos, para não precisar do Docker Desktop, de comandos em pasta escondida nem de Desinstalar.
+
+### Critérios de aceite
+
+- [ ] P1. O menu mostra `4) Parar` em pt-BR, en e es nas três plataformas; 1, 2, 3 e 0 levam às mesmas ações.
+- [ ] P2. Confirmar (`s`/`sim`, `y`/`yes`, `s`/`si`/`sí`) para o bot e o banco; volumes, `.env`, `compose.yaml` e `.local` ficam idênticos.
+- [ ] P3. Enter, "n", outra resposta ou fim da entrada não param nada e mostram `stop_cancelled`.
+- [ ] P4. Sem nada em execução, Parar mostra `stop_not_running` sem perguntar, com sucesso.
+- [ ] P5. `stop_done` só aparece depois de a consulta confirmar que nada do projeto está em execução; consulta ou parada com falha mostra `stop_failed`.
+- [ ] P6. Depois de um erro em qualquer ação, o menu volta nas três plataformas; o código de saída segue a seção 4 do plano. Uma falha ao gravar um arquivo interrompe a ação e não mostra sucesso.
+- [ ] P7. Depois de Parar, o item 1 com a mesma versão liga o bot sem `docker pull` nem `compose pull`, com porta, idioma e dados mantidos.
+- [ ] P8. Depois que o download da imagem deste instalador (`docker pull`) falhou, `start_local` não aparece e a `IMAGE_TAG` salva continua a anterior (com instalação existente). Se só o `compose pull` falhar, a `IMAGE_TAG` salva também continua a anterior; na tentativa seguinte o caminho local é válido.
+- [ ] P9. Com outra versão, o item 1 mostra `start_other_version` e pergunta; sem um sim explícito, nada muda. Exceção: em `--silent`, mostra o texto e segue sem perguntar (plano, seção 5, passo 1).
+- [ ] P10. Porta salva ocupada por outro programa: `start_port_busy`, sem mudar arquivos nem ligar o banco. Porta do próprio bot: sem erro, no menu e em `--silent install`.
+- [ ] P11. Docker fechado: `docker_not_responding` em todas as ações, nas três plataformas, e também `stop_unknown` em Parar; `docker info` sem arquitetura mostra `architecture_unavailable`.
+- [ ] P12. Parar funciona sem `compose.yaml` ou sem `.env`, sem criar arquivos (depende de A1).
+- [ ] P13. `--silent stop` segue a seção 9 do plano (saídas 0, 1 e 2; opções inválidas recusadas antes de tocar no Docker).
+- [ ] P14. Contêineres de outros projetos nunca são parados.
+
+### Perguntas ao `@architect` (antes do `@dev`)
+
+- [x] **A1, como parar.** Recomendação: `compose stop` quando `compose.yaml` e `.env` existem; se faltar algum e houver contêineres em execução, `docker stop` nos IDs achados pelo rótulo do projeto, primeiro o serviço `bot`, depois os demais, sem recriar o `.env`.
+- [x] **A2, pular o download.** Recomendação: seção 5, passos 3 e 4, do plano (`docker image inspect` na referência completa deste instalador; gravar `IMAGE_TAG` só com a imagem no computador). Ressalva: em builds de manutenção com tag móvel (`main`), Iniciar deixa de buscar imagem nova e Atualizar passa a ser o caminho.
+
+### Parecer do `@architect` (2026-12-24)
+
+**Resultado:** A1 aprovada com mudança; A2 aprovada com condições. Onde divergir das seções 4, 5 e 7 do plano de UX, vale este parecer. Textos e critérios P1 a P14 não mudam.
+
+**A1: parar sempre pelo rótulo do projeto, sem `compose stop`.** A condição "os arquivos existem" não cobre um arquivo que existe mas está corrompido: `compose stop` falha e o bot continua ligado. Um caminho só atende à pasta íntegra, à danificada e a outro `QUEUEBOT_INSTALL_HOME`.
+
+1. Consultar os contêineres **em execução**: `docker ps --quiet --filter label=com.docker.compose.project=<projeto>` (sem `--all`; inclui os que estão reiniciando).
+2. Separar o banco com o filtro adicional `label=com.docker.compose.service=db`.
+3. `docker stop` em todos os outros (`bot` e, se estiverem rodando, `migrate` e `bootstrap`); só depois, no banco. Assim nada perde o banco antes de terminar. Isto substitui "primeiro o `bot`, depois os demais".
+4. Pular a chamada quando a lista estiver vazia: `docker stop` sem ID é erro.
+5. Não passar `--timeout`: vale o limite de 30 s gravado no contêiner por `stop_grace_period`.
+6. Qualquer consulta ou parada com falha: `stop_failed`, sem seguir para o banco. No fim, consultar de novo (P5).
+
+Não ler nem gravar `compose.yaml`; do `.env`, só o idioma. Capturar apenas a saída padrão nas consultas, para um aviso do Docker não virar ID. O filtro exato do projeto atende P14; o ambiente de desenvolvimento usa outro nome de projeto.
+
+**A2: pular o download quando a imagem deste instalador já existe.**
+
+1. Usar `docker image inspect` em `IMAGE:RELEASE_IMAGE_TAG`, com o `@sha256:...` quando houver. **Não usar `docker image ls`**: com `tag@digest` ele devolveu vazio mesmo com a imagem presente.
+2. Código 0: caminho local. Qualquer outro resultado: caminho com download, que é o seguro.
+3. No Windows PowerShell 5.1, a imagem ausente é um caso normal que escreve no fluxo de erro; com `$ErrorActionPreference = 'Stop'` isso pode virar exceção. Isolar a chamada com `Continue` e decidir pelo `$LASTEXITCODE`.
+4. Com instalação existente, gravar `IMAGE_TAG` só depois de `docker pull` **e** `compose pull` terminarem bem (ou logo após o `inspect`, no caminho local). Até lá, passar a versão pela variável `IMAGE_TAG`. Hoje `write_config` (POSIX) e `Save-Config` (Windows, ao responder "n") gravam a versão nova antes do download: ambos precisam preservar a anterior.
+5. No caminho local, não chamar `compose pull`; `up -d` baixa sozinho a imagem do banco se ela faltar.
+
+**Ressalva aceita:** com a tag móvel `main`, Iniciar usa a imagem local e Atualizar busca a nova. Só afeta builds de manutenção; o instalador beta publicado fixa o digest.
+
+**Limite conhecido:** se o download falhar, o `compose.yaml` já pode ser o do instalador novo, com a `IMAGE_TAG` anterior, como já ocorre em Atualizar. Não afeta Parar.
+
+**Achado para o `@dev`:** no Windows, `--silent install --port/--locale` sobre uma instalação existente muda só as variáveis e não grava o `.env` (`Setup-Product` em `installer.ps1`); o bot sobe na porta antiga. Isso foi visto na leitura, sem execução. Corrigir junto com a conferência da porta (P10).
+
+**Testes a acrescentar:** `compose.yaml` presente e corrompido, `.env` ausente, banco parado por último, falha ao parar o bot sem tocar no banco, e `inspect` com erro caindo no download.
+
+**Evidência:** Docker 29.10.0 e Compose 5.8.0 no Linux, projeto descartável já removido. Com YAML corrompido, `compose stop` saiu com 1; `docker stop` por rótulo parou tudo, inclusive um contêiner em ciclo de reinício, e `up -d` voltou depois. `image inspect` achou `tag@digest`. **Não testado:** Windows, macOS, Docker Desktop, a imagem real do produto e o limite de 30 s.
+
+### Tarefas
+
+- [x] `@architect`: responder A1 e A2.
+- [x] `@po`: validar o incremento.
+- [x] Menu `4) Parar`, dica de opção inválida e textos em pt-BR, en e es nos dois instaladores (só aspas retas; não reutilizar a chave `stop` do PowerShell).
+- [x] Fluxo de Parar (plano, seção 4) e `--silent stop`, com `--help` e a mensagem de ações aceitas (seção 9).
+- [x] O menu continua depois de um erro, com o código de saída correto (seção 4).
+- [x] Mensagens de Docker fechado ou sem arquitetura (seção 4).
+- [x] Voltar pelo item 1: aviso de outra versão, conferência da porta, imagem local e gravação da `IMAGE_TAG` (seção 5).
+- [x] Testes (seção 11): POSIX com Docker falso (permitindo responder "Manter configurações?" em modo de teste), Windows nativo, contrato do menu, paridade de chaves e um ciclo com Docker real no Linux.
+- [x] Documentação en e pt-BR no mesmo PR (seção 12), incluindo o `CHANGELOG-beta.md`.
+
+### Evidência do `@dev` (2026-12-24)
+
+- **Repetição (2026-12-26, ao retomar e trazer a `origin/main`):** 89 testes dos instaladores, lint (dois regex do teste novo corrigidos), typecheck, localização, versão, lista de portas proibidas e revisão estática; smoke nativo Linux; os 35 cenários contra o `installer.ps1` no PowerShell 7 em Linux (harness temporário); um ciclo com Docker real em projeto descartável, já removido. Windows e macOS seguem sem execução.
+- **Passou:** cenários POSIX com Docker falso (`tests/integration/installer-stop.test.js`); os mesmos cenários no `installer.ps1` com PowerShell 7 num contêiner Linux (harness temporário, não versionado); smoke nativo Linux; um ciclo com Docker real no Linux em projeto descartável (parar, repetir, voltar sem download e com o dado mantido, parar com `compose.yaml` corrompido, daemon inacessível). A conferência de dados usou uma tabela marcadora, não uma fila criada no painel.
+- **Não executado:** Windows, o `.bat` e o Windows PowerShell 5.1 (só o runner nativo no CI), macOS, Docker Desktop, reinício do computador com o bot parado.
+
+### Arquivos prováveis
+
+- `apps/infra/installer/installer.sh`, `apps/infra/installer/installer.ps1`
+- `apps/infra/scripts/package-installer.mjs` (comentário do `.bat`)
+- `tests/integration/unified-installer.test.js`, `tests/integration/installer-stop.test.js`, `tests/platform/installer-native.mjs`, `tests/unit/windows-installer-contract.test.js`
+- `docs/INSTALLERS.md` / `docs/pt-BR/INSTALADORES.md`, `docs/INSTALLATION.md` / `docs/pt-BR/INSTALACAO.md`, os manuais de usuário (`USER_GUIDE-en_US.md` / `MANUAL_DE_USUARIO-pt_BR.md`) e o `CHANGELOG-beta.md` nos dois idiomas
+
+### Fora do incremento
+
+- Instalador mais antigo que a instalação (A3): comparar versões ou bloquear é a **RAI-164**; aqui só o aviso com confirmação.
+- Botão de parar no painel, ícone na bandeja, item "Reiniciar", estado ligado/parado no cabeçalho e fechamento automático das filas.
+- Aceite físico em Windows e macOS (inclusive reiniciar o computador com o bot parado): pendente até alguém executar; não declarar antes.
+
+### Validação do `@po` (2026-12-24)
+
+**Decisão: GO, 9/10.** Status do incremento: Draft → Ready. Validação por leitura (story, plano de UX, parecer e os dois instaladores); nada foi executado.
+
+- **Atendido:** título, necessidade e valor, critérios testáveis (P1 a P14), escopo dentro e fora, dependências (A1 e A2 respondidas; A3 fica na RAI-164), coerência com o plano de UX (9,1/10, revisão estática) e, nas diferenças, com o parecer do `@architect`.
+- **Ponto perdido:** faltavam estimativa, riscos reunidos e definição de pronto; registrados abaixo.
+- **Correções nos critérios:** P8 passa a falar do download da imagem deste instalador, pois o `inspect` de A2 não cobre a imagem do banco; P9 explicita a exceção de `--silent`, que o plano já previa.
+- **Estimativa:** M (dois instaladores, testes e documentação nos dois idiomas).
+- **Riscos:** Windows e macOS sem execução local (o Windows depende do runner nativo); continuação do menu com `set -e` e tratamento do fluxo de erro no PowerShell 5.1; tag móvel `main` em builds de manutenção (ressalva aceita).
+- **Pronto quando:** P1 a P14 atendidos, tarefas concluídas, documentação en e pt-BR no mesmo PR, CI verde e veredito do `@qa` diferente de FAIL. O aceite físico em Windows e macOS segue pendente e não pode ser declarado.
+
 ## Registro de alterações
 
 | Data | Alteração | Agente |
@@ -263,6 +368,10 @@ Substituir Docker Compose, remover Docker ao desinstalar o produto, provisionar 
 | 2026-10-07 | Gate QA PASS (0.9.0) — Status: Em revisão → Done; 17 critérios de aceite verificados com 677 testes e CI nativo Windows/macOS/Linux | @qa |
 | 2026-10-11 | Corrigida a tag Compose antiga reportada pelo proprietário; matriz nativa completa passou e a implementação está pronta para nova revisão QA formal | @aiox-dev |
 | 2026-10-11 | 0.9.1 — Gate QA PASS; status: InReview → Done. Recuperação da tag antiga Windows e evidências completas de qualidade verificadas | @qa |
+| 2026-12-24 | Registrou o incremento RAI-160 ("Parar" no instalador) como Draft, a partir do plano de UX; A1 e A2 aguardam o `@architect`. | @sm |
+| 2026-12-24 | Respondeu A1 (parar sempre pelo rótulo, banco por último) e A2 (`image inspect`; `IMAGE_TAG` só após os downloads) no incremento RAI-160. | @architect |
+| 2026-12-24 | Validou o incremento RAI-160: GO (9/10), Draft → Ready; precisou P8 e P9. | @po |
+| 2026-12-24 | RAI-160: Ready → InProgress → InReview; Parar e o caminho de volta implementados nos dois instaladores, com testes e documentação. | @dev |
 
 ## Resultados de QA
 

@@ -10,6 +10,10 @@
 
 - **2026-12-24 — governança (proprietário):** o `AGENTS.md` passa a ser a fonte única e curta (cerca de 10 KB), o `CLAUDE.md` o importa e o detalhe foi para `docs/process/` (en/pt-BR), com o histórico das decisões no `HD-04`. Saíram: Haiku e os três agentes de leitura, o guarda de leitura, faixas, advisor, relatório de 11 itens e quatro arquivos de regra; as demais regras foram encurtadas. Novo: o `@qa` sempre dá nota 0-10 e o merge exige 8,0 ou mais; o Codex revisa de novo após correção (sem cota, um worker Claude o substitui e declara); sem contas pessoais nem lives nesta máquina. `permissions.deny` inalterado.
 
+## Parar no instalador (OPS-5, RAI-160) — 2026-12-24
+
+- **2026-12-24 — funcionalidade:** Os dois instaladores ganharam `4) Parar` e `--silent stop`. Parar funciona pelo rótulo do projeto Compose (`docker stop`, banco por último), sem usar `compose.yaml` nem `.env`. O item 1 pula os downloads quando o `docker image inspect` acha a imagem deste instalador, só grava a `IMAGE_TAG` nova com a imagem no computador, avisa antes de mudar de versão, confere a porta salva (a porta do próprio bot é aceita), e o menu sobrevive a uma ação que falha. Também corrigidos: no Windows, `--silent install --port/--locale` sobre uma instalação existente não era salvo, e uma verificação de saúde com falha era informada como sucesso. Testes: POSIX com Docker falso, o script PowerShell no PowerShell 7 em Linux, o smoke nativo Linux e um ciclo com Docker real no Linux em projeto descartável. Não executados: Windows, Windows PowerShell 5.1, macOS. Documentação conferida: guias de instalador e de instalação, manuais de usuário, os dois changelogs públicos, o comentário do cabeçalho do `.bat`. [RAI-160]
+
 ## Opção de devolução manual: decisões do dono (OPS-31) — 2026-12-24
 
 - **2026-12-24 — documentação:** ACs 42-50 (três opções de devolução por fila) registradas em Draft na story OPS-31; decisões do dono P-1..P-7 escritas com quatro opções cada em `docs/stories/OPS-31/owner-decisions-manual-refund.md` (en/pt-BR). Nenhum código de produto mudou.
