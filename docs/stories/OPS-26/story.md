@@ -2,7 +2,7 @@
 
 [Português (pt-BR)](../../pt-BR/stories/OPS-26/story.md)
 
-**Status:** Ready for slice B, `!fila status` (`@po` GO 2026-12-24, 9/10); `@architect`, `@ux-design-expert` and `@qa` gates pending before `@dev`. **Card:** Linear RAI-126 (former issue #108).
+**Status:** Ready for slice B, `!fila status` (`@po` GO 2026-12-24, 9/10); `@architect` gate done 2026-12-26; `@ux-design-expert` and `@qa` gates pending before `@dev`. **Card:** Linear RAI-126 (former issue #108).
 
 > **Checked on 2026-12-23:** card RAI-126 is in Backlog. Slice A (real `ping`, D-8) is on `main` (`e4c8fef`, PR #101); the `status` part remains.
 
@@ -94,7 +94,7 @@ The streamer sees a truthful latency and the whole bot status inside the chat, a
 
 - [ ] `@po` validation (10 points) and GO; exact version form fixed.
 - [ ] `@devops` creates the issue.
-- [ ] `@architect`: measurement method, cache/limit, data source of `status`.
+- [x] `@architect`: measurement method, cache/limit, data source of `status`.
 - [ ] `@ux-design-expert`: chat texts and formats, score >= 9.0.
 - [ ] `@qa` test plan.
 - [ ] `@analyst` note only if a GAP exists (light Helix endpoint); `docs/research-index.md` checked first.
@@ -124,6 +124,55 @@ The streamer sees a truthful latency and the whole bot status inside the chat, a
 - **Missing before `@dev`:** `@architect` (data source of each field: rewards, uptime, connections, latency through the shared probe, queues, pending and `needs_review`); `@ux-design-expert` (wording and format, >= 9.0, three languages, 500-character limit); `@qa` test plan. `@data-engineer`: only if `@architect` needs a new query.
 - No owner decision is pending.
 
+## Architect opinion, slice B (`status`, 2026-12-26)
+
+`@architect` (Aria). Decided from the code on `main` (`6e32806`); nothing was run live. **No new query, schema, Twitch endpoint or `/health` field**, so there is no `@data-engineer` gate.
+
+**Source of each field**
+
+| Field | Source | Rule |
+| --- | --- | --- |
+| Version | `productVersion` through `formatPingVersion` (`commands/help.mjs`) | Same form as `ping`; no second constant |
+| Uptime | `process.uptime()`, injected by `server.mjs` as `getUptimeSeconds` | Uptime of the API process: it restarts with the container and is not the length of the live |
+| API and response time | `sharedApiProbe.read()` (already the handler's `probeTwitchApi`) | Same value and cache as `ping` and `/health` (success 30 s, failure 5 s, limit 5 s); never a second Helix call |
+| Integration | `runtime.twitchStatus` | Read at command time, never copied at start |
+| Chat | `runtime.integration.chatStatus` | Same |
+| Queues | `repository.listQueueProjection()`, with the filter of `!fila filas` (not archived, not `deleting`) | Active = rows left; open = `isOpen` |
+| Reward of each queue | `queueMode`, `isOpen` and `remoteSyncStatus` of the same rows | Table below |
+| Pending operations and `needs_review` | `repository.getFinancialOperationSummary()` → `{ total, needsReview }` | Same numbers as the panel overview; `total` **includes** `needsReview` |
+
+**Reward state** (first matching row wins)
+
+| Condition | State |
+| --- | --- |
+| `queueMode` is `manual_only` | `none` (counts as a queue, not as a reward) |
+| `remoteSyncStatus` starts with `pending` | `syncing` |
+| `synced` or `synced_manual` | `open` if `isOpen`, otherwise `paused` |
+| Any other value, including one that does not exist yet | `attention` |
+
+**Connection state** (integration and chat, same mapping): `connected` and `reconciling` → connected; `not_configured`, `reconnect_required` and `stopped` → disconnected; anything else → degraded. For the API: `ok` → connected, `failed` → degraded, `not_connected` → disconnected.
+
+**Shape.** New `apps/api/src/commands/status-snapshot.mjs`, `createStatusReader({ ... }).read()`, returning exactly these keys:
+
+```js
+{ version, uptimeSeconds,
+  twitch: { api, latencyMs, integration, chat },
+  queues: { active, open, items: [{ slug, reward }] } | null,
+  operations: { total, needsReview } | null }
+```
+
+- The queue projection also carries logins, UID and entries. The reader copies only the fields above, one by one (no spread); the test asserts the exact keys with a projection full of personal data.
+- The three reads run in parallel and fail separately. A failed read gives `null` (or `latencyMs: null`) and the text says "unknown", **never zero**; the failure goes to `onError` with a fixed code.
+- `renderStatusResponse` in `help.mjs` is pure and returns one or two messages of up to 500 characters, cut between fields, never inside one. If the queues do not fit, those in `attention` come first and the rest becomes a count. The second message is sent only after the first settles, so the order holds.
+
+**Permission (AC 6).** Entry `global:queue:status` with `fixed('streamer')`. Today a denied command gets no reply (`if (!authorized.allowed) return`), so AC 6 needs a new branch for this command only: a short refusal through the same claim as `followerNotice` (role `viewer`), which applies the 5 s cooldown to moderators too. The other streamer-only commands stay silent.
+
+**Files.** `commands/{catalog,chat-handler,help,status-snapshot}.mjs`, `server.mjs`, `apps/shared/panel/chat-command-words.mjs` (row `global_status`; proposed words `status`, `status`, `estado`, for UX to confirm), `discover-catalog-module.mjs`, the chat catalogs and the panel description in three languages, and the command list of the manuals.
+
+**For the `@qa` plan:** each reward and connection row, including an unknown value; each read failing alone; exact keys; one probe call shared with `ping`; refusal for viewer and moderator with cooldown; 0, 1 and many queues at the 500 limit in three languages; counts against isolated PostgreSQL.
+
+**Limits.** If the chat connection is down, the command does not arrive: `status` cannot report that case, the panel does. Choices awaiting a decision (`pendingDecisions`) are not in the owner's list and stay out. Missing before `@dev`: `@ux-design-expert` and `@qa`.
+
 ## File List
 
 - `docs/stories/OPS-26/story.md` (new)
@@ -142,3 +191,4 @@ The streamer sees a truthful latency and the whole bot status inside the chat, a
 - 2026-11-05 — `@po` (Pax): by owner decision the defect D-8 enters before the 0.3.0-beta bump as **slice A (`ping` only)**; the ST-01 dependency is lifted for this slice; `status` (AC 5-6) stays Draft after the bump. Cause of D-8 found by reading the code (the chat reads a passive `/health` snapshot that is `null` after 60 s without a `/health` request); measurement, ACs AC-D8-1..9 and order in [`po-validation-bugs-pre-bump.md`](../OPS-15/po-validation-bugs-pre-bump.md). GO 9.0/10. Status stays Draft (no issue yet).
 - 2026-11-05 — `@dev` (Dex): slice A (D-8 `ping`) implemented test-first with the shared probe (30 s success, 5 s failure, 5 s limit, `performance.now()`); `status` stays Draft. Status unchanged.
 - 2026-12-24 — `@po` (Pax): slice B validated (see "PO validation, slice B"). Status Draft → Ready.
+- 2026-12-26 — `@architect` (Aria): slice B gate done, source of each `status` field fixed (see "Architect opinion, slice B"). No AC or status change.
