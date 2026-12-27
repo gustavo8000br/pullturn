@@ -18,8 +18,10 @@ evidence:
     Static review of the uncommitted RAI-160 diff, P1-P14, UX plan, installer implementations, and changed test sources.
     No code or tests were edited or executed by QA.
   tests: >-
-    Reviewed the new POSIX integration tests and Windows native/contract test changes. The story records developer-run
-    installer tests and a Linux Docker cycle; those results were not independently rerun. The implementation paths do
+    Reviewed the new POSIX integration tests and Windows native/contract test changes, then re-reviewed the two uncommitted
+    Windows unit-test edits. The architecture assertions still require capturing and checking Docker's exit code before
+    selecting output, and the owner-installer guard test now names the emitted Setup-Product action. No assertion was
+    removed or broadened. The story records developer-run installer tests and a Linux Docker cycle; those results were not independently rerun. The implementation paths do
     not mutate .local during Stop or same-version Start, although no direct sentinel assertion covers that invariant.
   ci: 'Not rerun, per task instructions.'
 limitations:

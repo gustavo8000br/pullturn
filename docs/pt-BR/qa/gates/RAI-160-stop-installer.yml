@@ -18,9 +18,11 @@ evidence:
     Revisão estática do diff não commitado de RAI-160, P1-P14, plano de UX, implementações dos instaladores e fontes dos
     testes alterados. QA não editou nem executou código ou testes.
   tests: >-
-    Foram revisados os novos testes de integração POSIX e as mudanças nos testes de contrato/nativos do Windows. A story
-    registra testes executados pelo desenvolvedor e um ciclo Docker no Linux; QA não repetiu esses resultados. Os
-    caminhos implementados não alteram .local durante Parar ou Iniciar na mesma versão, embora nenhuma asserção direta
+    Foram revisados os novos testes de integração POSIX e as mudanças nos testes de contrato/nativos do Windows, com nova
+    revisão das duas alterações não commitadas nos testes unitários Windows. As asserções de arquitetura ainda exigem
+    capturar e verificar o código de saída do Docker antes de selecionar a saída, e o teste da guarda do instalador do
+    proprietário agora identifica a ação Setup-Product emitida. Nenhuma asserção foi removida ou ampliada. A story registra
+    testes do desenvolvedor e um ciclo Docker no Linux; QA não repetiu esses resultados. Os caminhos implementados não alteram .local durante Parar ou Iniciar na mesma versão, embora nenhuma asserção direta
     com arquivo marcador cubra essa invariável.
   ci: 'Não repetido, conforme as instruções da tarefa.'
 limitations:
