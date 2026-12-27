@@ -1,11 +1,11 @@
 schema: 1
 story: 'No-prompt Bash guard'
-gate: CONCERNS
-score: 8.0/10
+gate: FAIL
+score: 6.0/10
 reviewer: Quinn (Test Architect)
-reviewed_revision: 'working-tree:gustavo8000br/d3-noprompt (uncommitted)'
+reviewed_revision: 'working-tree:fix/no-permission-prompts (merge of origin/main, unresolved)'
 updated: '2026-12-26'
-status_reason: 'The hook denies reproduced unanalyzable Bash forms before execution and denies every Bash PermissionRequest in bypass mode, so it cannot approve a dangerous command. The broad fallback can stop benign automation, while malformed hook input and hook startup/runtime failures fail open; real Claude Code hook dispatch was not validated in this review.'
+status_reason: 'The PR-only diff contains the expected Bash guard, configuration, docs, tests, and changelog additions. The merge worktree still has seven unmerged paths, including AGENTS.md and governance contract tests, so the resolution cannot yet prove that no rule or assertion was lost; the requested merge review is blocked.'
 top_issues:
   - id: FP-001
     severity: medium
@@ -19,6 +19,10 @@ top_issues:
     severity: medium
     finding: 'Unit coverage exercises the detector and hook JSON response, but does not exercise Claude Code dispatch, event ordering, timeout, or a failing Node process.'
     suggested_action: 'Treat this as unit-level contract evidence only; run those runtime scenarios in a supported Claude Code environment when available.'
+  - id: MERGE-001
+    severity: high
+    finding: 'Seven paths remain unmerged after the main merge, including AGENTS.md, .claude/hooks/README.md, and tests/unit/claude-governance-contract.test.js. Conflict markers and index stages make the resolved result incomplete and prevent checking preservation of all upstream rules and assertions.'
+    suggested_action: 'Resolve the remaining conflicts, then rerun this review against the completed merge tree.'
 waiver: { active: false }
 quality_score: 80
 evidence:
@@ -30,3 +34,4 @@ limitations:
   - 'PreToolUse detection is a targeted textual scanner, not a complete shell parser; unrecognized forms can reach the fallback confirmation.'
   - 'Malformed input and process failures are fail-open. PermissionRequest denial in bypass mode is fail-closed for the pending tool call.'
   - 'The greeting generator could not run because execa is absent from this checkout; no CI or test command was rerun.'
+  - 'Merge-resolution preservation could not be certified while seven paths remain unmerged.'

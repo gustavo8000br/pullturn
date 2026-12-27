@@ -3,8 +3,8 @@
 Este arquivo descreve **só o que existe e o que está ligado** no SubaruShogun
 Twitch Bot. Os hooks Python do template do framework não existem aqui e não
 são documentados.
-Regras normativas: `AGENTS.md` ("Git e commits", "Guarda-corpo versionado",
-"Limite dos hooks", "`permissionMode: bypassPermissions` mantido").
+Regras normativas: `AGENTS.md` ("Git e commits", seção 5) e
+`docs/pt-BR/process/agent-operations.md` (seção 7).
 
 ## Arquivos nesta pasta
 
@@ -12,8 +12,7 @@ Regras normativas: `AGENTS.md` ("Git e commits", "Guarda-corpo versionado",
 |---|---|---|
 | `git-authority-guard.cjs` | Autoridade de Git/GitHub e escrita dos arquivos de governança | **Desligado por completo** desde 2026-12-23: nem `.claude/settings.json` nem `.claude/agents/` o ligam |
 | `no-prompt-bash-guard.cjs` | Evita a confirmação de Bash que o Claude Code mostra mesmo em bypass | `.claude/settings.json`, `PreToolUse` e `PermissionRequest`, matcher `Bash` |
-| `read-only-bash-guard.cjs` | Allowlist de `Bash` somente leitura | Frontmatter de `aiox-search` (`--role=search`), `aiox-grep` (`--role=grep`) e `aiox-audit` (`--role=audit`) |
-| `lib/shell-words.cjs` | Tokenizador de comandos usado pelos dois hooks acima | Biblioteca, sem registro próprio |
+| `lib/shell-words.cjs` | Tokenizador de comandos usado pelo guarda-corpo | Biblioteca, sem registro próprio |
 | `enforce-git-push-authority.cjs` | Cópia do template do framework | **Não está ligado** aqui; o frontmatter dos agentes não o referencia (um teste de contrato garante) |
 | `synapse-engine.cjs`, `synapse-wrapper.cjs`, `precompact-wrapper.cjs` | Hooks do template do framework (contexto SYNAPSE e digest de compactação) | **Não estão registrados** em `.claude/settings.json` |
 
@@ -78,8 +77,7 @@ Para proteção no sistema operacional seria preciso o sandbox do Claude Code.
 **Falsos positivos conhecidos:** `grep runtime-secrets/ docs`, `cat > .env`
 e `sed -i … .env` são negados; para escrever, use a ferramenta de edição.
 
-Nenhum agente em `.claude/agents/` o liga no frontmatter. Os três agentes de
-leitura mantêm o `read-only-bash-guard.cjs`. Para religar, devolva a
+Nenhum agente em `.claude/agents/` o liga no frontmatter. Para religar, devolva a
 `.claude/settings.json` as duas entradas `PreToolUse` com o comando
 `node "$CLAUDE_PROJECT_DIR/.claude/hooks/git-authority-guard.cjs"`, matchers
 `Bash|Write|Edit|MultiEdit|NotebookEdit` e `mcp__.*[Ll][Ii][Nn][Ee][Aa][Rr].*`,
@@ -164,16 +162,6 @@ na sessão principal e no `aiox-devops` e é negada aos demais subagentes.
 
 **O que ele não pega:** scripts em arquivo e processos filhos (`node x.mjs`, `npm run`, SDK do Linear); código passado por heredoc a um interpretador; URL montada em variável ou escondida em arquivo de configuração; `mutation` ofuscada (por exemplo escape `\u006d` no JSON); arquivo de corpo reescrito ou com caminho mudado no mesmo comando (`cd`, redirecionamento); outros clientes (PowerShell, `openssl`, `nc`); automação de navegador na interface do Linear; ferramentas MCP cujo nome não cita Linear (por exemplo um executor genérico de gateway); e harnesses que não rodam hooks do Claude Code.
 
-## `read-only-bash-guard.cjs`
-
-Falha fechada: o que não está na allowlist é negado. Além dos comandos de
-leitura, nega caminhos fora do repositório (absolutos existentes, `~`, `..`,
-links simbólicos), nomes de credencial (`.npmrc`, `.netrc`, `.ssh`, `.config/gh`,
-`.git/config`, ...), variáveis (`$VAR`), redirecionamento de entrada e saída, e
-opções que executam ou escrevem (`rg --pre`, `sort --compress-program`,
-`ugrep --filter`, `file -C`, `git diff --textconv`, ...). O `aiox-audit` pode
-rodar somente `npm run <script fixo>`; não há `npx` nem vitest.
-
 ## Hook local antigo do dono (`.claude/settings.local.json`)
 
 O arquivo `.claude/settings.local.json` é ignorado pelo Git e pertence ao dono.
@@ -205,24 +193,20 @@ Os hooks leem o texto do comando. Processos filhos (`npm run`, `npx`, `node`,
 interpretadores, `vitest`, `eslint`) executam código que o hook não enxerga.
 Credenciais, proteção de branch e o CI no PR são a barreira real.
 Resíduos aceitos (auditoria 2026-11-14): o corpo de um heredoc é lido linha a
-linha como se fosse comando; `Read`, `Grep` e `Glob` dos agentes de leitura não
-passam pela allowlist de `Bash`; e `gh api graphql` somente leitura cai na
+linha como se fosse comando; e `gh api graphql` somente leitura cai na
 classe U.
 
 ## `bypassPermissions` e a pendência V-HOOK
 
-Os dez agentes AIOX de escrita usam `permissionMode: bypassPermissions`; os
-três agentes de leitura usam `plan`. No frontmatter, só os agentes de leitura têm
-hook `PreToolUse` (o `read-only-bash-guard.cjs`); o `no-prompt-bash-guard.cjs`
-das configurações do projeto vale para todos. A prova de que o hook roda
-e bloqueia numa sessão real do Claude Code (V-HOOK) **não foi obtida nesta
-instalação**.
+Os dez agentes AIOX usam `permissionMode: bypassPermissions`. Nenhum tem hook no
+frontmatter; o `no-prompt-bash-guard.cjs` das configurações do projeto vale para
+todos. A prova de que o hook roda e bloqueia sob esse modo numa sessão real do
+Claude Code (V-HOOK) **não foi obtida nesta instalação**.
 
 ## Divergência de configuração
 
 `.aiox-core/core-config.yaml` tem `boundary.frameworkProtection: false` neste
-projeto. As regras de negação L1/L2 do framework descritas em `.claude/CLAUDE.md`
-**não estão ativas**; a proteção vem de `permissions.deny`, da `main` protegida e
+projeto. As regras de negação L1/L2 do framework **não estão ativas**; a proteção vem de `permissions.deny`, da `main` protegida e
 do CI no PR.
 
 ## Entrada e saída dos hooks
@@ -234,8 +218,8 @@ bloqueia e mostra o stderr. Mensagens nunca trazem caminhos, usuário ou host.
 
 ## Testes
 
-- `tests/unit/git-authority-guard.test.js`: classificação, decisão por papel,
-  processo do hook e o guarda de leitura.
+- `tests/unit/git-authority-guard.test.js`: classificação, decisão por papel
+  e processo do hook.
 - `tests/unit/claude-governance-contract.test.js`: agentes, fiação, privacidade
   e este contrato.
 

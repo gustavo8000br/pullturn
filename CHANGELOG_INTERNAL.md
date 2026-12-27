@@ -6,6 +6,14 @@
 
 - **2026-12-26 — governance (owner):** Claude Code asks for confirmation, even in `bypassPermissions`, when it cannot parse a command. New `.claude/hooks/no-prompt-bash-guard.cjs`: `PreToolUse` denies the zsh constructs that reproduced the prompt, and `PermissionRequest` denies any remaining Bash prompt in bypass mode instead of asking. Simple-commands rule added to `AGENTS.md` and the agent definitions. Limits in `.claude/hooks/README.md`. Documentation checked: hooks README, `AGENTS.md`, both internal changelogs (en/pt-BR) updated; product docs: nothing to update, no product change.
 
+## Models per AIOX step — 2026-12-24
+
+- **2026-12-24 — governance (owner):** platform, model, effort and fallback for each role now come from [`agent-models.yaml`](docs/process/agent-models.yaml), edited only by the owner; the orchestrator no longer picks them. Dev, PO, SM, PM, data engineer and DevOps use Claude Sonnet (Opus when complex for dev, PM and data engineer); architect and UX use Opus; analyst uses Antigravity, with Grok as a second opinion; `@qa` uses Codex with Sonnet as fallback; DevOps falls back to Codex. Haiku left the policy and Fable stays prohibited. (HD-04.8, HD-04.9)
+
+## Lean project rules — 2026-12-24
+
+- **2026-12-24 — governance (owner):** `AGENTS.md` is now the short single source (about 10 KB), `CLAUDE.md` imports it and detail moved to `docs/process/` (en/pt-BR), with decision history in `HD-04`. Removed: Haiku and the three read agents, the read-only guard, lanes, advisor, the 11-item report and four rule files; the other rules were shortened. New: `@qa` always scores 0-10 and merge needs 8.0 or more; Codex reviews again after fixes (a Claude worker stands in without quota, and says so); no personal accounts or live streams on this machine. `permissions.deny` unchanged.
+
 ## Stop in the installer (OPS-5, RAI-160) — 2026-12-24
 
 - **2026-12-24 — feature:** Both installers gained `4) Stop` and `--silent stop`. Stop works by the Compose project label (`docker stop`, database last), never through `compose.yaml` or `.env`. Item 1 skips the downloads when `docker image inspect` finds this installer's image, records a new `IMAGE_TAG` only once the image is on the computer, warns before moving to another version, checks the saved port (the bot's own port is accepted), and the menu survives a failed action. Also fixed: on Windows, `--silent install --port/--locale` over an existing installation was not saved, and a failed health check was reported as success. Tests: POSIX with a fake Docker, the PowerShell script under PowerShell 7 on Linux, the native Linux smoke and one real Docker cycle on Linux in a disposable project. Not run: Windows, Windows PowerShell 5.1, macOS. Documentation checked: installer and installation guides, user guides, both public changelogs, the `.bat` header comment. [RAI-160]
